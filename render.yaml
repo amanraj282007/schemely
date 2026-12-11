@@ -1,0 +1,22 @@
+databases:
+  - name: schemely-db
+    databaseName: schemely
+    user: schemely
+    plan: free
+    postgresMajorVersion: "17"
+
+services:
+  - type: web
+    name: schemely-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: schemely-db
+          property: connectionString
+      - key: CORS_ORIGINS
+        sync: false
