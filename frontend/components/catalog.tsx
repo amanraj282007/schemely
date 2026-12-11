@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   Accessibility,
@@ -13,7 +15,9 @@ import {
   UsersRound,
   Wallet,
 } from "lucide-react";
-import { type Scheme, type Status, statuses } from "@/lib/api";
+import { motion } from "framer-motion";
+import { type Scheme, type Status } from "@/lib/api";
+import { useI18n } from "@/components/i18n-provider";
 import { cn } from "@/lib/utils";
 
 const categoryIcons = {
@@ -65,19 +69,10 @@ export function CategoryIcon({
   );
 }
 
-const statusStyles: Record<Status, { badge: string; shortLabel: string }> = {
-  likely: {
-    badge: "bg-green-container text-on-green-container",
-    shortLabel: statuses.likely,
-  },
-  possible: {
-    badge: "bg-saffron-container text-on-saffron-container",
-    shortLabel: statuses.possible,
-  },
-  ineligible: {
-    badge: "bg-light-error-container text-light-on-error-container",
-    shortLabel: statuses.ineligible,
-  },
+const statusClasses: Record<Status, string> = {
+  likely: "bg-green-container text-on-green-container",
+  possible: "bg-saffron-container text-on-saffron-container",
+  ineligible: "bg-light-error-container text-light-on-error-container",
 };
 
 export function SchemeCard({
@@ -89,21 +84,38 @@ export function SchemeCard({
   status?: Status;
   children?: React.ReactNode;
 }) {
-  const locationLabel = scheme.state || "Central Government";
+  const { t } = useI18n();
+  const locationLabel = scheme.state || t.explorer.centralGovt;
   const isState = Boolean(scheme.state);
 
+  const statusText =
+    status === "likely"
+      ? t.results.statusLikely
+      : status === "possible"
+        ? t.results.statusPossible
+        : status === "ineligible"
+          ? t.results.statusIneligible
+          : "";
+
+  const categoryName =
+    t.categories[scheme.category.id] || scheme.category.name;
+
   return (
-    <article className="h-full bg-pure-white rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm hover:border-brand-green transition-colors duration-state-change">
+    <motion.article
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.15 }}
+      className="h-full bg-pure-white rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm hover:border-brand-green transition-colors duration-state-change"
+    >
       <div className="flex flex-col gap-gutter-md">
         <header className="flex items-center justify-between gap-gutter-sm flex-wrap">
           {status ? (
             <span
               className={cn(
                 "inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-label text-label-md",
-                statusStyles[status].badge
+                statusClasses[status]
               )}
             >
-              {statusStyles[status].shortLabel}
+              {statusText}
             </span>
           ) : (
             <CategoryIcon category={scheme.category.id} />
@@ -123,7 +135,7 @@ export function SchemeCard({
 
         <div className="flex flex-col gap-gutter-xs">
           <span className="font-label text-label-md text-brand-green uppercase tracking-wider">
-            {scheme.category.name}
+            {categoryName}
           </span>
           <h2 className="font-title text-title-lg text-forest-green">
             <Link
@@ -138,7 +150,9 @@ export function SchemeCard({
           </p>
           {scheme.benefits && scheme.benefits !== scheme.description && (
             <p className="font-body text-body-sm text-light-on-surface pt-gutter-xs">
-              <strong className="font-label text-forest-green">Benefits:</strong>{" "}
+              <strong className="font-label text-forest-green">
+                {t.detail.keyBenefits}:
+              </strong>{" "}
               {scheme.benefits}
             </p>
           )}
@@ -152,16 +166,16 @@ export function SchemeCard({
           href={"/schemes/" + scheme.id}
           className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-forest-green hover:text-brand-green transition-colors duration-state-change"
         >
-          <span>Scheme details</span>
+          <span>{t.explorer.schemeDetails}</span>
           <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
         </Link>
 
         {scheme.featured && !status && (
           <span className="font-mono text-mono-sm text-light-on-surface-variant">
-            Featured
+            {t.explorer.featuredTag}
           </span>
         )}
       </footer>
-    </article>
+    </motion.article>
   );
 }

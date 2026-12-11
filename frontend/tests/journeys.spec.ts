@@ -228,3 +228,65 @@ test("explorer search, state filtering, pagination, 404, and mobile/tablet layou
     await page.evaluate(() => document.documentElement.scrollWidth)
   ).toBeLessThanOrEqual(768);
 });
+
+test("language selector switches to Hindi and Telugu and persists across reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Language: English/i }).click();
+  await page.getByRole("option", { name: /हिन्दी/ }).click();
+
+  await expect(
+    page.getByRole("heading", {
+      name: "सरकारी लाभ आपकी सोच से अधिक करीब हैं।",
+    })
+  ).toBeVisible();
+
+  await page.reload();
+  await expect(
+    page.getByRole("heading", {
+      name: "सरकारी लाभ आपकी सोच से अधिक करीब हैं।",
+    })
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: /हिन्दी/ }).click();
+  await page.getByRole("option", { name: /తెలుగు/ }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "ప్రభుత్వ ప్రయోజనాలు మీకు మరింత చేరువలో ఉన్నాయి.",
+    })
+  ).toBeVisible();
+});
+
+test("AI assistant extracts Hinglish profile, asks follow-ups, and runs real eligibility check", async ({
+  page,
+}) => {
+  await page.goto("/assistant");
+  await expect(
+    page.getByRole("heading", { name: "Schemely AI Voice Assistant" })
+  ).toBeVisible();
+
+  const input = page.getByLabel(/Your message/i);
+  await input.fill(
+    "Namaste, mera naam Ram hai. Meri umar 45 saal hai. Main ek kisan hoon. Mere parivaar ki aay kam hai."
+  );
+  await page.getByRole("button", { name: "Send to Assistant" }).click();
+
+  const profilePanel = page.locator("aside");
+  await expect(profilePanel.getByText("45", { exact: true })).toBeVisible();
+  await expect(profilePanel.getByText("Farmer", { exact: true })).toBeVisible();
+
+  await input.fill("Maharashtra, annual income 90000, landholding 1.5 hectares");
+  await page.getByRole("button", { name: "Send to Assistant" }).click();
+  await expect(profilePanel.getByText("Maharashtra", { exact: true })).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Confirm & Find My Schemes" })
+    .click();
+  const card = page
+    .getByRole("article")
+    .filter({ has: page.getByRole("heading", { name: /PM-KISAN/i }) });
+  await expect(card).toContainText("Likely Eligible");
+  await card.getByText("Why this status?").click();
+  await expect(card.getByText("Met.", { exact: true }).first()).toBeVisible();
+});

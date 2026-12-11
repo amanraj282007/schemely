@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { CloudOff, RotateCcw, SearchX } from "lucide-react";
+import { useI18n } from "@/components/i18n-provider";
 import { Button } from "@/components/ui/button";
 
 export function LoadingSkeletonGrid({ count = 6 }: { count?: number }) {
@@ -36,7 +39,7 @@ export function LoadingSkeletonGrid({ count = 6 }: { count?: number }) {
 export function EmptyState({
   title,
   description,
-  actionLabel = "Reset all filters",
+  actionLabel,
   actionHref,
   onReset,
 }: {
@@ -46,6 +49,9 @@ export function EmptyState({
   actionHref?: string;
   onReset?: () => void;
 }) {
+  const { t } = useI18n();
+  const label = actionLabel || t.explorer.resetFilters;
+
   return (
     <div
       role="status"
@@ -64,14 +70,14 @@ export function EmptyState({
         <Button asChild variant="secondary">
           <Link href={actionHref}>
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
-            <span>{actionLabel}</span>
+            <span>{label}</span>
           </Link>
         </Button>
       )}
       {onReset && (
         <Button type="button" variant="secondary" onClick={onReset}>
           <RotateCcw className="w-4 h-4" aria-hidden="true" />
-          <span>{actionLabel}</span>
+          <span>{label}</span>
         </Button>
       )}
     </div>
@@ -79,14 +85,15 @@ export function EmptyState({
 }
 
 export function ServiceErrorState({
-  title = "Unable to reach scheme service",
-  description = "We could not complete your request right now. Please try again in a moment.",
+  title,
+  description,
   onRetry,
 }: {
   title?: string;
   description?: string;
   onRetry?: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div
       role="alert"
@@ -97,20 +104,22 @@ export function ServiceErrorState({
           <CloudOff className="w-6 h-6" aria-hidden="true" />
         </div>
         <div className="flex flex-col gap-gutter-xs">
-          <h2 className="font-title text-title-lg text-forest-green">{title}</h2>
+          <h2 className="font-title text-title-lg text-forest-green">
+            {title || t.states.errorTitle}
+          </h2>
           <p className="font-body text-body-md text-light-on-surface-variant max-w-sm text-pretty">
-            {description}
+            {description || t.states.errorDesc}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-gutter-sm">
           {onRetry && (
             <Button type="button" onClick={onRetry}>
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
-              <span>Try again</span>
+              <span>{t.states.tryAgain}</span>
             </Button>
           )}
           <Button asChild variant="secondary">
-            <Link href="/">Back to home</Link>
+            <Link href="/">{t.states.backHome}</Link>
           </Button>
         </div>
       </div>
@@ -119,12 +128,13 @@ export function ServiceErrorState({
 }
 
 export function NotFoundState({
-  title = "Scheme or page not found",
-  description = "The page or scheme record you requested may have moved or does not exist in the current catalog.",
+  title,
+  description,
 }: {
   title?: string;
   description?: string;
 }) {
+  const { t } = useI18n();
   return (
     <div className="bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm max-w-xl mx-auto">
       <div className="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
@@ -132,17 +142,19 @@ export function NotFoundState({
           404
         </span>
         <div className="flex flex-col gap-gutter-xs">
-          <h1 className="font-title text-title-lg text-forest-green">{title}</h1>
+          <h1 className="font-title text-title-lg text-forest-green">
+            {title || t.states.notFoundTitle}
+          </h1>
           <p className="font-body text-body-md text-light-on-surface-variant max-w-sm text-pretty">
-            {description}
+            {description || t.states.notFoundDesc}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-gutter-sm">
           <Button asChild>
-            <Link href="/schemes">Browse all schemes</Link>
+            <Link href="/schemes">{t.states.browseAll}</Link>
           </Button>
           <Button asChild variant="secondary">
-            <Link href="/">Back to home</Link>
+            <Link href="/">{t.states.backHome}</Link>
           </Button>
         </div>
       </div>

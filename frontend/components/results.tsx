@@ -14,11 +14,13 @@ import {
   UserCheck,
   XCircle,
 } from "lucide-react";
-import { type Results, type Status, statuses } from "@/lib/api";
+import { type Results } from "@/lib/api";
 import { type Answers, formatAnswer } from "@/lib/questions";
 import { Button } from "@/components/ui/button";
 import { SchemeCard } from "@/components/catalog";
 import { EmptyState } from "@/components/states";
+import { useI18n } from "@/components/i18n-provider";
+import { StaggerGrid, StaggerItem } from "@/components/motion";
 import { cn } from "@/lib/utils";
 
 function summarizeChecks(checks: { outcome: "pass" | "fail" | "missing" }[]) {
@@ -42,6 +44,7 @@ export function Dashboard({
   answers?: Answers;
   edit: () => void;
 }) {
+  const { t } = useI18n();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [state, setState] = useState("");
@@ -104,18 +107,23 @@ export function Dashboard({
   if (answers.state || answers.residence) {
     const loc = [
       answers.state,
-      answers.residence ? formatAnswer(answers.residence) : "",
+      answers.residence
+        ? t.questionnaire.options[answers.residence] ||
+          formatAnswer(answers.residence)
+        : "",
     ]
       .filter(Boolean)
       .join(" · ");
     profileChips.push({ label: loc, icon: "loc" });
   }
   if (answers.age) {
-    profileChips.push({ label: `${answers.age} years`, icon: "age" });
+    profileChips.push({ label: `${answers.age}`, icon: "age" });
   }
   if (answers.occupation) {
     profileChips.push({
-      label: formatAnswer(answers.occupation),
+      label:
+        t.questionnaire.options[answers.occupation] ||
+        formatAnswer(answers.occupation),
       icon: "work",
     });
   }
@@ -123,7 +131,7 @@ export function Dashboard({
     const numeric = Number(answers.income);
     profileChips.push({
       label: Number.isFinite(numeric)
-        ? `₹${numeric.toLocaleString("en-IN")} / year`
+        ? `₹${numeric.toLocaleString("en-IN")}`
         : answers.income,
       icon: "pay",
     });
@@ -137,17 +145,17 @@ export function Dashboard({
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
             <div className="flex flex-col gap-gutter-xs">
               <span className="font-label text-label-md text-brand-green uppercase tracking-wider">
-                Personalized Recommendations
+                {t.results.eyebrow}
               </span>
               <h1
                 ref={heading}
                 tabIndex={-1}
                 className="font-headline text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance focus:outline-none"
               >
-                Your scheme matches
+                {t.results.title}
               </h1>
               <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-                Illustrative results based on your answers. Confirm final eligibility with the responsible department.
+                {t.results.subtitle}
               </p>
             </div>
 
@@ -158,11 +166,10 @@ export function Dashboard({
               className="w-fit"
             >
               <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
-              <span>Edit answers</span>
+              <span>{t.results.editAnswers}</span>
             </Button>
           </div>
 
-          {/* Active Profile Chips */}
           {profileChips.length > 0 && (
             <div className="flex flex-wrap items-center gap-gutter-sm">
               {profileChips.map((chip) => (
@@ -171,28 +178,16 @@ export function Dashboard({
                   className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-forest-green"
                 >
                   {chip.icon === "loc" && (
-                    <MapPin
-                      className="w-4 h-4 text-brand-green"
-                      aria-hidden="true"
-                    />
+                    <MapPin className="w-4 h-4 text-brand-green" aria-hidden="true" />
                   )}
                   {chip.icon === "work" && (
-                    <Briefcase
-                      className="w-4 h-4 text-brand-green"
-                      aria-hidden="true"
-                    />
+                    <Briefcase className="w-4 h-4 text-brand-green" aria-hidden="true" />
                   )}
                   {chip.icon === "pay" && (
-                    <IndianRupee
-                      className="w-4 h-4 text-brand-green"
-                      aria-hidden="true"
-                    />
+                    <IndianRupee className="w-4 h-4 text-brand-green" aria-hidden="true" />
                   )}
                   {chip.icon === "age" && (
-                    <UserCheck
-                      className="w-4 h-4 text-brand-green"
-                      aria-hidden="true"
-                    />
+                    <UserCheck className="w-4 h-4 text-brand-green" aria-hidden="true" />
                   )}
                   <span>{chip.label}</span>
                 </span>
@@ -205,45 +200,51 @@ export function Dashboard({
             <div className="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
               <div className="flex flex-col">
                 <span className="font-body text-body-sm text-light-on-surface-variant">
-                  Likely eligible
+                  {t.results.likelyTitle}
                 </span>
                 <span className="font-headline text-headline-md text-forest-green tabular-nums">
                   {results.counts.likely}{" "}
-                  {results.counts.likely === 1 ? "Scheme" : "Schemes"}
+                  {results.counts.likely === 1
+                    ? t.results.schemeWord
+                    : t.results.schemesWord}
                 </span>
               </div>
               <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-green-container text-on-green-container font-label text-label-md">
-                All rules met
+                {t.results.likelyBadge}
               </span>
             </div>
 
             <div className="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
               <div className="flex flex-col">
                 <span className="font-body text-body-sm text-light-on-surface-variant">
-                  More info needed
+                  {t.results.possibleTitle}
                 </span>
                 <span className="font-headline text-headline-md text-forest-green tabular-nums">
                   {results.counts.possible}{" "}
-                  {results.counts.possible === 1 ? "Scheme" : "Schemes"}
+                  {results.counts.possible === 1
+                    ? t.results.schemeWord
+                    : t.results.schemesWord}
                 </span>
               </div>
               <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-saffron-container text-on-saffron-container font-label text-label-md">
-                Possible
+                {t.results.possibleBadge}
               </span>
             </div>
 
             <div className="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
               <div className="flex flex-col">
                 <span className="font-body text-body-sm text-light-on-surface-variant">
-                  Not eligible
+                  {t.results.ineligibleTitle}
                 </span>
                 <span className="font-headline text-headline-md text-forest-green tabular-nums">
                   {results.counts.ineligible}{" "}
-                  {results.counts.ineligible === 1 ? "Scheme" : "Schemes"}
+                  {results.counts.ineligible === 1
+                    ? t.results.schemeWord
+                    : t.results.schemesWord}
                 </span>
               </div>
               <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                {results.items.length} Total
+                {results.items.length} {t.results.totalSuffix}
               </span>
             </div>
           </div>
@@ -269,7 +270,7 @@ export function Dashboard({
                   : "bg-pure-white border border-light-outline-variant text-forest-green hover:border-brand-green"
               )}
             >
-              All categories ({results.items.length})
+              {t.results.allCategories} ({results.items.length})
             </button>
             {Object.entries(results.categories)
               .sort(([a], [b]) => a.localeCompare(b))
@@ -298,7 +299,7 @@ export function Dashboard({
                 htmlFor="results-search"
                 className="font-label text-label-md text-forest-green"
               >
-                Search results
+                {t.results.searchLabel}
               </label>
               <div className="flex items-center gap-gutter-xs bg-pure-white rounded-md border border-light-outline-variant px-gutter-sm py-gutter-sm focus-within:border-brand-green focus-within:ring-2 focus-within:ring-brand-green/20">
                 <Search
@@ -310,7 +311,7 @@ export function Dashboard({
                   value={search}
                   maxLength={150}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Name or keyword"
+                  placeholder={t.explorer.searchPlaceholder}
                   className="w-full bg-transparent border-0 p-0 focus:outline-none focus:ring-0 font-body text-body-md text-light-on-surface"
                 />
               </div>
@@ -321,7 +322,7 @@ export function Dashboard({
                 htmlFor="results-category"
                 className="font-label text-label-md text-forest-green"
               >
-                Category
+                {t.explorer.categoryLabel}
               </label>
               <select
                 id="results-category"
@@ -329,7 +330,7 @@ export function Dashboard({
                 onChange={(event) => setCategory(event.target.value)}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
-                <option value="">All categories</option>
+                <option value="">{t.explorer.allCategories}</option>
                 {categories.map((name) => (
                   <option key={name} value={name}>
                     {name}
@@ -343,7 +344,7 @@ export function Dashboard({
                 htmlFor="results-state"
                 className="font-label text-label-md text-forest-green"
               >
-                State or union territory
+                {t.explorer.stateLabel}
               </label>
               <select
                 id="results-state"
@@ -351,7 +352,7 @@ export function Dashboard({
                 onChange={(event) => setState(event.target.value)}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
-                <option value="">All locations</option>
+                <option value="">{t.explorer.allLocations}</option>
                 {states.map((name) => (
                   <option key={name} value={name}>
                     {name}
@@ -365,7 +366,7 @@ export function Dashboard({
                 htmlFor="results-level"
                 className="font-label text-label-md text-forest-green"
               >
-                Government level
+                {t.explorer.levelLabel}
               </label>
               <select
                 id="results-level"
@@ -373,9 +374,9 @@ export function Dashboard({
                 onChange={(event) => setLevel(event.target.value)}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
-                <option value="">All levels</option>
-                <option value="central">Central</option>
-                <option value="state">State</option>
+                <option value="">{t.explorer.allLevels}</option>
+                <option value="central">{t.explorer.central}</option>
+                <option value="state">{t.explorer.state}</option>
               </select>
             </div>
 
@@ -384,7 +385,7 @@ export function Dashboard({
                 htmlFor="results-status"
                 className="font-label text-label-md text-forest-green"
               >
-                Eligibility status
+                {t.results.statusLabel}
               </label>
               <select
                 id="results-status"
@@ -392,14 +393,10 @@ export function Dashboard({
                 onChange={(event) => setStatus(event.target.value)}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
-                <option value="">All statuses</option>
-                {(Object.entries(statuses) as [Status, string][]).map(
-                  ([key, label]) => (
-                    <option key={key} value={key}>
-                      {label}
-                    </option>
-                  )
-                )}
+                <option value="">{t.results.allStatuses}</option>
+                <option value="likely">{t.results.statusLikely}</option>
+                <option value="possible">{t.results.statusPossible}</option>
+                <option value="ineligible">{t.results.statusIneligible}</option>
               </select>
             </div>
 
@@ -408,7 +405,7 @@ export function Dashboard({
                 htmlFor="results-sort"
                 className="font-label text-label-md text-forest-green"
               >
-                Sort by
+                {t.explorer.sortLabel}
               </label>
               <select
                 id="results-sort"
@@ -416,9 +413,9 @@ export function Dashboard({
                 onChange={(event) => setSort(event.target.value)}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
-                <option value="relevance">Relevance</option>
-                <option value="name">Name A–Z</option>
-                <option value="name_desc">Name Z–A</option>
+                <option value="relevance">{t.results.sortRelevance}</option>
+                <option value="name">{t.explorer.sortNameAsc}</option>
+                <option value="name_desc">{t.explorer.sortNameDesc}</option>
               </select>
             </div>
           </div>
@@ -428,7 +425,8 @@ export function Dashboard({
               className="font-body text-body-md text-light-on-surface-variant tabular-nums"
               aria-live="polite"
             >
-              {visible.length} of {results.items.length} schemes
+              {visible.length} {t.explorer.ofWord} {results.items.length}{" "}
+              {t.explorer.schemesWord}
             </p>
             {(search || category || state || level || status || sort !== "relevance") && (
               <button
@@ -437,76 +435,74 @@ export function Dashboard({
                 className="inline-flex items-center gap-gutter-xs font-label text-label-md text-brand-green hover:text-forest-green cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                <span>Reset filters</span>
+                <span>{t.explorer.resetFilters}</span>
               </button>
             )}
           </div>
 
           {visible.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
               {visible.map((entry) => (
-                <SchemeCard
-                  key={entry.scheme.id}
-                  scheme={entry.scheme}
-                  status={entry.status}
-                >
-                  <details className="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">
-                    <summary className="font-label text-label-md text-forest-green cursor-pointer list-none flex items-center justify-between gap-gutter-sm">
-                      <span>Why this status?</span>
-                      <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
-                        <span>{summarizeChecks(entry.checks)}</span>
-                        <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                    </summary>
+                <StaggerItem key={entry.scheme.id} className="h-full">
+                  <SchemeCard scheme={entry.scheme} status={entry.status}>
+                    <details className="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">
+                      <summary className="font-label text-label-md text-forest-green cursor-pointer list-none flex items-center justify-between gap-gutter-sm">
+                        <span>{t.results.whyStatus}</span>
+                        <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
+                          <span>{summarizeChecks(entry.checks)}</span>
+                          <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                        </span>
+                      </summary>
 
-                    <ul className="mt-gutter-sm flex flex-col gap-gutter-xs">
-                      {entry.checks.map((check, checkIndex) => {
-                        const Icon =
-                          check.outcome === "pass"
-                            ? CheckCircle2
-                            : check.outcome === "fail"
-                              ? XCircle
-                              : CircleHelp;
-                        const outcomeLabel = {
-                          pass: "Met.",
-                          fail: "Unmet.",
-                          missing: "Missing.",
-                        }[check.outcome];
-                        const iconClass =
-                          check.outcome === "pass"
-                            ? "text-brand-green"
-                            : check.outcome === "fail"
-                              ? "text-light-error"
-                              : "text-on-saffron-container";
+                      <ul className="mt-gutter-sm flex flex-col gap-gutter-xs">
+                        {entry.checks.map((check, checkIndex) => {
+                          const Icon =
+                            check.outcome === "pass"
+                              ? CheckCircle2
+                              : check.outcome === "fail"
+                                ? XCircle
+                                : CircleHelp;
+                          const outcomeLabel = {
+                            pass: t.results.met,
+                            fail: t.results.unmet,
+                            missing: t.results.missing,
+                          }[check.outcome];
+                          const iconClass =
+                            check.outcome === "pass"
+                              ? "text-brand-green"
+                              : check.outcome === "fail"
+                                ? "text-light-error"
+                                : "text-on-saffron-container";
 
-                        return (
-                          <li
-                            key={checkIndex}
-                            className="flex items-start gap-gutter-xs font-body text-body-sm text-light-on-surface"
-                          >
-                            <Icon
-                              className={cn("w-4 h-4 shrink-0 mt-0.5", iconClass)}
-                              aria-hidden="true"
-                            />
-                            <span>
-                              <strong className="font-label">
-                                {outcomeLabel}
-                              </strong>{" "}
-                              {check.explanation}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </details>
-                </SchemeCard>
+                          return (
+                            <li
+                              key={checkIndex}
+                              className="flex items-start gap-gutter-xs font-body text-body-sm text-light-on-surface"
+                            >
+                              <Icon
+                                className={cn("w-4 h-4 shrink-0 mt-0.5", iconClass)}
+                                aria-hidden="true"
+                              />
+                              <span>
+                                <strong className="font-label">
+                                  {outcomeLabel}
+                                </strong>{" "}
+                                {check.explanation}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </details>
+                  </SchemeCard>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGrid>
           ) : (
             <EmptyState
-              title="No schemes match these filters"
-              description="Try clearing one of your active filters or searching with a broader keyword."
-              actionLabel="Reset all filters"
+              title={t.results.emptyTitle}
+              description={t.results.emptyDesc}
+              actionLabel={t.explorer.resetFilters}
               onReset={resetFilters}
             />
           )}

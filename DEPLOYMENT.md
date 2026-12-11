@@ -27,7 +27,8 @@ This guide describes how to deploy Schemely publicly using **Vercel** (Next.js f
    curl -fsS https://schemely-api.onrender.com/api/health
    # Expected: {"status":"ok"}
    ```
-4. Later, after deploying Vercel, set `CORS_ORIGINS` on `schemely-api` to your exact Vercel domain (e.g. `https://schemely.vercel.app`).
+4. *(Optional AI Voice)* To enable server-side Sarvam AI (`Saaras v4` STT, `Bulbul v4 Flash`/`v3` TTS, and translation), add `SARVAM_API_KEY` in Render/Railway **Environment Variables** (server-side only; never expose in frontend). Without a key, Schemely falls back cleanly to browser speech + multilingual text extraction.
+5. Later, after deploying Vercel, set `CORS_ORIGINS` on `schemely-api` to your exact Vercel domain (e.g. `https://schemely.vercel.app`).
 
 ### Option B: Railway
 1. Create a new Railway project and add a **PostgreSQL** service.

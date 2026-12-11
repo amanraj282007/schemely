@@ -63,11 +63,11 @@
   --spacing-section-lg: 80px;
   --spacing-page-margin: 24px;
 
-  --font-display: var(--font-instrument-sans), "Instrument Sans", sans-serif;
-  --font-headline: var(--font-instrument-sans), "Instrument Sans", sans-serif;
-  --font-title: var(--font-instrument-sans), "Instrument Sans", sans-serif;
-  --font-body: var(--font-alata), "Alata", sans-serif;
-  --font-label: var(--font-instrument-sans), "Instrument Sans", sans-serif;
+  --font-display: var(--font-instrument-sans), "Instrument Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", sans-serif;
+  --font-headline: var(--font-instrument-sans), "Instrument Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", sans-serif;
+  --font-title: var(--font-instrument-sans), "Instrument Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", sans-serif;
+  --font-body: var(--font-alata), "Alata", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", sans-serif;
+  --font-label: var(--font-instrument-sans), "Instrument Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", sans-serif;
   --font-mono: var(--font-red-hat-mono), "Red Hat Mono", monospace;
 
   --text-display-lg: 52px;

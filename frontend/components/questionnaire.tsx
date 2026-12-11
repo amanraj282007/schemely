@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Lock, Mic } from "lucide-react";
+import { motion } from "framer-motion";
 import { api, type Results } from "@/lib/api";
 import {
   type Answers,
@@ -12,20 +13,23 @@ import {
 } from "@/lib/questions";
 import { Button } from "@/components/ui/button";
 import { Dashboard } from "@/components/results";
+import { useI18n } from "@/components/i18n-provider";
+import { StepTransition } from "@/components/motion";
 import { cn } from "@/lib/utils";
 
-const STEP_TAB_LABELS = [
-  "1. Personal",
-  "2. Economic",
-  "3. Education",
-  "4. Additional",
-  "5. Review",
-];
+const STEP_TITLE_KEYS = [
+  "personal",
+  "economic",
+  "education",
+  "additional",
+  "review",
+] as const;
 
 export function Questionnaire({ states }: { states: string[] }) {
+  const { t } = useI18n();
   const steps = sections(states);
   const allQuestions = steps.flatMap((step) => step.questions);
-  const totalSteps = steps.length + 1; // 4 question sections + 1 review step = 5
+  const totalSteps = steps.length + 1;
 
   const heading = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -41,7 +45,8 @@ export function Questionnaire({ states }: { states: string[] }) {
   const visible = (review ? allQuestions : steps[index].questions).filter(
     (question) => !question.when || question.when(answers)
   );
-  const title = review ? "Review your answers" : steps[index].title;
+  const stepKey = STEP_TITLE_KEYS[index];
+  const title = t.questionnaire.stepLabels[stepKey];
 
   useEffect(() => {
     if (focusStep && !results) {
@@ -79,9 +84,7 @@ export function Questionnaire({ states }: { states: string[] }) {
       setResults(data);
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Could not check eligibility. Please try again."
+        err instanceof Error ? err.message : t.states.errorDesc
       );
     } finally {
       setLoading(false);
@@ -99,6 +102,13 @@ export function Questionnaire({ states }: { states: string[] }) {
     );
   }
 
+  const tabLabels = [
+    t.questionnaire.tabPersonal,
+    t.questionnaire.tabEconomic,
+    t.questionnaire.tabEducation,
+    t.questionnaire.tabAdditional,
+    t.questionnaire.tabReview,
+  ];
   const progressPercent = Math.round(((index + 1) / totalSteps) * 100);
 
   return (
@@ -106,41 +116,53 @@ export function Questionnaire({ states }: { states: string[] }) {
       <div className="max-w-3xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
         {/* Back link & Header */}
         <div className="flex flex-col gap-gutter-sm">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-gutter-xs font-label text-label-md text-brand-green hover:text-forest-green w-fit transition-colors duration-state-change"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Back to Homepage</span>
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-gutter-xs font-label text-label-md text-brand-green hover:text-forest-green w-fit transition-colors duration-state-change"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>{t.questionnaire.backHome}</span>
+            </Link>
+
+            <Link
+              href="/assistant"
+              className="inline-flex items-center gap-1.5 font-label text-label-md text-forest-green bg-saffron-container px-gutter-md py-gutter-xs rounded-full hover:bg-saffron transition-colors duration-state-change"
+            >
+              <Mic className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t.questionnaire.orUseVoice}</span>
+            </Link>
+          </div>
 
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm">
             <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
-              Personalized eligibility check
+              {t.questionnaire.title}
             </h1>
             <span className="font-mono text-mono-sm px-gutter-md py-gutter-xs rounded-full bg-green-container text-on-green-container w-fit tabular-nums">
-              STEP 0{index + 1} OF 0{totalSteps}
+              {t.questionnaire.stepCounterPrefix} 0{index + 1}{" "}
+              {t.questionnaire.stepCounterOf} 0{totalSteps}
             </span>
           </div>
 
           <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-            Answer five quick sections to see central and state welfare schemes that match your household circumstances. Your answers stay in this session only.
+            {t.questionnaire.subtitle}
           </p>
         </div>
 
-        {/* 5-Step Progress Bar & Step Tabs */}
+        {/* 5-Step Animated Progress Bar & Step Tabs */}
         <div className="flex flex-col gap-gutter-sm">
           <div
-            className="w-full h-2 rounded-full bg-light-surface-container-highest overflow-hidden"
+            className="w-full h-2.5 rounded-full bg-light-surface-container-highest overflow-hidden"
             role="progressbar"
             aria-label="Questionnaire progress"
             aria-valuemin={1}
             aria-valuemax={totalSteps}
             aria-valuenow={index + 1}
           >
-            <div
-              className="h-full bg-brand-green rounded-full transition-all duration-surface-enter"
-              style={{ width: `${progressPercent}%` }}
+            <motion.div
+              className="h-full bg-brand-green rounded-full"
+              animate={{ width: `${progressPercent}%` }}
+              transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
             />
           </div>
 
@@ -149,7 +171,7 @@ export function Questionnaire({ states }: { states: string[] }) {
             role="tablist"
             aria-label="Questionnaire steps"
           >
-            {STEP_TAB_LABELS.map((label, stepIdx) => {
+            {tabLabels.map((label, stepIdx) => {
               const isActive = stepIdx === index;
               const isCompleted = stepIdx < index;
               return (
@@ -181,125 +203,140 @@ export function Questionnaire({ states }: { states: string[] }) {
           onSubmit={submit}
           className="bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-xl"
         >
-          <section className="flex flex-col gap-gutter-lg">
-            <div className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-brand-green uppercase tracking-wider">
-                Step {index + 1} · {title}
-              </span>
-              <h2
-                ref={heading}
-                tabIndex={-1}
-                className="font-headline text-headline-md text-forest-green focus:outline-none"
-              >
-                {title}
-              </h2>
-              <p className="font-body text-body-md text-light-on-surface-variant">
-                {review
-                  ? "Check your answers before submitting. Unanswered fields are marked as Not provided and can be updated anytime."
-                  : "Share what you know and leave any question blank if you prefer."}
-              </p>
-            </div>
-
-            {review ? (
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md">
-                {visible.map((question) => {
-                  const raw = answers[question.key]?.trim();
-                  return (
-                    <div
-                      key={question.key}
-                      className="flex flex-col gap-gutter-xs"
-                    >
-                      <dt className="font-label text-label-md text-light-on-surface-variant">
-                        {question.label}
-                      </dt>
-                      <dd
-                        className={cn(
-                          "font-title text-title-md",
-                          raw
-                            ? "text-forest-green"
-                            : "text-light-on-surface-variant"
-                        )}
-                      >
-                        {raw ? formatAnswer(raw) : "Not provided"}
-                      </dd>
-                    </div>
-                  );
-                })}
-              </dl>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-                {visible.map((question) => {
-                  const value = answers[question.key] || "";
-                  const update = (nextVal: string) =>
-                    setAnswers((previous) => ({
-                      ...previous,
-                      [question.key]: nextVal,
-                    }));
-                  const inputId = `field-${question.key}`;
-
-                  return (
-                    <div
-                      key={question.key}
-                      className="flex flex-col gap-gutter-xs"
-                    >
-                      <label
-                        htmlFor={inputId}
-                        className="font-label text-label-md text-forest-green"
-                      >
-                        {question.label}
-                      </label>
-                      {question.type === "select" ? (
-                        <select
-                          id={inputId}
-                          value={value}
-                          onChange={(event) => update(event.target.value)}
-                          className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm min-h-[44px] font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
-                        >
-                          <option value="">Choose or skip</option>
-                          {question.options?.map((option) => (
-                            <option value={option} key={option}>
-                              {formatAnswer(option)}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <input
-                          id={inputId}
-                          type={question.type}
-                          value={value}
-                          onChange={(event) => update(event.target.value)}
-                          min={question.min}
-                          max={question.max}
-                          step={question.step}
-                          maxLength={
-                            question.type === "text" ? 100 : undefined
-                          }
-                          placeholder={
-                            question.key === "income"
-                              ? "e.g. 150000"
-                              : question.key === "age"
-                                ? "e.g. 32"
-                                : question.key === "landholding"
-                                  ? "e.g. 1.5"
-                                  : undefined
-                          }
-                          className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm min-h-[44px] font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
-                        />
-                      )}
-                    </div>
-                  );
-                })}
+          <StepTransition stepKey={index}>
+            <section className="flex flex-col gap-gutter-lg">
+              <div className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-brand-green uppercase tracking-wider">
+                  {t.questionnaire.stepCounterPrefix} {index + 1} · {title}
+                </span>
+                <h2
+                  ref={heading}
+                  tabIndex={-1}
+                  className="font-headline text-headline-md text-forest-green focus:outline-none"
+                >
+                  {title}
+                </h2>
+                <p className="font-body text-body-md text-light-on-surface-variant">
+                  {review
+                    ? t.questionnaire.reviewPrompt
+                    : t.questionnaire.fillPrompt}
+                </p>
               </div>
-            )}
-          </section>
+
+              {review ? (
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md">
+                  {visible.map((question) => {
+                    const raw = answers[question.key]?.trim();
+                    const qLabel =
+                      t.questionnaire.questions[question.key] || question.label;
+                    const formatted = raw
+                      ? t.questionnaire.options[raw] || formatAnswer(raw)
+                      : t.questionnaire.notProvided;
+
+                    return (
+                      <div
+                        key={question.key}
+                        className="flex flex-col gap-gutter-xs"
+                      >
+                        <dt className="font-label text-label-md text-light-on-surface-variant">
+                          {qLabel}
+                        </dt>
+                        <dd
+                          className={cn(
+                            "font-title text-title-md",
+                            raw
+                              ? "text-forest-green"
+                              : "text-light-on-surface-variant"
+                          )}
+                        >
+                          {formatted}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                  {visible.map((question) => {
+                    const value = answers[question.key] || "";
+                    const update = (nextVal: string) =>
+                      setAnswers((previous) => ({
+                        ...previous,
+                        [question.key]: nextVal,
+                      }));
+                    const inputId = `field-${question.key}`;
+                    const qLabel =
+                      t.questionnaire.questions[question.key] || question.label;
+
+                    return (
+                      <div
+                        key={question.key}
+                        className="flex flex-col gap-gutter-xs"
+                      >
+                        <label
+                          htmlFor={inputId}
+                          className="font-label text-label-md text-forest-green"
+                        >
+                          {qLabel}
+                        </label>
+                        {question.type === "select" ? (
+                          <select
+                            id={inputId}
+                            value={value}
+                            onChange={(event) => update(event.target.value)}
+                            className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm min-h-[44px] font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+                          >
+                            <option value="">
+                              {t.questionnaire.chooseOrSkip}
+                            </option>
+                            {question.options?.map((option) => (
+                              <option value={option} key={option}>
+                                {t.questionnaire.options[option] ||
+                                  formatAnswer(option)}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <input
+                            id={inputId}
+                            type={question.type}
+                            value={value}
+                            onChange={(event) => update(event.target.value)}
+                            min={question.min}
+                            max={question.max}
+                            step={question.step}
+                            maxLength={
+                              question.type === "text" ? 100 : undefined
+                            }
+                            placeholder={
+                              question.key === "income"
+                                ? "e.g. 150000"
+                                : question.key === "age"
+                                  ? "e.g. 32"
+                                  : question.key === "landholding"
+                                    ? "e.g. 1.5"
+                                    : undefined
+                            }
+                            className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm min-h-[44px] font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </StepTransition>
 
           {error && (
-            <div
+            <motion.div
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
               role="alert"
               className="rounded-lg border border-light-error/30 bg-light-error-container/40 px-gutter-md py-gutter-sm font-body text-body-md text-light-on-error-container"
             >
               {error}
-            </div>
+            </motion.div>
           )}
 
           {/* Step Navigation Footer */}
@@ -311,16 +348,16 @@ export function Questionnaire({ states }: { states: string[] }) {
               onClick={() => changeStep(index - 1)}
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Previous</span>
+              <span>{t.questionnaire.previous}</span>
             </Button>
 
             <Button type="submit" disabled={loading}>
               <span>
                 {loading
-                  ? "Checking eligibility…"
+                  ? t.questionnaire.checking
                   : review
-                    ? "See My Results"
-                    : "Next"}
+                    ? t.questionnaire.seeResults
+                    : t.questionnaire.next}
               </span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Button>
@@ -333,9 +370,7 @@ export function Questionnaire({ states }: { states: string[] }) {
             className="w-4 h-4 text-brand-green shrink-0"
             aria-hidden="true"
           />
-          <p className="font-body text-body-sm">
-            No Aadhaar, PAN, or bank details required. Your responses are used solely to filter illustrative scheme criteria.
-          </p>
+          <p className="font-body text-body-sm">{t.questionnaire.privacyNote}</p>
         </div>
       </div>
     </div>

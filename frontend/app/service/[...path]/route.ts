@@ -5,22 +5,56 @@ type Context = { params: Promise<{ path: string[] }> };
 async function proxy(request: Request, { params }: Context) {
   const path = (await params).path.map(encodeURIComponent).join("/");
   const url = new URL(request.url);
-  const isCatalog = /^(health|categories|states|schemes(?:\/[a-z0-9-]+)?)$/.test(path);
-  const isProfile = path === "eligibility/check" && request.method === "POST";
-  if (!(isCatalog && request.method === "GET") && !isProfile) {
+  const isCatalog =
+    /^(health|categories|states|schemes(?:\/[a-z0-9-]+)?|voice\/capabilities)$/.test(
+      path
+    );
+  const isProfile =
+    path === "eligibility/check" && request.method === "POST";
+  const isVoicePost =
+    /^voice\/(converse|speak|transcribe)$/.test(path) &&
+    request.method === "POST";
+
+  if (!(isCatalog && request.method === "GET") && !isProfile && !isVoicePost) {
     return Response.json({ detail: "Endpoint not found." }, { status: 404 });
   }
+
   try {
+    const isMultipart = path === "voice/transcribe";
+    const headers: Record<string, string> = {};
+    let body: BodyInit | undefined;
+
+    if (isProfile || (isVoicePost && !isMultipart)) {
+      headers["Content-Type"] = "application/json";
+      body = await request.text();
+    } else if (isMultipart) {
+      const contentType = request.headers.get("content-type");
+      if (contentType) headers["Content-Type"] = contentType;
+      body = await request.arrayBuffer();
+    }
+
+    const timeoutMs = isVoicePost ? 30000 : 10000;
     const response = await fetch(backend() + "/api/" + path + url.search, {
       method: request.method,
-      body: isProfile ? await request.text() : undefined,
-      headers: isProfile ? { "Content-Type": "application/json" } : undefined,
+      body,
+      headers: Object.keys(headers).length ? headers : undefined,
       cache: "no-store",
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
-    return new Response(response.body, { status: response.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+
+    return new Response(response.body, {
+      status: response.status,
+      headers: {
+        "Content-Type":
+          response.headers.get("content-type") || "application/json",
+        "Cache-Control": "no-store",
+      },
+    });
   } catch {
-    return Response.json({ detail: "The scheme service is unavailable. Please try again." }, { status: 503 });
+    return Response.json(
+      { detail: "The scheme service is unavailable. Please try again." },
+      { status: 503 }
+    );
   }
 }
 

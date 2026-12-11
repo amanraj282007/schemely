@@ -1,0 +1,158 @@
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+import pytest
+
+from app.core.db import get_db
+from app.main import app
+from app.models.catalog import Base
+from app.services.seed import seed
+
+
+@pytest.fixture
+def db_engine():
+    engine = create_engine(
+        "sqlite://",
+        poolclass=StaticPool,
+        connect_args={"check_same_thread": False},
+    )
+    Base.metadata.create_all(engine)
+    with Session(engine) as db, db.begin():
+        seed(db)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def client(db_engine):
+    def override():
+        with Session(db_engine) as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override
+    with TestClient(app) as test:
+        yield test
+    app.dependency_overrides.clear()
+
+
+def test_voice_capabilities_lists_11_languages(client):
+    resp = client.get("/api/voice/capabilities")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["no_audio_retention"] is True
+    codes = [item["code"] for item in data["languages"]]
+    assert codes == ["en", "hi", "te", "kn", "mr", "ta", "bn", "ml", "gu", "pa", "or"]
+    names = [item["name"] for item in data["languages"]]
+    assert "Andhra" not in names
+    te = next(item for item in data["languages"] if item["code"] == "te")
+    assert "Andhra Pradesh" in te["notes"] and "Telangana" in te["notes"]
+
+
+def test_hinglish_extraction_never_assumes_missing_fields(client):
+    resp = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "Namaste, mera naam Ram hai. Meri umar 45 saal hai. Main ek kisan hoon. Mere parivaar ki aay kam hai.",
+            "language": "hi",
+            "profile": {},
+            "confirmed": False,
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.headers["cache-control"] == "no-store"
+    data = resp.json()
+    assert data["user_name"] == "Ram"
+    assert data["extracted_profile"]["age"] == 45
+    assert data["extracted_profile"]["occupation"] == "farmer"
+    assert data["extracted_profile"]["farmer"] is True
+    assert "income" not in data["extracted_profile"]
+    assert "state" not in data["extracted_profile"]
+    assert "state" in data["missing_fields"]
+    assert "income" in data["missing_fields"]
+    assert data["recommendations"] is None
+
+
+def test_telugu_and_english_ap_extraction_and_confirmation(client):
+    turn1 = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "Naaku government schemes kavali. Nenu oka raitu in Andhra Pradesh.",
+            "language": "te",
+            "profile": {},
+            "confirmed": False,
+        },
+    )
+    assert turn1.status_code == 200
+    d1 = turn1.json()
+    assert d1["detected_language"] == "te"
+    assert d1["extracted_profile"]["state"] == "Andhra Pradesh"
+    assert d1["extracted_profile"]["farmer"] is True
+
+    turn2 = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "My age is 32, annual income 90000, rural village, landholding 1.5 hectares.",
+            "language": "en",
+            "profile": d1["extracted_profile"],
+            "confirmed": False,
+        },
+    )
+    assert turn2.status_code == 200
+    d2 = turn2.json()
+    assert d2["ready_for_confirmation"] is True
+    assert d2["extracted_profile"]["landholding"] == 1.5
+    assert d2["extracted_profile"]["income"] == 90000
+
+    confirmed = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "Confirm and find my schemes",
+            "language": "en",
+            "profile": d2["extracted_profile"],
+            "confirmed": True,
+        },
+    )
+    assert confirmed.status_code == 200
+    d3 = confirmed.json()
+    assert d3["recommendations"] is not None
+    by_id = {item["scheme"]["id"]: item for item in d3["recommendations"]["items"]}
+    assert by_id["pm-kisan"]["status"] == "likely"
+
+
+def test_voice_search_intent_returns_real_schemes(client):
+    resp = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "Show schemes for women entrepreneurs in Karnataka",
+            "language": "en",
+            "profile": {},
+            "confirmed": False,
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["intent"] == "search"
+    assert data["search_filters"]["state"] == "Karnataka"
+    assert data["search_results"] is not None
+    assert len(data["search_results"]) >= 1
+
+
+def test_fallback_speak_and_transcribe_without_api_key(client, monkeypatch):
+    monkeypatch.delenv("SARVAM_API_KEY", raising=False)
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+
+    speak_resp = client.post(
+        "/api/voice/speak",
+        json={"text": "Namaste! Welcome to Schemely.", "language": "hi"},
+    )
+    assert speak_resp.status_code == 200
+    assert speak_resp.json()["fallback_to_browser"] is True
+
+    tx_resp = client.post(
+        "/api/voice/transcribe",
+        files={"file": ("clip.webm", b"dummy-audio-bytes", "audio/webm")},
+        data={"language_code": "hi-IN", "mode": "codemix"},
+    )
+    assert tx_resp.status_code == 200
+    assert tx_resp.json()["fallback_recommended"] is True

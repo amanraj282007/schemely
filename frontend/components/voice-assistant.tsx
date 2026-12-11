@@ -1,0 +1,923 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  CircleHelp,
+  Lock,
+  Mic,
+  MicOff,
+  Pause,
+  Play,
+  RotateCcw,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Square,
+  Volume2,
+  VolumeX,
+  X,
+  XCircle,
+} from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { type Results, type Scheme } from "@/lib/api";
+import {
+  converseAssistant,
+  getVoiceCapabilities,
+  speakAssistant,
+  transcribeAudio,
+  type VoiceCapabilities,
+} from "@/lib/voice-api";
+import { useI18n } from "@/components/i18n-provider";
+import { LanguageSelector } from "@/components/language-selector";
+import { VoiceWaveform } from "@/components/motion";
+import { SchemeCard } from "@/components/catalog";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+type ChatTurn = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+};
+
+type BrowserSpeechRecognition = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((ev: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
+export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
+  const { locale, bcp47, t } = useI18n();
+  const [capabilities, setCapabilities] = useState<VoiceCapabilities | null>(null);
+  const [messages, setMessages] = useState<ChatTurn[]>([]);
+  const [transcript, setTranscript] = useState("");
+  const [profile, setProfile] = useState<Record<string, unknown>>({});
+  const [missingFields, setMissingFields] = useState<string[]>([]);
+  const [readyToConfirm, setReadyToConfirm] = useState(false);
+  const [recommendations, setRecommendations] = useState<Results | null>(null);
+  const [searchResults, setSearchResults] = useState<Scheme[] | null>(null);
+  const [searchQueryUrl, setSearchQueryUrl] = useState<string>("/schemes");
+
+  const [listeningState, setListeningState] = useState<
+    "idle" | "listening" | "paused" | "processing" | "speaking"
+  >("idle");
+  const [audioLevel, setAudioLevel] = useState(0.35);
+  const [autoSpeak, setAutoSpeak] = useState(true);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [statusNotice, setStatusNotice] = useState("");
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+  const playbackAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    getVoiceCapabilities()
+      .then(setCapabilities)
+      .catch(() => null);
+    return () => {
+      cleanupAudioResources();
+      stopPlayback();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function cleanupAudioResources() {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+      audioCtxRef.current.close().catch(() => null);
+      audioCtxRef.current = null;
+    }
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.abort();
+      } catch {
+        // Ignore
+      }
+      recognitionRef.current = null;
+    }
+  }
+
+  function stopPlayback() {
+    if (playbackAudioRef.current) {
+      playbackAudioRef.current.pause();
+      playbackAudioRef.current = null;
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setListeningState((prev) => (prev === "speaking" ? "idle" : prev));
+  }
+
+  const speakReply = useCallback(
+    async (text: string) => {
+      if (!autoSpeak || !text.trim()) return;
+      stopPlayback();
+      setListeningState("speaking");
+
+      try {
+        const tts = await speakAssistant(text, locale);
+        if (tts.audio_base64 && !tts.fallback_to_browser) {
+          const audio = new Audio(
+            `data:${tts.content_type};base64,${tts.audio_base64}`
+          );
+          playbackAudioRef.current = audio;
+          audio.onended = () => setListeningState("idle");
+          audio.onerror = () => setListeningState("idle");
+          await audio.play();
+          return;
+        }
+      } catch {
+        // Fallback cleanly to browser speechSynthesis
+      }
+
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = bcp47;
+        utterance.onend = () => setListeningState("idle");
+        utterance.onerror = () => setListeningState("idle");
+        window.speechSynthesis.speak(utterance);
+      } else {
+        setListeningState("idle");
+      }
+    },
+    [autoSpeak, bcp47, locale]
+  );
+
+  async function startListening() {
+    setErrorMsg("");
+    setStatusNotice("");
+    stopPlayback();
+
+    const useServerSarvam = Boolean(capabilities?.provider_configured);
+
+    if (useServerSarvam && typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        streamRef.current = stream;
+
+        const AudioContextCtor =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext })
+            .webkitAudioContext;
+        if (AudioContextCtor) {
+          const ctx = new AudioContextCtor();
+          audioCtxRef.current = ctx;
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 64;
+          const source = ctx.createMediaStreamSource(stream);
+          source.connect(analyser);
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          const tick = () => {
+            analyser.getByteFrequencyData(data);
+            const avg =
+              data.reduce((sum, val) => sum + val, 0) /
+              Math.max(1, data.length * 255);
+            setAudioLevel(Math.min(1, Math.max(0.15, avg * 2.4)));
+            rafRef.current = requestAnimationFrame(tick);
+          };
+          tick();
+        }
+
+        const recorder = new MediaRecorder(stream);
+        audioChunksRef.current = [];
+        recorder.ondataavailable = (event) => {
+          if (event.data.size > 0) audioChunksRef.current.push(event.data);
+        };
+        recorder.start();
+        mediaRecorderRef.current = recorder;
+        setListeningState("listening");
+        return;
+      } catch {
+        cleanupAudioResources();
+        setErrorMsg(t.assistant.micDenied);
+        return;
+      }
+    }
+
+    // Fallback to browser Web Speech API when Sarvam key is not configured
+    const win = window as unknown as {
+      SpeechRecognition?: new () => BrowserSpeechRecognition;
+      webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+    };
+    const SpeechCtor = win.SpeechRecognition || win.webkitSpeechRecognition;
+
+    if (!SpeechCtor) {
+      setStatusNotice(t.assistant.micUnsupported);
+      return;
+    }
+
+    try {
+      const recognition = new SpeechCtor();
+      recognition.lang = bcp47;
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.onresult = (event) => {
+        const textParts: string[] = [];
+        for (let i = 0; i < event.results.length; i += 1) {
+          textParts.push(event.results[i][0].transcript);
+        }
+        setTranscript(textParts.join(" ").trim());
+      };
+      recognition.onerror = (event) => {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          setErrorMsg(t.assistant.micDenied);
+        } else {
+          setStatusNotice(t.assistant.micUnsupported);
+        }
+        setListeningState("idle");
+      };
+      recognition.onend = () => {
+        setListeningState((prev) => (prev === "listening" ? "idle" : prev));
+      };
+      recognitionRef.current = recognition;
+      recognition.start();
+      setListeningState("listening");
+    } catch {
+      setStatusNotice(t.assistant.micUnsupported);
+      setListeningState("idle");
+    }
+  }
+
+  function togglePauseResume() {
+    if (mediaRecorderRef.current) {
+      if (listeningState === "listening" && mediaRecorderRef.current.state === "recording") {
+        mediaRecorderRef.current.pause();
+        setListeningState("paused");
+      } else if (listeningState === "paused" && mediaRecorderRef.current.state === "paused") {
+        mediaRecorderRef.current.resume();
+        setListeningState("listening");
+      }
+    }
+  }
+
+  async function stopListening() {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      recognitionRef.current = null;
+      setListeningState("idle");
+      return;
+    }
+
+    const recorder = mediaRecorderRef.current;
+    if (!recorder) {
+      setListeningState("idle");
+      return;
+    }
+
+    setListeningState("processing");
+    const audioBlob = await new Promise<Blob>((resolve) => {
+      recorder.onstop = () => {
+        resolve(
+          new Blob(audioChunksRef.current, {
+            type: recorder.mimeType || "audio/webm",
+          })
+        );
+      };
+      recorder.stop();
+    });
+    mediaRecorderRef.current = null;
+    cleanupAudioResources();
+
+    try {
+      const result = await transcribeAudio(audioBlob, bcp47, "codemix");
+      if (result.transcript) {
+        setTranscript(result.transcript);
+      } else if (result.detail) {
+        setStatusNotice(result.detail);
+      }
+    } catch {
+      setErrorMsg(t.states.errorDesc);
+    } finally {
+      setListeningState("idle");
+    }
+  }
+
+  function cancelListening() {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.onstop = null;
+      mediaRecorderRef.current.stop();
+      mediaRecorderRef.current = null;
+    }
+    cleanupAudioResources();
+    setListeningState("idle");
+  }
+
+  async function sendTurn(textToSend: string, confirmed = false) {
+    const trimmed = textToSend.trim();
+    if (!trimmed && !confirmed) return;
+
+    const outgoingText = trimmed || "Confirm and evaluate my profile";
+    setErrorMsg("");
+    setStatusNotice("");
+    setListeningState("processing");
+
+    const nextMessages: ChatTurn[] = [
+      ...messages,
+      { id: `${Date.now()}-u`, role: "user", content: outgoingText },
+    ];
+    setMessages(nextMessages);
+    if (!confirmed) setTranscript("");
+
+    try {
+      const res = await converseAssistant({
+        message: outgoingText,
+        language: locale,
+        profile,
+        confirmed,
+        history: nextMessages.slice(-8).map((m) => ({
+          role: m.role,
+          content: m.content,
+        })),
+      });
+
+      setProfile(res.extracted_profile);
+      setMissingFields(res.missing_fields);
+      setReadyToConfirm(res.ready_for_confirmation);
+      if (res.recommendations) {
+        setRecommendations(res.recommendations);
+        setSearchResults(null);
+      } else if (res.search_results) {
+        setSearchResults(res.search_results);
+        if (res.search_filters) {
+          const sp = new URLSearchParams();
+          if (res.search_filters.category) sp.set("category", res.search_filters.category);
+          if (res.search_filters.state) sp.set("state", res.search_filters.state);
+          if (res.search_filters.level) sp.set("level", res.search_filters.level);
+          setSearchQueryUrl(`/schemes?${sp.toString()}`);
+        }
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-a`, role: "assistant", content: res.reply },
+      ]);
+
+      setListeningState("idle");
+      await speakReply(res.reply);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : t.states.errorDesc);
+      setListeningState("idle");
+    }
+  }
+
+  function resetAll() {
+    cancelListening();
+    stopPlayback();
+    setMessages([]);
+    setTranscript("");
+    setProfile({});
+    setMissingFields([]);
+    setReadyToConfirm(false);
+    setRecommendations(null);
+    setSearchResults(null);
+    setErrorMsg("");
+    setStatusNotice("");
+  }
+
+  function removeProfileField(key: string) {
+    setProfile((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  }
+
+  const profileEntries = Object.entries(profile).filter(
+    ([, val]) => val !== null && val !== undefined && val !== ""
+  );
+
+  const statusText =
+    listeningState === "listening"
+      ? t.assistant.listeningStatus
+      : listeningState === "processing"
+        ? t.assistant.processingStatus
+        : listeningState === "speaking"
+          ? t.assistant.speakingStatus
+          : t.assistant.readyStatus;
+
+  return (
+    <div className="flex flex-col gap-gutter-lg">
+      {/* Header Banner */}
+      {!compact && (
+        <section className="bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+            <div className="flex flex-col gap-gutter-xs">
+              <span className="inline-flex items-center gap-1.5 font-label text-label-md text-brand-green uppercase tracking-wider">
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+                <span>{t.assistant.eyebrow}</span>
+              </span>
+              <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
+                {t.assistant.title}
+              </h1>
+              <p className="font-body text-body-md text-light-on-surface-variant max-w-2xl text-pretty">
+                {t.assistant.subtitle}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-gutter-sm">
+              <LanguageSelector />
+              <span className="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-green-container text-on-green-container font-mono text-mono-sm">
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {capabilities?.provider_configured
+                    ? t.assistant.providerSarvam
+                    : t.assistant.providerFallback}
+                </span>
+              </span>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Main Split Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        {/* Left: Voice Console & Conversation */}
+        <section className="lg:col-span-7 bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+          {/* Animated Microphone Orb + Waveform */}
+          <div className="bg-light-surface-container-low rounded-xl border border-light-outline-variant p-gutter-lg flex flex-col items-center text-center gap-gutter-md">
+            <div className="relative flex items-center justify-center">
+              {listeningState === "listening" && (
+                <motion.span
+                  aria-hidden="true"
+                  className="absolute w-24 h-24 rounded-full bg-brand-green/20"
+                  animate={{ scale: [1, 1.35, 1], opacity: [0.65, 0.15, 0.65] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                />
+              )}
+
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={
+                  listeningState === "listening" || listeningState === "paused"
+                    ? stopListening
+                    : startListening
+                }
+                aria-label={
+                  listeningState === "listening"
+                    ? t.assistant.micStop
+                    : t.assistant.micStart
+                }
+                className={cn(
+                  "relative z-10 w-20 h-20 rounded-full flex items-center justify-center shadow-md cursor-pointer transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-green/40",
+                  listeningState === "listening"
+                    ? "bg-light-error text-pure-white"
+                    : "bg-forest-green text-pure-white hover:bg-brand-green"
+                )}
+              >
+                {listeningState === "listening" ? (
+                  <Square className="w-7 h-7" aria-hidden="true" />
+                ) : (
+                  <Mic className="w-8 h-8" aria-hidden="true" />
+                )}
+              </motion.button>
+            </div>
+
+            <div className="flex flex-col items-center gap-1">
+              <span className="font-label text-label-md text-forest-green">
+                {statusText}
+              </span>
+              <VoiceWaveform
+                active={listeningState === "listening"}
+                speaking={listeningState === "speaking"}
+                level={audioLevel}
+              />
+            </div>
+
+            {/* Mic & Audio Controls */}
+            <div className="flex flex-wrap items-center justify-center gap-gutter-sm">
+              {(listeningState === "listening" || listeningState === "paused") && (
+                <>
+                  {capabilities?.provider_configured && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={togglePauseResume}
+                    >
+                      {listeningState === "paused" ? (
+                        <>
+                          <Play className="w-4 h-4" aria-hidden="true" />
+                          <span>{t.assistant.micResume}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Pause className="w-4 h-4" aria-hidden="true" />
+                          <span>{t.assistant.micPause}</span>
+                        </>
+                      )}
+                    </Button>
+                  )}
+                  <Button type="button" onClick={stopListening}>
+                    <MicOff className="w-4 h-4" aria-hidden="true" />
+                    <span>{t.assistant.micStop}</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={cancelListening}
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                    <span>{t.assistant.micCancel}</span>
+                  </Button>
+                </>
+              )}
+
+              <button
+                type="button"
+                aria-pressed={autoSpeak}
+                onClick={() => {
+                  if (autoSpeak) stopPlayback();
+                  setAutoSpeak((v) => !v);
+                }}
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-3 py-2 rounded-md border font-label text-label-md cursor-pointer transition-colors duration-state-change",
+                  autoSpeak
+                    ? "bg-green-container border-brand-green/40 text-on-green-container"
+                    : "bg-pure-white border-light-outline-variant text-light-on-surface-variant"
+                )}
+              >
+                {autoSpeak ? (
+                  <Volume2 className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <VolumeX className="w-4 h-4" aria-hidden="true" />
+                )}
+                <span>{t.assistant.autoSpeakLabel}</span>
+              </button>
+
+              {listeningState === "speaking" && (
+                <Button type="button" variant="secondary" onClick={stopPlayback}>
+                  <Square className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t.assistant.stopSpeaking}</span>
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {errorMsg && (
+            <div
+              role="alert"
+              className="rounded-lg border border-light-error/30 bg-light-error-container/40 px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-error-container"
+            >
+              {errorMsg}
+            </div>
+          )}
+
+          {statusNotice && (
+            <div
+              role="status"
+              className="rounded-lg border border-saffron/50 bg-saffron-container/60 px-gutter-md py-gutter-sm font-body text-body-sm text-on-saffron-container"
+            >
+              {statusNotice}
+            </div>
+          )}
+
+          {/* Conversation History */}
+          {messages.length > 0 && (
+            <div
+              aria-live="polite"
+              className="flex flex-col gap-gutter-sm max-h-72 overflow-y-auto pr-1"
+            >
+              <AnimatePresence initial={false}>
+                {messages.map((msg) => (
+                  <motion.div
+                    key={msg.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className={cn(
+                      "rounded-lg px-gutter-md py-gutter-sm max-w-[90%] font-body text-body-md",
+                      msg.role === "user"
+                        ? "self-end bg-forest-green text-pure-white"
+                        : "self-start bg-light-surface-container-low border border-light-outline-variant text-light-on-surface"
+                    )}
+                  >
+                    {msg.content}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+
+          {/* Transcript Review / Text Input Fallback */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendTurn(transcript, false);
+            }}
+            className="flex flex-col gap-gutter-sm"
+          >
+            <label
+              htmlFor="assistant-transcript"
+              className="font-label text-label-md text-forest-green"
+            >
+              {t.assistant.transcriptLabel}
+            </label>
+            <textarea
+              id="assistant-transcript"
+              rows={3}
+              value={transcript}
+              onChange={(e) => setTranscript(e.target.value)}
+              placeholder={t.assistant.transcriptPlaceholder}
+              className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span className="font-body text-body-sm text-light-on-surface-variant">
+                {t.assistant.textFallbackHint}
+              </span>
+              <Button
+                type="submit"
+                disabled={listeningState === "processing" || !transcript.trim()}
+              >
+                <Send className="w-4 h-4" aria-hidden="true" />
+                <span>{t.assistant.sendTranscript}</span>
+              </Button>
+            </div>
+          </form>
+
+          {/* Suggested Prompts */}
+          <div className="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-light-surface-container">
+            <span className="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">
+              {t.assistant.suggestedLabel}
+            </span>
+            <div className="flex flex-wrap gap-gutter-xs">
+              {t.assistant.suggestions.map((sample) => (
+                <button
+                  key={sample}
+                  type="button"
+                  onClick={() => sendTurn(sample, false)}
+                  className="text-left px-3 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant hover:border-brand-green font-body text-body-sm text-forest-green transition-colors duration-state-change cursor-pointer"
+                >
+                  {sample}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Right: Extracted Profile & Confirmation Panel */}
+        <aside className="lg:col-span-5 bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div className="flex items-center justify-between gap-gutter-sm">
+            <h2 className="font-headline text-headline-md text-forest-green">
+              {t.assistant.extractedTitle}
+            </h2>
+            {profileEntries.length > 0 && (
+              <button
+                type="button"
+                onClick={resetAll}
+                className="inline-flex items-center gap-1 font-label text-label-md text-brand-green hover:text-forest-green cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t.assistant.clearProfile}</span>
+              </button>
+            )}
+          </div>
+
+          {profileEntries.length > 0 ? (
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md">
+              {profileEntries.map(([key, value]) => {
+                const label =
+                  t.questionnaire.questions[key] ||
+                  key.replaceAll("_", " ");
+                const displayVal =
+                  typeof value === "boolean"
+                    ? value
+                      ? t.questionnaire.options.yes
+                      : t.questionnaire.options.no
+                    : key === "income" && typeof value === "number"
+                      ? `INR ${value.toLocaleString("en-IN")}`
+                      : key === "landholding"
+                        ? `${value} ha`
+                        : t.questionnaire.options[String(value)] ||
+                          String(value).replaceAll("_", " ");
+
+                return (
+                  <div
+                    key={key}
+                    className="flex items-start justify-between gap-2 bg-pure-white rounded-md border border-light-outline-variant px-3 py-2"
+                  >
+                    <div className="flex flex-col">
+                      <dt className="font-label text-label-sm text-light-on-surface-variant">
+                        {label}
+                      </dt>
+                      <dd className="font-title text-title-md text-forest-green">
+                        {displayVal}
+                      </dd>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${label}`}
+                      onClick={() => removeProfileField(key)}
+                      className="text-light-on-surface-variant hover:text-light-error cursor-pointer p-0.5"
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                );
+              })}
+            </dl>
+          ) : (
+            <p className="font-body text-body-md text-light-on-surface-variant bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md">
+              {t.assistant.extractedEmpty}
+            </p>
+          )}
+
+          {missingFields.length > 0 && profileEntries.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <span className="font-label text-label-sm text-on-saffron-container">
+                {t.assistant.missingFieldsLabel}
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {missingFields.map((field) => (
+                  <span
+                    key={field}
+                    className="px-2.5 py-0.5 rounded-full bg-saffron-container text-on-saffron-container font-label text-label-sm"
+                  >
+                    {t.questionnaire.questions[field] || field}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Consent & Action Buttons */}
+          <div className="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
+            <Button
+              type="button"
+              disabled={
+                profileEntries.length === 0 || listeningState === "processing"
+              }
+              onClick={() => sendTurn("Confirm and find my schemes", true)}
+              className={cn(
+                readyToConfirm && "ring-2 ring-saffron ring-offset-2"
+              )}
+            >
+              <span>{t.assistant.confirmAndCheck}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Button>
+
+            <Button asChild variant="secondary">
+              <Link href="/profile">{t.assistant.continueForm}</Link>
+            </Button>
+
+            <div className="flex items-start gap-2 text-light-on-surface-variant pt-1">
+              <Lock className="w-4 h-4 text-brand-green shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="font-body text-body-sm">
+                {t.assistant.consentNote}{" "}
+                <span className="font-mono text-mono-sm text-forest-green">
+                  ({t.assistant.privacyBadge})
+                </span>
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      {/* Direct Search Results (Voice Explorer Queries) */}
+      {searchResults && (
+        <section className="flex flex-col gap-gutter-md">
+          <div className="flex items-center justify-between gap-gutter-md flex-wrap">
+            <h2 className="font-headline text-headline-md text-forest-green">
+              {t.assistant.searchResultsTitle} ({searchResults.length})
+            </h2>
+            <Link
+              href={searchQueryUrl}
+              className="inline-flex items-center gap-1 font-label text-label-md text-brand-green hover:text-forest-green"
+            >
+              <span>{t.home.viewAll}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            {searchResults.map((scheme) => (
+              <SchemeCard key={scheme.id} scheme={scheme} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Real Eligibility Recommendations */}
+      {recommendations && (
+        <section className="flex flex-col gap-gutter-lg">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <div className="p-gutter-md rounded-lg bg-pure-white border border-light-outline-variant flex items-center justify-between">
+              <div>
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  {t.results.likelyTitle}
+                </p>
+                <p className="font-headline text-headline-md text-forest-green tabular-nums">
+                  {recommendations.counts.likely}
+                </p>
+              </div>
+              <span className="px-gutter-sm py-gutter-xs rounded-full bg-green-container text-on-green-container font-label text-label-md">
+                {t.results.likelyBadge}
+              </span>
+            </div>
+
+            <div className="p-gutter-md rounded-lg bg-pure-white border border-light-outline-variant flex items-center justify-between">
+              <div>
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  {t.results.possibleTitle}
+                </p>
+                <p className="font-headline text-headline-md text-forest-green tabular-nums">
+                  {recommendations.counts.possible}
+                </p>
+              </div>
+              <span className="px-gutter-sm py-gutter-xs rounded-full bg-saffron-container text-on-saffron-container font-label text-label-md">
+                {t.results.possibleBadge}
+              </span>
+            </div>
+
+            <div className="p-gutter-md rounded-lg bg-pure-white border border-light-outline-variant flex items-center justify-between">
+              <div>
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  {t.results.ineligibleTitle}
+                </p>
+                <p className="font-headline text-headline-md text-forest-green tabular-nums">
+                  {recommendations.counts.ineligible}
+                </p>
+              </div>
+              <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                {recommendations.items.length} {t.results.totalSuffix}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            {recommendations.items.slice(0, 12).map((entry) => (
+              <SchemeCard
+                key={entry.scheme.id}
+                scheme={entry.scheme}
+                status={entry.status}
+              >
+                <details className="p-gutter-sm rounded-md bg-light-surface-container-low border border-light-outline-variant">
+                  <summary className="font-label text-label-md text-forest-green cursor-pointer list-none flex items-center justify-between">
+                    <span>{t.results.whyStatus}</span>
+                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                  </summary>
+                  <ul className="mt-gutter-sm flex flex-col gap-gutter-xs">
+                    {entry.checks.map((check, i) => {
+                      const Icon =
+                        check.outcome === "pass"
+                          ? CheckCircle2
+                          : check.outcome === "fail"
+                            ? XCircle
+                            : CircleHelp;
+                      const label =
+                        check.outcome === "pass"
+                          ? t.results.met
+                          : check.outcome === "fail"
+                            ? t.results.unmet
+                            : t.results.missing;
+                      const iconColor =
+                        check.outcome === "pass"
+                          ? "text-brand-green"
+                          : check.outcome === "fail"
+                            ? "text-light-error"
+                            : "text-on-saffron-container";
+                      return (
+                        <li
+                          key={i}
+                          className="flex items-start gap-gutter-xs font-body text-body-sm text-light-on-surface"
+                        >
+                          <Icon
+                            className={cn("w-4 h-4 shrink-0 mt-0.5", iconColor)}
+                            aria-hidden="true"
+                          />
+                          <span>
+                            <strong className="font-label">{label}</strong>{" "}
+                            {check.explanation}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              </SchemeCard>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
