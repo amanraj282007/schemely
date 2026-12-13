@@ -22,10 +22,10 @@ export const en: TranslationDictionary = {
     platformHeading: "Platform",
     transparencyHeading: "Transparency & Sources",
     transparencyBody:
-      "Scheme descriptions and eligibility rules in this application are illustrative for demonstration purposes. Schemely is not an official government portal. Always confirm current criteria, deadlines, and application steps on official government websites before applying.",
+      "Always confirm current eligibility criteria, deadlines, and application steps on official government portals before applying.",
     officialLink: "Official myScheme Portal",
-    bottomLeft: "Schemely Demo Platform · Illustrative Citizen Welfare Discovery",
-    bottomRight: "Verify on official portals before applying",
+    bottomLeft: "",
+    bottomRight: "",
   },
   home: {
     eyebrow: "Indian Citizen Scheme Discovery",
@@ -74,7 +74,7 @@ export const en: TranslationDictionary = {
       "Check the required document checklist and follow verified guidance to submit your application on official government portals.",
     featuredEyebrow: "Featured Programmes",
     featuredTitle: "Featured schemes",
-    featuredSubtitle: "Get to know programmes from the demo catalog.",
+    featuredSubtitle: "Explore highlighted central and state welfare programmes.",
     viewAll: "View all schemes",
     ctaBannerEyebrow: "Personalized Eligibility Check",
     ctaBannerTitle: "Find schemes tailored to your family in minutes.",
@@ -98,7 +98,7 @@ export const en: TranslationDictionary = {
     title: "Explore government schemes",
     subtitle:
       "Search and filter central and state welfare programmes in the Schemely catalog by category, state, government level, or voice query.",
-    seededBadge: "SEEDED SCHEMES",
+    seededBadge: "ACTIVE SCHEMES",
     categoriesBadge: "CATEGORIES",
     searchLabel: "Search schemes",
     searchPlaceholder: "Name, ministry, or keyword",
@@ -146,7 +146,7 @@ export const en: TranslationDictionary = {
     criteriaNote:
       "The Schemely matching engine evaluates these catalog rules. Confirm official guidelines before applying.",
     noRules:
-      "No structured rules are configured for this demo record; verify full eligibility directly on the official portal.",
+      "No structured rules are configured for this scheme yet; verify full eligibility directly on the official portal.",
     howToApply: "How to apply",
     applyStep2:
       "Verify current enrollment windows, required certificates, and official application URLs through the responsible government portal.",

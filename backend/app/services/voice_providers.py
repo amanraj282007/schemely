@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 from collections import defaultdict, deque
 import json
 import os
 import time
 from typing import Any
 
+import edge_tts
 import httpx
 
 from app.core.languages import LanguageSpec, resolve_language
@@ -15,7 +17,7 @@ from app.core.languages import LanguageSpec, resolve_language
 class SlidingWindowLimiter:
     """In-memory per-IP sliding-window rate limiter for voice/AI endpoints."""
 
-    def __init__(self, max_requests: int = 30, window_seconds: int = 60):
+    def __init__(self, max_requests: int = 40, window_seconds: int = 60):
         self.max_requests = max_requests
         self.window_seconds = window_seconds
         self._hits: dict[str, deque[float]] = defaultdict(deque)
@@ -35,11 +37,15 @@ class SlidingWindowLimiter:
 
 
 class VoiceProvider:
-    name: str = "fallback"
+    name: str = "edge-neural"
 
     @property
     def configured(self) -> bool:
         return False
+
+    @property
+    def tts_configured(self) -> bool:
+        return True
 
     async def transcribe(
         self,
@@ -54,19 +60,274 @@ class VoiceProvider:
     async def synthesize(self, text: str, lang: LanguageSpec) -> dict[str, Any]:
         raise NotImplementedError
 
-    async def translate(
-        self, text: str, source_code: str, target_code: str
-    ) -> str:
-        return text
-
     async def extract_structured_profile(
         self, message: str, language_code: str, current_profile: dict[str, Any]
     ) -> dict[str, Any] | None:
         return None
 
 
+async def synthesize_with_edge_tts(text: str, lang: LanguageSpec) -> dict[str, Any]:
+    """Synthesize natural humanized neural speech via Microsoft Edge Neural voices (zero API key)."""
+    clipped = text.strip()[:1200]
+    if not clipped:
+        return {
+            "audio_base64": None,
+            "content_type": "audio/mpeg",
+            "model": None,
+            "speaker": None,
+            "provider": "fallback",
+            "fallback_to_browser": True,
+        }
+    communicate = edge_tts.Communicate(clipped, lang.edge_voice, rate="+0%")
+    audio_chunks: list[bytes] = []
+    async for chunk in communicate.stream():
+        if chunk.get("type") == "audio" and chunk.get("data"):
+            audio_chunks.append(chunk["data"])
+    raw = b"".join(audio_chunks)
+    if not raw:
+        raise RuntimeError("Edge Neural TTS returned empty audio stream")
+    return {
+        "audio_base64": base64.b64encode(raw).decode("ascii"),
+        "content_type": "audio/mpeg",
+        "model": "edge-neural",
+        "speaker": lang.edge_voice,
+        "provider": "edge-neural",
+        "fallback_to_browser": False,
+    }
+
+
+EXTRACTION_SYSTEM_PROMPT = (
+    "Extract ONLY explicitly stated Indian citizen eligibility fields into strict JSON. "
+    "Never guess or infer unstated numbers or boolean facts. Valid keys: "
+    "user_name (string), intent ('eligibility'|'search'), search_query (string), "
+    "age (int 0..120), gender ('female'|'male'|'non_binary'|'other'), "
+    "state (exact Indian state/UT name), district (string), residence ('rural'|'urban'), "
+    "occupation ('farmer'|'student'|'business'|'worker'|'homemaker'|'retired'|'other'), "
+    "income (int annual INR), employment ('employed'|'self_employed'|'unemployed'|'retired'|'not_seeking'), "
+    "bpl (bool), farmer (bool), landholding (float hectares), "
+    "education ('none'|'primary'|'secondary'|'higher_secondary'|'diploma'|'undergraduate'|'postgraduate'), "
+    "student (bool), disability (bool), social_category ('general'|'sc'|'st'|'obc'|'ews'|'other'), "
+    "minority (bool), marital_status ('single'|'married'|'separated'|'widowed'), "
+    "street_vendor (bool), pregnancy_or_recent_birth (bool), daughter_under_ten (bool). "
+    "Return JSON object only."
+)
+
+
+class GeminiVoiceProvider(VoiceProvider):
+    """Google Gemini 2.5 Flash multimodal audio STT + multilingual extraction + Edge Neural TTS."""
+
+    name = "gemini"
+    MODEL = "gemini-2.5-flash"
+
+    def __init__(self, api_key: str):
+        self._api_key = api_key
+
+    @property
+    def configured(self) -> bool:
+        return bool(self._api_key)
+
+    async def transcribe(
+        self,
+        audio_bytes: bytes,
+        filename: str,
+        content_type: str,
+        language_code: str | None,
+        mode: str = "codemix",
+    ) -> dict[str, Any]:
+        if not audio_bytes:
+            return {
+                "transcript": "",
+                "detected_language": resolve_language(language_code).code,
+                "provider": "fallback",
+                "mode": mode,
+                "fallback_recommended": True,
+                "detail": "Empty audio payload received.",
+            }
+
+        mime = (content_type or "audio/webm").split(";")[0].strip()
+        hint = resolve_language(None if language_code == "auto" else language_code)
+        prompt = (
+            "Transcribe this spoken Indian citizen audio accurately in its original script or natural code-mixed script "
+            f"(expected language hint: {hint.name} / {hint.bcp47}, or auto-detect among English, Hindi, Telugu, Kannada, "
+            "Marathi, Tamil, Bengali, Malayalam, Gujarati, Punjabi, Odia). "
+            "Return strict JSON: {\"transcript\": \"...\", \"detected_language\": \"<2-letter code en|hi|te|kn|mr|ta|bn|ml|gu|pa|or>\"}."
+        )
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.MODEL}:generateContent"
+        body = {
+            "contents": [
+                {
+                    "parts": [
+                        {"text": prompt},
+                        {
+                            "inline_data": {
+                                "mime_type": mime,
+                                "data": base64.b64encode(audio_bytes).decode("ascii"),
+                            }
+                        },
+                    ]
+                }
+            ],
+            "generationConfig": {
+                "temperature": 0,
+                "responseMimeType": "application/json",
+            },
+        }
+        async with httpx.AsyncClient(timeout=25.0) as client:
+            resp = await client.post(
+                url,
+                headers={"x-goog-api-key": self._api_key, "Content-Type": "application/json"},
+                json=body,
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+
+        raw_text = (
+            payload.get("candidates", [{}])[0]
+            .get("content", {})
+            .get("parts", [{}])[0]
+            .get("text", "{}")
+        )
+        parsed = json.loads(raw_text)
+        return {
+            "transcript": (parsed.get("transcript") or "").strip(),
+            "detected_language": resolve_language(parsed.get("detected_language") or hint.code).code,
+            "provider": self.name,
+            "mode": mode,
+            "fallback_recommended": False,
+        }
+
+    async def synthesize(self, text: str, lang: LanguageSpec) -> dict[str, Any]:
+        return await synthesize_with_edge_tts(text, lang)
+
+    async def extract_structured_profile(
+        self, message: str, language_code: str, current_profile: dict[str, Any]
+    ) -> dict[str, Any] | None:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.MODEL}:generateContent"
+        body = {
+            "contents": [
+                {
+                    "parts": [
+                        {
+                            "text": (
+                                f"{EXTRACTION_SYSTEM_PROMPT}\n"
+                                f"Language: {language_code}\n"
+                                f"Current known profile: {json.dumps(current_profile)}\n"
+                                f"Citizen message: {message}"
+                            )
+                        }
+                    ]
+                }
+            ],
+            "generationConfig": {
+                "temperature": 0,
+                "responseMimeType": "application/json",
+            },
+        }
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                url,
+                headers={"x-goog-api-key": self._api_key, "Content-Type": "application/json"},
+                json=body,
+            )
+            if resp.is_success:
+                raw_text = (
+                    resp.json()
+                    .get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "{}")
+                )
+                parsed = json.loads(raw_text)
+                if isinstance(parsed, dict):
+                    return parsed
+        return None
+
+
+class GroqVoiceProvider(VoiceProvider):
+    """Groq Whisper large-v3-turbo STT + Llama 3.3 extraction + Edge Neural TTS."""
+
+    name = "groq"
+
+    def __init__(self, api_key: str):
+        self._api_key = api_key
+
+    @property
+    def configured(self) -> bool:
+        return bool(self._api_key)
+
+    async def transcribe(
+        self,
+        audio_bytes: bytes,
+        filename: str,
+        content_type: str,
+        language_code: str | None,
+        mode: str = "codemix",
+    ) -> dict[str, Any]:
+        if not audio_bytes:
+            return {
+                "transcript": "",
+                "detected_language": resolve_language(language_code).code,
+                "provider": "fallback",
+                "mode": mode,
+                "fallback_recommended": True,
+                "detail": "Empty audio payload received.",
+            }
+        data: dict[str, str] = {"model": "whisper-large-v3-turbo", "response_format": "verbose_json"}
+        if language_code and language_code != "auto":
+            data["language"] = resolve_language(language_code).code
+
+        files = {"file": (filename or "recording.webm", audio_bytes, content_type or "audio/webm")}
+        async with httpx.AsyncClient(timeout=25.0) as client:
+            resp = await client.post(
+                "https://api.groq.com/openai/v1/audio/transcriptions",
+                headers={"Authorization": f"Bearer {self._api_key}"},
+                data=data,
+                files=files,
+            )
+            resp.raise_for_status()
+            payload = resp.json()
+
+        return {
+            "transcript": (payload.get("text") or "").strip(),
+            "detected_language": resolve_language(payload.get("language") or language_code).code,
+            "provider": self.name,
+            "mode": mode,
+            "fallback_recommended": False,
+        }
+
+    async def synthesize(self, text: str, lang: LanguageSpec) -> dict[str, Any]:
+        return await synthesize_with_edge_tts(text, lang)
+
+    async def extract_structured_profile(
+        self, message: str, language_code: str, current_profile: dict[str, Any]
+    ) -> dict[str, Any] | None:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"},
+                json={
+                    "model": "llama-3.3-70b-versatile",
+                    "temperature": 0,
+                    "response_format": {"type": "json_object"},
+                    "messages": [
+                        {"role": "system", "content": EXTRACTION_SYSTEM_PROMPT},
+                        {
+                            "role": "user",
+                            "content": f"Language: {language_code}\nCurrent known profile: {json.dumps(current_profile)}\nCitizen message: {message}",
+                        },
+                    ],
+                },
+            )
+            if resp.is_success:
+                content = resp.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+                parsed = json.loads(content)
+                if isinstance(parsed, dict):
+                    return parsed
+        return None
+
+
 class SarvamVoiceProvider(VoiceProvider):
-    """Sarvam AI voice & multilingual provider (Saaras v4, Bulbul v4 Flash/v3, Translate)."""
+    """Sarvam AI provider (Saaras v4 STT, Sarvam 105B extraction, Edge Neural / Bulbul TTS)."""
 
     name = "sarvam"
     BASE_URL = "https://api.sarvam.ai"
@@ -138,94 +399,35 @@ class SarvamVoiceProvider(VoiceProvider):
 
     async def synthesize(self, text: str, lang: LanguageSpec) -> dict[str, Any]:
         clipped = text[:1200]
-        # Primary attempt using verified model for the language (v4-flash or v3 for ml/or)
-        attempts = [
-            (lang.tts_model, lang.tts_speaker),
-            ("bulbul:v3", "priya"),
-        ]
-        last_error: str | None = None
+        sarvam_speaker = "simran_en_customer" if lang.code == "en" else ("kavya_hi_conversational" if lang.code == "hi" else "priya")
+        sarvam_model = "bulbul:v3" if lang.code in {"ml", "or"} or sarvam_speaker == "priya" else "bulbul:v4-flash"
         async with httpx.AsyncClient(timeout=20.0) as client:
-            for model, speaker in attempts:
-                body = {
-                    "text": clipped,
-                    "language_code": lang.sarvam_code,
-                    "model": model,
-                    "speaker": speaker,
-                }
-                resp = await client.post(
-                    f"{self.BASE_URL}/text-to-speech",
-                    headers={**self._headers(), "Content-Type": "application/json"},
-                    json=body,
-                )
-                if resp.is_success:
-                    payload = resp.json()
-                    audios = payload.get("audios") or []
-                    if audios:
-                        return {
-                            "audio_base64": audios[0],
-                            "content_type": "audio/wav",
-                            "model": model,
-                            "speaker": speaker,
-                            "provider": self.name,
-                            "fallback_to_browser": False,
-                        }
-                last_error = f"HTTP {resp.status_code}"
-                if resp.status_code != 400:
-                    break
-
-        return {
-            "audio_base64": None,
-            "content_type": "audio/wav",
-            "model": None,
-            "speaker": None,
-            "provider": "fallback",
-            "fallback_to_browser": True,
-            "detail": f"Sarvam TTS unavailable ({last_error or 'no audio returned'}). Using browser speech fallback.",
-        }
-
-    async def translate(
-        self, text: str, source_code: str, target_code: str
-    ) -> str:
-        src = "auto" if source_code == "auto" else resolve_language(source_code).sarvam_code
-        tgt = resolve_language(target_code).sarvam_code
-        if src == tgt:
-            return text
-        async with httpx.AsyncClient(timeout=15.0) as client:
             resp = await client.post(
-                f"{self.BASE_URL}/translate",
+                f"{self.BASE_URL}/text-to-speech",
                 headers={**self._headers(), "Content-Type": "application/json"},
                 json={
-                    "input": text[:1900],
-                    "source_language_code": src,
-                    "target_language_code": tgt,
-                    "model": "sarvam-translate:v1",
+                    "text": clipped,
+                    "language_code": lang.sarvam_code,
+                    "model": sarvam_model,
+                    "speaker": sarvam_speaker,
                 },
             )
             if resp.is_success:
-                data = resp.json()
-                translated = data.get("translated_text")
-                if isinstance(translated, str) and translated.strip():
-                    return translated.strip()
-        return text
+                audios = resp.json().get("audios") or []
+                if audios:
+                    return {
+                        "audio_base64": audios[0],
+                        "content_type": "audio/wav",
+                        "model": sarvam_model,
+                        "speaker": sarvam_speaker,
+                        "provider": self.name,
+                        "fallback_to_browser": False,
+                    }
+        return await synthesize_with_edge_tts(text, lang)
 
     async def extract_structured_profile(
         self, message: str, language_code: str, current_profile: dict[str, Any]
     ) -> dict[str, Any] | None:
-        system_prompt = (
-            "Extract ONLY explicitly stated Indian citizen eligibility fields into strict JSON. "
-            "Never guess or infer unstated numbers or boolean facts. Valid keys: "
-            "user_name (string), intent ('eligibility'|'search'), search_query (string), "
-            "age (int 0..120), gender ('female'|'male'|'non_binary'|'other'), "
-            "state (exact Indian state/UT name), district (string), residence ('rural'|'urban'), "
-            "occupation ('farmer'|'student'|'business'|'worker'|'homemaker'|'retired'|'other'), "
-            "income (int annual INR), employment ('employed'|'self_employed'|'unemployed'|'retired'|'not_seeking'), "
-            "bpl (bool), farmer (bool), landholding (float hectares), "
-            "education ('none'|'primary'|'secondary'|'higher_secondary'|'diploma'|'undergraduate'|'postgraduate'), "
-            "student (bool), disability (bool), social_category ('general'|'sc'|'st'|'obc'|'ews'|'other'), "
-            "minority (bool), marital_status ('single'|'married'|'separated'|'widowed'), "
-            "street_vendor (bool), pregnancy_or_recent_birth (bool), daughter_under_ten (bool). "
-            "Return JSON object only."
-        )
         async with httpx.AsyncClient(timeout=15.0) as client:
             resp = await client.post(
                 f"{self.BASE_URL}/v2/chat/completions",
@@ -235,7 +437,7 @@ class SarvamVoiceProvider(VoiceProvider):
                     "temperature": 0,
                     "response_format": {"type": "json_object"},
                     "messages": [
-                        {"role": "system", "content": system_prompt},
+                        {"role": "system", "content": EXTRACTION_SYSTEM_PROMPT},
                         {
                             "role": "user",
                             "content": f"Language: {language_code}\nCurrent known profile: {json.dumps(current_profile)}\nCitizen message: {message}",
@@ -244,82 +446,17 @@ class SarvamVoiceProvider(VoiceProvider):
                 },
             )
             if resp.is_success:
-                content = (
-                    resp.json()
-                    .get("choices", [{}])[0]
-                    .get("message", {})
-                    .get("content", "")
-                )
+                content = resp.json().get("choices", [{}])[0].get("message", {}).get("content", "")
                 parsed = json.loads(content)
                 if isinstance(parsed, dict):
                     return parsed
         return None
 
 
-class ElevenLabsVoiceProvider(VoiceProvider):
-    """Optional ElevenLabs TTS provider when VOICE_PROVIDER=elevenlabs and ELEVENLABS_API_KEY is set."""
+class EdgeNeuralFallbackProvider(VoiceProvider):
+    """Zero-API-key provider: Edge Neural humanized TTS + browser Web Speech STT + multilingual NLP."""
 
-    name = "elevenlabs"
-
-    def __init__(self, api_key: str, voice_id: str | None = None):
-        self._api_key = api_key
-        self._voice_id = voice_id or os.getenv(
-            "ELEVENLABS_VOICE_ID", "21m00Tcm4TlvDq8ikWAM"
-        )
-
-    @property
-    def configured(self) -> bool:
-        return bool(self._api_key)
-
-    async def synthesize(self, text: str, lang: LanguageSpec) -> dict[str, Any]:
-        import base64
-
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            resp = await client.post(
-                f"https://api.elevenlabs.io/v1/text-to-speech/{self._voice_id}",
-                headers={
-                    "xi-api-key": self._api_key,
-                    "Content-Type": "application/json",
-                },
-                json={
-                    "text": text[:1200],
-                    "model_id": "eleven_multilingual_v2",
-                },
-            )
-            if resp.is_success:
-                return {
-                    "audio_base64": base64.b64encode(resp.content).decode("ascii"),
-                    "content_type": "audio/mpeg",
-                    "model": "eleven_multilingual_v2",
-                    "speaker": self._voice_id,
-                    "provider": self.name,
-                    "fallback_to_browser": False,
-                }
-        return {
-            "audio_base64": None,
-            "content_type": "audio/mpeg",
-            "model": None,
-            "speaker": None,
-            "provider": "fallback",
-            "fallback_to_browser": True,
-            "detail": "ElevenLabs TTS unavailable; using browser speech fallback.",
-        }
-
-    async def transcribe(self, *args, **kwargs) -> dict[str, Any]:
-        return {
-            "transcript": "",
-            "detected_language": "en",
-            "provider": "fallback",
-            "mode": "transcribe",
-            "fallback_recommended": True,
-            "detail": "STT requires Sarvam AI or browser Web Speech fallback.",
-        }
-
-
-class FallbackVoiceProvider(VoiceProvider):
-    """Graceful fallback when no external voice API key is configured."""
-
-    name = "fallback"
+    name = "edge-neural"
 
     async def transcribe(
         self,
@@ -332,33 +469,44 @@ class FallbackVoiceProvider(VoiceProvider):
         return {
             "transcript": "",
             "detected_language": resolve_language(language_code).code,
-            "provider": self.name,
+            "provider": "browser",
             "mode": mode,
             "fallback_recommended": True,
-            "detail": "SARVAM_API_KEY is not configured on the backend. Use browser microphone speech recognition or text input.",
+            "detail": "Using browser speech recognition (add GEMINI_API_KEY, GROQ_API_KEY, or SARVAM_API_KEY on backend for server-side audio transcription).",
         }
 
     async def synthesize(self, text: str, lang: LanguageSpec) -> dict[str, Any]:
-        return {
-            "audio_base64": None,
-            "content_type": "audio/wav",
-            "model": None,
-            "speaker": None,
-            "provider": self.name,
-            "fallback_to_browser": True,
-            "detail": "SARVAM_API_KEY is not configured on the backend. Browser speech synthesis can speak this response.",
-        }
+        try:
+            return await synthesize_with_edge_tts(text, lang)
+        except Exception:
+            return {
+                "audio_base64": None,
+                "content_type": "audio/mpeg",
+                "model": None,
+                "speaker": None,
+                "provider": "fallback",
+                "fallback_to_browser": True,
+                "detail": "Neural TTS temporarily unreachable; using browser speech synthesis.",
+            }
 
 
 def get_voice_provider() -> VoiceProvider:
-    preferred = os.getenv("VOICE_PROVIDER", "sarvam").strip().lower()
+    preferred = os.getenv("VOICE_PROVIDER", "auto").strip().lower()
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
     sarvam_key = os.getenv("SARVAM_API_KEY", "").strip()
-    eleven_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
 
-    if preferred == "elevenlabs" and eleven_key:
-        return ElevenLabsVoiceProvider(eleven_key)
+    if preferred == "gemini" and gemini_key:
+        return GeminiVoiceProvider(gemini_key)
+    if preferred == "groq" and groq_key:
+        return GroqVoiceProvider(groq_key)
+    if preferred == "sarvam" and sarvam_key:
+        return SarvamVoiceProvider(sarvam_key)
+
+    if gemini_key:
+        return GeminiVoiceProvider(gemini_key)
+    if groq_key:
+        return GroqVoiceProvider(groq_key)
     if sarvam_key:
         return SarvamVoiceProvider(sarvam_key)
-    if eleven_key:
-        return ElevenLabsVoiceProvider(eleven_key)
-    return FallbackVoiceProvider()
+    return EdgeNeuralFallbackProvider()

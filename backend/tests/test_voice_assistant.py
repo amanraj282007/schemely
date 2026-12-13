@@ -41,6 +41,7 @@ def test_voice_capabilities_lists_11_languages(client):
     assert resp.status_code == 200
     data = resp.json()
     assert data["no_audio_retention"] is True
+    assert data["tts_configured"] is True
     codes = [item["code"] for item in data["languages"]]
     assert codes == ["en", "hi", "te", "kn", "mr", "ta", "bn", "ml", "gu", "pa", "or"]
     names = [item["name"] for item in data["languages"]]
@@ -138,16 +139,22 @@ def test_voice_search_intent_returns_real_schemes(client):
     assert len(data["search_results"]) >= 1
 
 
-def test_fallback_speak_and_transcribe_without_api_key(client, monkeypatch):
+def test_edge_neural_tts_and_transcribe_fallback_without_api_key(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.delenv("SARVAM_API_KEY", raising=False)
-    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
 
     speak_resp = client.post(
         "/api/voice/speak",
-        json={"text": "Namaste! Welcome to Schemely.", "language": "hi"},
+        json={"text": "नमस्ते! मैं स्कीमली एआई हूँ।", "language": "hi"},
     )
     assert speak_resp.status_code == 200
-    assert speak_resp.json()["fallback_to_browser"] is True
+    speak_json = speak_resp.json()
+    assert speak_json["provider"] in {"edge-neural", "fallback"}
+    if speak_json["provider"] == "edge-neural":
+        assert speak_json["audio_base64"]
+        assert speak_json["content_type"] == "audio/mpeg"
+        assert speak_json["fallback_to_browser"] is False
 
     tx_resp = client.post(
         "/api/voice/transcribe",

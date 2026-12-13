@@ -5,6 +5,7 @@ export interface VoiceLanguageCapability {
   name: string;
   native_name: string;
   bcp47: string;
+  edge_voice?: string;
   stt_supported: boolean;
   tts_model: string;
   translate_supported: boolean;
@@ -15,6 +16,8 @@ export interface VoiceLanguageCapability {
 export interface VoiceCapabilities {
   provider: string;
   provider_configured: boolean;
+  tts_provider?: string;
+  tts_configured?: boolean;
   no_audio_retention: boolean;
   languages: VoiceLanguageCapability[];
 }

@@ -10,7 +10,7 @@ export function SiteFooter() {
 
   return (
     <footer className="bg-pure-white border-t border-light-outline-variant py-section-sm">
-      <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col gap-gutter-xl">
+      <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl">
           <div className="md:col-span-5 flex flex-col gap-gutter-md">
             <BrandLogo size={32} />
@@ -84,15 +84,6 @@ export function SiteFooter() {
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>
-        </div>
-
-        <div className="pt-gutter-lg border-t border-light-surface-container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm">
-          <p className="font-body text-body-sm text-light-on-surface-variant">
-            {t.footer.bottomLeft}
-          </p>
-          <p className="font-mono text-mono-sm text-light-on-surface-variant">
-            {t.footer.bottomRight}
-          </p>
         </div>
       </div>
     </footer>

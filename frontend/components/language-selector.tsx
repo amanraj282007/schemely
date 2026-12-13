@@ -48,12 +48,15 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
         aria-label={`${t.nav.languageLabel}: ${current.nativeName}`}
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-md border border-light-outline-variant bg-pure-white text-forest-green hover:border-brand-green hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green",
+          "inline-flex items-center gap-1.5 rounded-md border border-brand-green/40 bg-light-surface-container-low text-forest-green hover:border-brand-green hover:bg-green-container/40 transition-colors duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green",
           compact ? "px-2.5 py-2 text-label-md" : "px-3 py-2 text-label-md"
         )}
       >
         <Globe className="w-4 h-4 text-brand-green shrink-0" aria-hidden="true" />
-        <span className="font-label truncate max-w-[92px]">
+        <span className="hidden sm:inline font-body text-body-sm text-light-on-surface-variant">
+          {t.nav.languageLabel}:
+        </span>
+        <span className="font-label truncate max-w-[96px]">
           {current.nativeName}
         </span>
         <ChevronDown

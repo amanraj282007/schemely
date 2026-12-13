@@ -43,6 +43,8 @@ def voice_capabilities():
     return {
         "provider": provider.name,
         "provider_configured": provider.configured,
+        "tts_provider": provider.name if provider.name == "sarvam" else "edge-neural",
+        "tts_configured": provider.tts_configured,
         "no_audio_retention": True,
         "languages": [
             {
@@ -50,6 +52,7 @@ def voice_capabilities():
                 "name": lang.name,
                 "native_name": lang.native_name,
                 "bcp47": lang.bcp47,
+                "edge_voice": lang.edge_voice,
                 "stt_supported": lang.stt_supported,
                 "tts_model": lang.tts_model,
                 "translate_supported": lang.translate_supported,

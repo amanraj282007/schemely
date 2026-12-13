@@ -17,7 +17,7 @@ type BrowserSpeechRecognition = {
   lang: string;
   interimResults: boolean;
   onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((ev: { error: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
@@ -99,13 +99,7 @@ export function ExplorerView({
     router.push(`/schemes?q=${encodeURIComponent(trimmed)}&sort=${initialParams.sort}`);
   }
 
-  function toggleVoiceSearch() {
-    if (listening && recRef.current) {
-      recRef.current.stop();
-      setListening(false);
-      return;
-    }
-
+  function startExplorerVoice(langToUse: string, triedFallback = false) {
     const win = window as unknown as {
       SpeechRecognition?: new () => BrowserSpeechRecognition;
       webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
@@ -118,18 +112,37 @@ export function ExplorerView({
 
     setVoiceNote("");
     const rec = new SpeechCtor();
-    rec.lang = bcp47;
+    rec.lang = langToUse;
     rec.interimResults = false;
     rec.onresult = (event) => {
       const spoken = event.results[0]?.[0]?.transcript || "";
       setListening(false);
       applySpokenQuery(spoken);
     };
-    rec.onerror = () => setListening(false);
+    rec.onerror = (ev) => {
+      if (
+        (ev.error === "language-not-supported" || ev.error === "network") &&
+        !triedFallback &&
+        langToUse !== "en-IN"
+      ) {
+        startExplorerVoice("en-IN", true);
+        return;
+      }
+      setListening(false);
+    };
     rec.onend = () => setListening(false);
     recRef.current = rec;
     rec.start();
     setListening(true);
+  }
+
+  function toggleVoiceSearch() {
+    if (listening && recRef.current) {
+      recRef.current.stop();
+      setListening(false);
+      return;
+    }
+    startExplorerVoice(bcp47, false);
   }
 
   return (

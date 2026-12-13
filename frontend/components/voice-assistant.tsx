@@ -56,6 +56,20 @@ type BrowserSpeechRecognition = {
   abort: () => void;
 };
 
+const TEST_VOICE_SAMPLES: Record<string, string> = {
+  en: "Hello! I am Schemely AI. Tell me your state, age, occupation, and income, and I will find matching government schemes.",
+  hi: "नमस्ते! मैं स्कीमली एआई हूँ। आप अपना राज्य, उम्र, व्यवसाय और आय बताएं, मैं आपके लिए उपयुक्त सरकारी योजनाएं खोजूँगी।",
+  te: "నమస్కారం! నేను స్కీమ్లీ AI. మీ రాష్ట్రం, వయసు, వృత్తి మరియు ఆదాయం చెప్పండి, మీకు తగిన ప్రభుత్వ పథకాలను చూపిస్తాను.",
+  kn: "ನಮಸ್ಕಾರ! ನಾನು ಸ್ಕೀಮ್ಲಿ AI. ನಿಮ್ಮ ರಾಜ್ಯ, ವಯಸ್ಸು, ವೃತ್ತಿ ಮತ್ತು ಆದಾಯವನ್ನು ತಿಳಿಸಿ, ನಿಮಗೆ ಸೂಕ್ತವಾದ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕುತ್ತೇನೆ.",
+  mr: "नमस्कार! मी स्कीमली AI आहे. तुमचे राज्य, वय, व्यवसाय आणि उत्पन्न सांगा, मी तुमच्यासाठी योग्य सरकारी योजना शोधते.",
+  ta: "வணக்கம்! நான் ஸ்கீம்லி AI. உங்கள் மாநிலம், வயது, தொழில் மற்றும் வருமானத்தைச் சொல்லுங்கள், உங்களுக்கான அரசுத் திட்டங்களைக் கண்டறிகிறேன்.",
+  bn: "নমস্কার! আমি স্কিমলি এআই। আপনার রাজ্য, বয়স, পেশা ও আয় বলুন, আমি আপনার জন্য উপযুক্ত সরকারি প্রকল্প খুঁজে দেব।",
+  ml: "നമസ്കാരം! ഞാൻ സ്കീംലി AI ആണ്. നിങ്ങളുടെ സംസ്ഥാനം, പ്രായം, തൊഴിൽ, വരുമാനം എന്നിവ പറയൂ, അനുയോജ്യമായ സർക്കാർ പദ്ധതികൾ കണ്ടെത്തിത്തരാം.",
+  gu: "નમસ્તે! હું સ્કીમલી AI છું. તમારું રાજ્ય, ઉંમર, વ્યવસાય અને આવક જણાવો, હું તમારા માટે યોગ્ય સરકારી યોજનાઓ શોધીશ.",
+  pa: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਸਕੀਮਲੀ AI ਹਾਂ। ਆਪਣਾ ਰਾਜ, ਉਮਰ, ਕਿੱਤਾ ਅਤੇ ਆਮਦਨ ਦੱਸੋ, ਮੈਂ ਤੁਹਾਡੇ ਲਈ ਸਰਕਾਰੀ ਸਕੀਮਾਂ ਲੱਭਾਂਗੀ।",
+  or: "ନମସ୍କାର! ମୁଁ ସ୍କିମଲି AI। ଆପଣଙ୍କ ରାଜ୍ୟ, ବୟସ, ବୃତ୍ତି ଓ ଆୟ କୁହନ୍ତୁ, ମୁଁ ଉପଯୁକ୍ତ ସରକାରୀ ଯୋଜਨਾ ଖୋଜିଦେବି।",
+};
+
 export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
   const { locale, bcp47, t } = useI18n();
   const [capabilities, setCapabilities] = useState<VoiceCapabilities | null>(null);
@@ -83,6 +97,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const playbackAudioRef = useRef<HTMLAudioElement | null>(null);
+  const baseTranscriptRef = useRef("");
 
   useEffect(() => {
     getVoiceCapabilities()
@@ -130,8 +145,8 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
   }
 
   const speakReply = useCallback(
-    async (text: string) => {
-      if (!autoSpeak || !text.trim()) return;
+    async (text: string, force = false) => {
+      if ((!autoSpeak && !force) || !text.trim()) return;
       stopPlayback();
       setListeningState("speaking");
 
@@ -164,14 +179,85 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
     [autoSpeak, bcp47, locale]
   );
 
+  function startBrowserRecognition(langToUse: string, triedFallback = false) {
+    const win = window as unknown as {
+      SpeechRecognition?: new () => BrowserSpeechRecognition;
+      webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
+    };
+    const SpeechCtor = win.SpeechRecognition || win.webkitSpeechRecognition;
+
+    if (!SpeechCtor) {
+      setStatusNotice(t.assistant.micUnsupported);
+      setListeningState("idle");
+      return;
+    }
+
+    try {
+      const recognition = new SpeechCtor();
+      recognition.lang = langToUse;
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      baseTranscriptRef.current = transcript.trim();
+
+      recognition.onresult = (event) => {
+        const textParts: string[] = [];
+        for (let i = 0; i < event.results.length; i += 1) {
+          textParts.push(event.results[i][0].transcript);
+        }
+        const spoken = textParts.join(" ").trim();
+        const combined = [baseTranscriptRef.current, spoken]
+          .filter(Boolean)
+          .join(" ");
+        setTranscript(combined);
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          setErrorMsg(t.assistant.micDenied);
+          setListeningState("idle");
+        } else if (
+          (event.error === "language-not-supported" || event.error === "network") &&
+          !triedFallback &&
+          langToUse !== "en-IN"
+        ) {
+          setStatusNotice(
+            `Browser speech pack for ${langToUse} unavailable; listening in Indian English (en-IN) — you can still speak Hinglish/regional terms or type.`
+          );
+          startBrowserRecognition("en-IN", true);
+        } else if (event.error === "no-speech") {
+          setStatusNotice("No speech detected. Speak closer to the microphone or type below.");
+          setListeningState("idle");
+        } else {
+          setStatusNotice(t.assistant.micUnsupported);
+          setListeningState("idle");
+        }
+      };
+
+      recognition.onend = () => {
+        setListeningState((prev) => (prev === "listening" ? "idle" : prev));
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+      setListeningState("listening");
+    } catch {
+      setStatusNotice(t.assistant.micUnsupported);
+      setListeningState("idle");
+    }
+  }
+
   async function startListening() {
     setErrorMsg("");
     setStatusNotice("");
     stopPlayback();
 
-    const useServerSarvam = Boolean(capabilities?.provider_configured);
+    const useServerSTT = Boolean(capabilities?.provider_configured);
 
-    if (useServerSarvam && typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
+    if (
+      useServerSTT &&
+      typeof navigator !== "undefined" &&
+      navigator.mediaDevices?.getUserMedia
+    ) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         streamRef.current = stream;
@@ -215,56 +301,21 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
       }
     }
 
-    // Fallback to browser Web Speech API when Sarvam key is not configured
-    const win = window as unknown as {
-      SpeechRecognition?: new () => BrowserSpeechRecognition;
-      webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
-    };
-    const SpeechCtor = win.SpeechRecognition || win.webkitSpeechRecognition;
-
-    if (!SpeechCtor) {
-      setStatusNotice(t.assistant.micUnsupported);
-      return;
-    }
-
-    try {
-      const recognition = new SpeechCtor();
-      recognition.lang = bcp47;
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.onresult = (event) => {
-        const textParts: string[] = [];
-        for (let i = 0; i < event.results.length; i += 1) {
-          textParts.push(event.results[i][0].transcript);
-        }
-        setTranscript(textParts.join(" ").trim());
-      };
-      recognition.onerror = (event) => {
-        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-          setErrorMsg(t.assistant.micDenied);
-        } else {
-          setStatusNotice(t.assistant.micUnsupported);
-        }
-        setListeningState("idle");
-      };
-      recognition.onend = () => {
-        setListeningState((prev) => (prev === "listening" ? "idle" : prev));
-      };
-      recognitionRef.current = recognition;
-      recognition.start();
-      setListeningState("listening");
-    } catch {
-      setStatusNotice(t.assistant.micUnsupported);
-      setListeningState("idle");
-    }
+    startBrowserRecognition(bcp47, false);
   }
 
   function togglePauseResume() {
     if (mediaRecorderRef.current) {
-      if (listeningState === "listening" && mediaRecorderRef.current.state === "recording") {
+      if (
+        listeningState === "listening" &&
+        mediaRecorderRef.current.state === "recording"
+      ) {
         mediaRecorderRef.current.pause();
         setListeningState("paused");
-      } else if (listeningState === "paused" && mediaRecorderRef.current.state === "paused") {
+      } else if (
+        listeningState === "paused" &&
+        mediaRecorderRef.current.state === "paused"
+      ) {
         mediaRecorderRef.current.resume();
         setListeningState("listening");
       }
@@ -314,7 +365,10 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
   }
 
   function cancelListening() {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+    if (
+      mediaRecorderRef.current &&
+      mediaRecorderRef.current.state !== "inactive"
+    ) {
       mediaRecorderRef.current.onstop = null;
       mediaRecorderRef.current.stop();
       mediaRecorderRef.current = null;
@@ -361,7 +415,8 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
         setSearchResults(res.search_results);
         if (res.search_filters) {
           const sp = new URLSearchParams();
-          if (res.search_filters.category) sp.set("category", res.search_filters.category);
+          if (res.search_filters.category)
+            sp.set("category", res.search_filters.category);
           if (res.search_filters.state) sp.set("state", res.search_filters.state);
           if (res.search_filters.level) sp.set("level", res.search_filters.level);
           setSearchQueryUrl(`/schemes?${sp.toString()}`);
@@ -416,9 +471,12 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
           ? t.assistant.speakingStatus
           : t.assistant.readyStatus;
 
+  const activeVoiceBadge = capabilities?.provider_configured
+    ? `${capabilities.provider.toUpperCase()} AI + Neural Voice`
+    : "Humanized Neural Voice Active";
+
   return (
     <div className="flex flex-col gap-gutter-lg">
-      {/* Header Banner */}
       {!compact && (
         <section className="bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
@@ -439,11 +497,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
               <LanguageSelector />
               <span className="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-green-container text-on-green-container font-mono text-mono-sm">
                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>
-                  {capabilities?.provider_configured
-                    ? t.assistant.providerSarvam
-                    : t.assistant.providerFallback}
-                </span>
+                <span>{activeVoiceBadge}</span>
               </span>
             </div>
           </div>
@@ -452,7 +506,6 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
 
       {/* Main Split Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-        {/* Left: Voice Console & Conversation */}
         <section className="lg:col-span-7 bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
           {/* Animated Microphone Orb + Waveform */}
           <div className="bg-light-surface-container-low rounded-xl border border-light-outline-variant p-gutter-lg flex flex-col items-center text-center gap-gutter-md">
@@ -564,6 +617,20 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
                   <VolumeX className="w-4 h-4" aria-hidden="true" />
                 )}
                 <span>{t.assistant.autoSpeakLabel}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  speakReply(
+                    TEST_VOICE_SAMPLES[locale] || TEST_VOICE_SAMPLES.en,
+                    true
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-light-outline-variant bg-pure-white hover:border-brand-green font-label text-label-md text-forest-green cursor-pointer transition-colors duration-state-change"
+              >
+                <Play className="w-3.5 h-3.5 text-brand-green" aria-hidden="true" />
+                <span>Test Voice</span>
               </button>
 
               {listeningState === "speaking" && (
@@ -760,7 +827,6 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
             </div>
           )}
 
-          {/* Consent & Action Buttons */}
           <div className="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
             <Button
               type="button"
@@ -793,7 +859,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
         </aside>
       </div>
 
-      {/* Direct Search Results (Voice Explorer Queries) */}
+      {/* Direct Search Results */}
       {searchResults && (
         <section className="flex flex-col gap-gutter-md">
           <div className="flex items-center justify-between gap-gutter-md flex-wrap">

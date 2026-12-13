@@ -26,7 +26,7 @@ export const hi: DeepPartial<TranslationDictionary> = {
     platformHeading: "प्लेटफ़ॉर्म",
     transparencyHeading: "पारदर्शिता और स्रोत",
     transparencyBody:
-      "इस ऐप में योजना विवरण और नियम केवल प्रदर्शन हेतु हैं। Schemely कोई आधिकारिक सरकारी पोर्टल नहीं है। आवेदन से पहले आधिकारिक सरकारी वेबसाइट पर नियमों की पुष्टि अवश्य करें।",
+      "आवेदन करने से पहले आधिकारिक सरकारी पोर्टल पर पात्रता नियम, अंतिम तिथि और आवेदन प्रक्रिया की पुष्टि अवश्य करें।",
     officialLink: "आधिकारिक myScheme पोर्टल",
   },
   home: {
@@ -69,7 +69,7 @@ export const hi: DeepPartial<TranslationDictionary> = {
     step3Body: "आवश्यक दस्तावेज़ जांचें और आधिकारिक सरकारी पोर्टल पर आवेदन की प्रक्रिया देखें।",
     featuredEyebrow: "प्रमुख कार्यक्रम",
     featuredTitle: "प्रमुख योजनाएं",
-    featuredSubtitle: "डेमो कैटलॉग की चुनिंदा कल्याण योजनाओं के बारे में जानें।",
+    featuredSubtitle: "प्रमुख केंद्र और राज्य कल्याण योजनाओं के बारे में जानें।",
     viewAll: "सभी योजनाएं देखें",
     ctaBannerEyebrow: "व्यक्तिगत पात्रता जांच",
     ctaBannerTitle: "कुछ ही मिनटों में अपने परिवार के लिए सही योजनाएं खोजें।",

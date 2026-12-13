@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Info, Menu, Mic, X } from "lucide-react";
+import { Menu, Mic, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSelector } from "@/components/language-selector";
@@ -27,14 +27,6 @@ export function SiteHeader() {
       <a className="skip-link" href="#main">
         {t.nav.skipToContent}
       </a>
-
-      {/* Transparency Notice Strip */}
-      <div className="bg-saffron-container text-on-saffron-container border-b border-light-outline-variant">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-sm flex items-center justify-center gap-gutter-sm text-center">
-          <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <p className="font-body text-body-sm">{t.banner.notice}</p>
-        </div>
-      </div>
 
       {/* Navigation Bar */}
       <header className="sticky top-0 z-30 bg-pure-white/95 backdrop-blur-sm border-b border-light-outline-variant">
@@ -83,7 +75,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-gutter-sm">
-            <LanguageSelector compact />
+            <LanguageSelector />
 
             <Link
               href="/profile"

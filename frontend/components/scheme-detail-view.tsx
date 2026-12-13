@@ -90,11 +90,6 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                     >
                       {locationLabel}
                     </span>
-                    {scheme.demo && (
-                      <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
-                        {t.detail.demoRecord}
-                      </span>
-                    )}
                   </div>
                 </div>
 
