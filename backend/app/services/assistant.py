@@ -99,16 +99,16 @@ STATE_ALIASES: dict[str, str] = {
 }
 
 CATEGORY_KEYWORDS: dict[str, tuple[str, ...]] = {
-    "agriculture": ("farmer", "farmers", "agriculture", "crop", "kisan", "raitu", "farming", "किसान"),
-    "education": ("scholarship", "scholarships", "student", "students", "college", "school", "education", "study"),
-    "health": ("health", "hospital", "medical", "ayushman", "maternity", "delivery", "healthcare"),
-    "women": ("women", "woman", "girl", "widow", "maternity", "pregnant", "mahila", "entrepreneur"),
-    "business": ("business", "entrepreneur", "entrepreneurs", "msme", "loan", "mudra", "vendor", "artisan", "startup"),
-    "housing": ("house", "housing", "home", "awas", "shelter"),
-    "senior": ("senior", "elderly", "old age", "pensioner", "60+"),
-    "disability": ("disability", "disabled", "pwd", "divyang", "handicap"),
-    "employment": ("job", "jobs", "employment", "skill", "training", "unemployed", "career"),
-    "finance": ("bank", "insurance", "pension", "savings", "financial", "jan dhan"),
+    "agriculture": ("farmer", "farmers", "agriculture", "crop", "kisan", "raitu", "farming", "किसान", "खेती", "कृषि", "రైతు", "शेतकरी", "விவசாயி"),
+    "education": ("scholarship", "scholarships", "student", "students", "college", "school", "education", "study", "छात्र", "छात्रवृत्ति", "पढ़ाई", "విద్యార్థి", "மாணவர்"),
+    "health": ("health", "hospital", "medical", "ayushman", "maternity", "delivery", "healthcare", "स्वास्थ्य", "अस्पताल", "आयुष्मान", "इलाज", "ఆరోగ్యం"),
+    "women": ("women", "woman", "girl", "widow", "maternity", "pregnant", "mahila", "entrepreneur", "महिला", "नारी", "बेटी", "विधवा", "మహిళ", "பெண்"),
+    "business": ("business", "entrepreneur", "entrepreneurs", "msme", "loan", "mudra", "vendor", "artisan", "startup", "व्यवसाय", "व्यापार", "ऋण", "लोन", "उद्यमी", "వ్యాపారం"),
+    "housing": ("house", "housing", "home", "awas", "shelter", "आवास", "घर", "मकान", "ఇల్లు"),
+    "senior": ("senior", "elderly", "old age", "pensioner", "60+", "बुजुर्ग", "वृद्ध", "पेंशन", "పెన్షన్"),
+    "disability": ("disability", "disabled", "divyang", "pwd", "handicap", "दिव्यांग", "विकलांग", "వికలాంగ"),
+    "employment": ("job", "jobs", "employment", "skill", "training", "unemployed", "career", "रोजगार", "नौकरी", "कौशल", "प्रशिक्षण", "ఉద్యోగం"),
+    "finance": ("bank", "insurance", "pension", "savings", "financial", "jan dhan", "बैंक", "बीमा", "बचत", "जन धन"),
 }
 
 SCRIPT_RANGES: tuple[tuple[str, int, int], ...] = (
@@ -470,9 +470,24 @@ def detect_search_intent(
     if is_first_person_profile:
         return None
 
-    search_verbs = ("show schemes", "list schemes", "search schemes", "browse schemes", "schemes for", "yojana for", "scholarships for")
+    search_verbs = (
+        "show schemes",
+        "list schemes",
+        "search schemes",
+        "browse schemes",
+        "schemes for",
+        "yojana for",
+        "scholarships for",
+        "योजना दिखाओ",
+        "योजनाएं दिखाओ",
+        "योजना बताओ",
+        "योजनाएं बताओ",
+        "के लिए योजना",
+        "పథకాలు చూపించు",
+    )
+    has_scheme_noun = any(w in lower for w in ("schemes", "yojana", "योजना", "योजनाएं", "పథకాలు"))
     if not any(v in lower for v in search_verbs) and not (
-        "schemes" in lower and not any(k in newly_extracted for k in ("age", "income"))
+        has_scheme_noun and not any(k in newly_extracted for k in ("age", "income"))
     ):
         return None
 
@@ -537,7 +552,8 @@ async def run_conversation_turn(
     confirmed: bool,
 ) -> ConverseResponse:
     detected_lang = detect_script_language(message, preferred=language)
-    reply_lang = resolve_language(language or detected_lang).code
+    reply_lang_spec = resolve_language(language or detected_lang)
+    reply_lang = reply_lang_spec.code
     copy = LOCALIZED_ASK.get(reply_lang, LOCALIZED_ASK["en"])
 
     # 1. Extract fields deterministically first (fast, deterministic, offline-safe)
@@ -582,6 +598,19 @@ async def run_conversation_turn(
             if summaries
             else copy["search_empty"]
         )
+        if provider.configured:
+            reply = await provider.generate_conversational_reply(
+                message=message,
+                language_name=reply_lang_spec.name,
+                language_code=reply_lang,
+                user_name=extracted_name,
+                extracted_profile=merged_profile,
+                missing_fields=[],
+                intent="search",
+                scheme_names=[s.name for s in summaries[:4]],
+                counts={"matched": len(summaries)},
+                default_reply=reply,
+            )
         return ConverseResponse(
             reply=reply,
             detected_language=detected_lang,
@@ -626,6 +655,23 @@ async def run_conversation_turn(
         )
         if top_names:
             reply += " " + ", ".join(top_names) + "."
+        if provider.configured:
+            reply = await provider.generate_conversational_reply(
+                message=message,
+                language_name=reply_lang_spec.name,
+                language_code=reply_lang,
+                user_name=extracted_name,
+                extracted_profile=merged_profile,
+                missing_fields=missing_fields,
+                intent="eligibility",
+                scheme_names=top_names,
+                counts={
+                    "likely": likely_count,
+                    "possible": possible_count,
+                    "ineligible": ineligible_count,
+                },
+                default_reply=reply,
+            )
         return ConverseResponse(
             reply=reply,
             detected_language=detected_lang,
@@ -642,9 +688,22 @@ async def run_conversation_turn(
     # 6. Ask at most 2 concise follow-up questions if key info is missing
     if missing_fields and len(merged_profile) < 3:
         asks = [copy[f"ask_{field}"] for field in missing_fields[:2] if f"ask_{field}" in copy]
-        reply = greeting + " ".join(asks)
+        reply = (greeting + " ".join(asks)).strip()
+        if provider.configured:
+            reply = await provider.generate_conversational_reply(
+                message=message,
+                language_name=reply_lang_spec.name,
+                language_code=reply_lang,
+                user_name=extracted_name,
+                extracted_profile=merged_profile,
+                missing_fields=missing_fields,
+                intent="clarify",
+                scheme_names=[],
+                counts=None,
+                default_reply=reply,
+            )
         return ConverseResponse(
-            reply=reply.strip(),
+            reply=reply,
             detected_language=detected_lang,
             intent="clarify",
             user_name=extracted_name,
@@ -660,8 +719,22 @@ async def run_conversation_turn(
         reply = f"{greeting}{copy['confirm']}"
         if next_q and len(missing_fields) <= 2:
             reply = f"{greeting}{next_q} {copy['confirm']}"
+        reply = reply.strip()
+        if provider.configured:
+            reply = await provider.generate_conversational_reply(
+                message=message,
+                language_name=reply_lang_spec.name,
+                language_code=reply_lang,
+                user_name=extracted_name,
+                extracted_profile=merged_profile,
+                missing_fields=missing_fields,
+                intent="eligibility",
+                scheme_names=[],
+                counts=None,
+                default_reply=reply,
+            )
         return ConverseResponse(
-            reply=reply.strip(),
+            reply=reply,
             detected_language=detected_lang,
             intent="eligibility",
             user_name=extracted_name,
@@ -672,8 +745,22 @@ async def run_conversation_turn(
             provider=provider.name,
         )
 
+    final_reply = (greeting + copy["confirm"]).strip()
+    if provider.configured:
+        final_reply = await provider.generate_conversational_reply(
+            message=message,
+            language_name=reply_lang_spec.name,
+            language_code=reply_lang,
+            user_name=extracted_name,
+            extracted_profile=merged_profile,
+            missing_fields=[],
+            intent="eligibility",
+            scheme_names=[],
+            counts=None,
+            default_reply=final_reply,
+        )
     return ConverseResponse(
-        reply=(greeting + copy["confirm"]).strip(),
+        reply=final_reply,
         detected_language=detected_lang,
         intent="eligibility",
         user_name=extracted_name,

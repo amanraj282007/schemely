@@ -1,0 +1,412 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Building2,
+  ClipboardCheck,
+  ExternalLink,
+  Landmark,
+  MapPin,
+  Mic,
+  Network,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import type { Category, Scheme } from "@/lib/api";
+import { CategoryIcon } from "@/components/catalog";
+import { useI18n } from "@/components/i18n-provider";
+import { cn } from "@/lib/utils";
+
+const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
+
+export function SchemeMapView({
+  categories,
+  schemes,
+}: {
+  categories: Category[];
+  schemes: Scheme[];
+}) {
+  const { t } = useI18n();
+  const [selectedCat, setSelectedCat] = useState<string>(
+    categories[0]?.id || "agriculture"
+  );
+  const [zoom, setZoom] = useState<number>(100);
+
+  const grouped = useMemo(() => {
+    const map: Record<string, Scheme[]> = {};
+    for (const cat of categories) map[cat.id] = [];
+    for (const s of schemes) {
+      if (!map[s.category.id]) map[s.category.id] = [];
+      map[s.category.id].push(s);
+    }
+    return map;
+  }, [categories, schemes]);
+
+  const activeCategory =
+    categories.find((c) => c.id === selectedCat) || categories[0];
+  const activeSchemes = grouped[activeCategory?.id || ""] || [];
+  const centralSchemes = activeSchemes.filter((s) => s.level === "central");
+  const stateSchemes = activeSchemes.filter((s) => s.level === "state");
+
+  const activeIdx = Math.max(
+    0,
+    categories.findIndex((c) => c.id === activeCategory?.id)
+  );
+
+  return (
+    <div className="py-gutter-lg md:py-gutter-xl">
+      <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col gap-gutter-lg">
+        {/* Top Blueprint Toolbar */}
+        <div className="bg-pure-white rounded-xl border border-light-outline-variant px-gutter-lg py-gutter-md shadow-sm flex flex-wrap items-center justify-between gap-gutter-md">
+          <div className="flex flex-col gap-0.5">
+            <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
+              INTERACTIVE TAXONOMY BLUEPRINT · 10 CATEGORIES · {schemes.length} SCHEMES
+            </span>
+            <h1 className="font-headline text-headline-md md:text-headline-lg text-forest-green">
+              Visual Scheme Map
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-gutter-sm">
+            <div className="inline-flex items-center gap-1 rounded-md border border-light-outline-variant bg-light-surface-container-low p-1">
+              <button
+                type="button"
+                aria-label="Zoom out diagram"
+                onClick={() => setZoom((z) => Math.max(85, z - 10))}
+                className="p-1.5 rounded hover:bg-pure-white text-forest-green cursor-pointer"
+              >
+                <ZoomOut className="w-4 h-4" />
+              </button>
+              <span className="font-mono text-mono-sm text-forest-green px-2 tabular-nums">
+                {zoom}%
+              </span>
+              <button
+                type="button"
+                aria-label="Zoom in diagram"
+                onClick={() => setZoom((z) => Math.min(115, z + 10))}
+                className="p-1.5 rounded hover:bg-pure-white text-forest-green cursor-pointer"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </button>
+            </div>
+
+            <Link
+              href="/profile"
+              className="inline-flex items-center gap-2 px-gutter-md py-gutter-sm rounded-md bg-saffron text-light-on-tertiary font-label text-label-md hover:bg-saffron-container transition-colors shadow-xs"
+            >
+              <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
+              <span>Run 5-Step Eligibility</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Main Workspace Split: Node Blueprint + Inspector */}
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+          {/* Left 9 cols: Interactive Node Canvas */}
+          <div className="xl:col-span-9 flex flex-col gap-gutter-lg">
+            <section className="bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm overflow-x-auto">
+              <div
+                style={{
+                  transform: `scale(${zoom / 100})`,
+                  transformOrigin: "top center",
+                }}
+                className="transition-transform duration-200 flex flex-col items-center gap-6 min-w-[640px]"
+              >
+                {/* Root Taxonomy Node */}
+                <div className="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-forest-green text-pure-white border-2 border-saffron/60 shadow-md">
+                  <Network className="w-5 h-5 text-saffron" aria-hidden="true" />
+                  <div className="flex flex-col">
+                    <span className="font-headline text-title-md">
+                      Schemely Citizen Welfare Taxonomy
+                    </span>
+                    <span className="font-mono text-mono-sm text-green-container">
+                      {categories.length} Primary Sectors · {schemes.length} Active Schemes
+                    </span>
+                  </div>
+                </div>
+
+                {/* Animated SVG Trunk & Branches */}
+                <svg
+                  viewBox="0 0 1000 56"
+                  className="w-full h-12 -my-3 text-light-outline-variant"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <line x1="500" y1="0" x2="500" y2="24" stroke="#237A57" strokeWidth="2.5" />
+                  <line x1="50" y1="24" x2="950" y2="24" stroke="currentColor" strokeWidth="1.8" />
+                  {categories.map((cat, idx) => {
+                    const x = 50 + idx * (900 / Math.max(1, categories.length - 1));
+                    const isActive = cat.id === activeCategory?.id;
+                    return (
+                      <g key={cat.id}>
+                        {isActive && (
+                          <motion.line
+                            initial={{ pathLength: 0 }}
+                            animate={{ pathLength: 1 }}
+                            transition={{ duration: 0.35 }}
+                            x1="500"
+                            y1="24"
+                            x2={x}
+                            y2="24"
+                            stroke="#E8B75A"
+                            strokeWidth="3"
+                          />
+                        )}
+                        <line
+                          x1={x}
+                          y1="24"
+                          x2={x}
+                          y2="56"
+                          stroke={isActive ? "#123C32" : "currentColor"}
+                          strokeWidth={isActive ? "2.8" : "1.5"}
+                        />
+                      </g>
+                    );
+                  })}
+                </svg>
+
+                {/* 10 Category Nodes */}
+                <div className="grid grid-cols-5 gap-3 w-full">
+                  {categories.map((cat, idx) => {
+                    const isSelected = cat.id === activeCategory?.id;
+                    const count = (grouped[cat.id] || []).length;
+                    const letter = LETTERS[idx] || String(idx + 1);
+                    return (
+                      <motion.button
+                        key={cat.id}
+                        type="button"
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => setSelectedCat(cat.id)}
+                        className={cn(
+                          "rounded-xl border p-3 text-left flex flex-col gap-2 cursor-pointer transition-all",
+                          isSelected
+                            ? "bg-forest-green text-pure-white border-saffron shadow-md ring-2 ring-saffron/30"
+                            : "bg-light-surface-container-low text-forest-green border-light-outline-variant hover:border-brand-green hover:bg-pure-white"
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span
+                            className={cn(
+                              "px-1.5 py-0.5 rounded font-mono text-mono-sm font-semibold",
+                              isSelected
+                                ? "bg-saffron text-light-on-tertiary"
+                                : "bg-green-container text-on-green-container"
+                            )}
+                          >
+                            {letter}
+                          </span>
+                          <span
+                            className={cn(
+                              "font-mono text-mono-sm",
+                              isSelected
+                                ? "text-green-container"
+                                : "text-light-on-surface-variant"
+                            )}
+                          >
+                            {count} schemes
+                          </span>
+                        </div>
+                        <span className="font-label text-label-md leading-tight line-clamp-2">
+                          {t.categories[cat.id] || cat.name}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+
+            {/* Active Branch Expanded Scheme Tree */}
+            <AnimatePresence mode="wait">
+              {activeCategory && (
+                <motion.section
+                  key={activeCategory.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22 }}
+                  className="bg-pure-white rounded-xl border-2 border-forest-green/80 p-gutter-lg shadow-sm flex flex-col gap-gutter-lg"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-surface-container">
+                    <div className="flex items-center gap-3">
+                      <CategoryIcon category={activeCategory.id} size="lg" />
+                      <div>
+                        <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
+                          ACTIVE BRANCH · SECTOR {LETTERS[activeIdx]}
+                        </span>
+                        <h2 className="font-headline text-headline-md text-forest-green">
+                          {t.categories[activeCategory.id] || activeCategory.name}
+                        </h2>
+                      </div>
+                    </div>
+
+                    <Link
+                      href={`/schemes?category=${encodeURIComponent(activeCategory.id)}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-forest-green text-pure-white font-label text-label-md hover:bg-brand-green transition-colors"
+                    >
+                      <span>Open Sector in Explorer</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+
+                  {/* Central vs State Nodes */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+                    {/* Central Column */}
+                    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+                      <div className="flex items-center justify-between pb-2 border-b border-light-outline-variant/60">
+                        <span className="inline-flex items-center gap-1.5 font-label text-label-md text-forest-green">
+                          <Landmark className="w-4 h-4 text-brand-green" />
+                          <span>Central Government Programmes</span>
+                        </span>
+                        <span className="font-mono text-mono-sm px-2 py-0.5 rounded bg-green-container text-on-green-container">
+                          {centralSchemes.length}
+                        </span>
+                      </div>
+                      {centralSchemes.length > 0 ? (
+                        <div className="flex flex-col gap-2">
+                          {centralSchemes.map((s) => (
+                            <Link
+                              key={s.id}
+                              href={`/schemes/${s.id}`}
+                              className="group rounded-lg border border-light-outline-variant bg-pure-white p-3 hover:border-brand-green transition-colors flex flex-col gap-1"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="font-title text-title-md text-forest-green group-hover:text-brand-green transition-colors">
+                                  {s.name}
+                                </span>
+                                <ExternalLink className="w-3.5 h-3.5 text-brand-green shrink-0 mt-1" />
+                              </div>
+                              <span className="font-body text-body-sm text-light-on-surface-variant line-clamp-2">
+                                {s.benefits}
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="font-body text-body-sm text-light-on-surface-variant py-3">
+                          All schemes in this branch are state-specific below.
+                        </p>
+                      )}
+                    </div>
+
+                    {/* State Column */}
+                    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+                      <div className="flex items-center justify-between pb-2 border-b border-light-outline-variant/60">
+                        <span className="inline-flex items-center gap-1.5 font-label text-label-md text-forest-green">
+                          <Building2 className="w-4 h-4 text-saffron" />
+                          <span>State & UT Programmes</span>
+                        </span>
+                        <span className="font-mono text-mono-sm px-2 py-0.5 rounded bg-saffron-container text-on-saffron-container">
+                          {stateSchemes.length}
+                        </span>
+                      </div>
+                      {stateSchemes.length > 0 ? (
+                        <div className="flex flex-col gap-2">
+                          {stateSchemes.map((s) => (
+                            <Link
+                              key={s.id}
+                              href={`/schemes/${s.id}`}
+                              className="group rounded-lg border border-light-outline-variant bg-pure-white p-3 hover:border-brand-green transition-colors flex flex-col gap-1"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <span className="font-title text-title-md text-forest-green group-hover:text-brand-green transition-colors">
+                                  {s.name}
+                                </span>
+                                <span className="inline-flex items-center gap-1 font-mono text-mono-sm px-2 py-0.5 rounded bg-saffron-container text-on-saffron-container shrink-0">
+                                  <MapPin className="w-3 h-3" />
+                                  {s.state}
+                                </span>
+                              </div>
+                              <span className="font-body text-body-sm text-light-on-surface-variant line-clamp-2">
+                                {s.benefits}
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="font-body text-body-sm text-light-on-surface-variant py-3">
+                          All-India central coverage applies across states for this sector.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </motion.section>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Right 3 cols: Floating Inspector Card */}
+          {activeCategory && (
+            <aside className="xl:col-span-3 xl:sticky xl:top-24 bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
+                  INSPECTOR
+                </span>
+                <span className="px-2 py-0.5 rounded bg-green-container text-on-green-container font-mono text-mono-sm font-semibold">
+                  SECTOR {LETTERS[activeIdx]}
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <h2 className="font-headline text-title-lg text-forest-green">
+                  {t.categories[activeCategory.id] || activeCategory.name}
+                </h2>
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  Click any scheme node in this sector to view eligibility rules, document checklists, and verified government links.
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-3 flex flex-col gap-2">
+                <div className="flex items-center justify-between font-body text-body-sm">
+                  <span className="text-light-on-surface-variant">Total Schemes</span>
+                  <span className="font-mono font-semibold text-forest-green">
+                    {activeSchemes.length}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between font-body text-body-sm">
+                  <span className="text-light-on-surface-variant">Central Level</span>
+                  <span className="font-mono font-semibold text-brand-green">
+                    {centralSchemes.length}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between font-body text-body-sm">
+                  <span className="text-light-on-surface-variant">State Level</span>
+                  <span className="font-mono font-semibold text-on-saffron-container">
+                    {stateSchemes.length}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <Link
+                  href={`/schemes?category=${encodeURIComponent(activeCategory.id)}`}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-forest-green text-pure-white font-label text-label-md hover:bg-brand-green transition-colors"
+                >
+                  <span>Inspect All {activeSchemes.length} Schemes</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/profile"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-saffron text-light-on-tertiary font-label text-label-md hover:bg-saffron-container transition-colors"
+                >
+                  <span>Check My Fit for Sector {LETTERS[activeIdx]}</span>
+                </Link>
+                <Link
+                  href="/assistant"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border border-light-outline-variant bg-pure-white text-forest-green font-label text-label-md hover:border-brand-green transition-colors"
+                >
+                  <Mic className="w-4 h-4 text-brand-green" />
+                  <span>Ask Voice AI</span>
+                </Link>
+              </div>
+            </aside>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

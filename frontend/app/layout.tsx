@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Alata, Instrument_Sans, Red_Hat_Mono } from "next/font/google";
 import { I18nProvider } from "@/components/i18n-provider";
 import { MotionProvider } from "@/components/motion";
+import { WorkspaceSidebar } from "@/components/workspace-shell";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FloatingAssistantButton } from "@/components/floating-assistant";
@@ -57,15 +59,20 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-light-surface text-light-on-surface font-body antialiased selection:bg-green-container selection:text-on-green-container">
+      <body className="bg-editorial-grid text-light-on-surface font-body antialiased selection:bg-green-container selection:text-on-green-container">
         <I18nProvider>
           <MotionProvider>
-            <div className="min-h-screen flex flex-col">
-              <SiteHeader />
-              <main id="main" className="flex-1">
-                {children}
-              </main>
-              <SiteFooter />
+            <div className="min-h-screen flex">
+              <Suspense fallback={<div className="hidden lg:block w-64 shrink-0 border-r border-light-outline-variant bg-pure-white" />}>
+                <WorkspaceSidebar />
+              </Suspense>
+              <div className="flex-1 min-w-0 flex flex-col">
+                <SiteHeader />
+                <main id="main" className="flex-1">
+                  {children}
+                </main>
+                <SiteFooter />
+              </div>
               <FloatingAssistantButton />
             </div>
           </MotionProvider>

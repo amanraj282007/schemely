@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronDown,
   CircleHelp,
+  KeyRound,
   Lock,
   Mic,
   MicOff,
@@ -26,7 +27,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import { type Results, type Scheme } from "@/lib/api";
 import {
   converseAssistant,
+  decodeAudioBlobTo16kMono,
+  getSessionGeminiKey,
   getVoiceCapabilities,
+  setSessionGeminiKey,
   speakAssistant,
   transcribeAudio,
   type VoiceCapabilities,
@@ -44,17 +48,26 @@ type ChatTurn = {
   content: string;
 };
 
+type BrowserSpeechRecognitionResultEvent = {
+  resultIndex: number;
+  results: ArrayLike<
+    ArrayLike<{ transcript: string }> & { isFinal?: boolean; length: number }
+  >;
+};
+
 type BrowserSpeechRecognition = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
-  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onresult: ((ev: BrowserSpeechRecognitionResultEvent) => void) | null;
   onerror: ((ev: { error: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
   abort: () => void;
 };
+
+type SttMode = "auto" | "browser" | "whisper";
 
 const TEST_VOICE_SAMPLES: Record<string, string> = {
   en: "Hello! I am Schemely AI. Tell me your state, age, occupation, and income, and I will find matching government schemes.",
@@ -89,6 +102,9 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [statusNotice, setStatusNotice] = useState("");
+  const [sttMode, setSttMode] = useState<SttMode>("auto");
+  const [keyPanelOpen, setKeyPanelOpen] = useState(false);
+  const [sessionKeyInput, setSessionKeyInput] = useState("");
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -98,14 +114,21 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const playbackAudioRef = useRef<HTMLAudioElement | null>(null);
   const baseTranscriptRef = useRef("");
+  const whisperWorkerRef = useRef<Worker | null>(null);
+  const recordingTargetRef = useRef<"server" | "whisper">("server");
 
   useEffect(() => {
+    setSessionKeyInput(getSessionGeminiKey());
     getVoiceCapabilities()
       .then(setCapabilities)
       .catch(() => null);
     return () => {
       cleanupAudioResources();
       stopPlayback();
+      if (whisperWorkerRef.current) {
+        whisperWorkerRef.current.terminate();
+        whisperWorkerRef.current = null;
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -179,7 +202,102 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
     [autoSpeak, bcp47, locale]
   );
 
-  function startBrowserRecognition(langToUse: string, triedFallback = false) {
+  function transcribeWithWhisperWorker(blob: Blob): Promise<string> {
+    return new Promise(async (resolve, reject) => {
+      try {
+        setStatusNotice("Preparing audio for Offline Whisper AI...");
+        const pcm = await decodeAudioBlobTo16kMono(blob);
+        if (!whisperWorkerRef.current) {
+          whisperWorkerRef.current = new Worker("/whisper-worker.js", {
+            type: "module",
+          });
+        }
+        const worker = whisperWorkerRef.current;
+        const jobId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+        const handleMessage = (event: MessageEvent) => {
+          const msg = event.data || {};
+          if (msg.type === "progress" && typeof msg.progress === "number") {
+            setStatusNotice(
+              `Downloading Offline Multilingual Whisper AI (${msg.progress}%) — cached for future use...`
+            );
+            return;
+          }
+          if (msg.id !== jobId) return;
+          if (msg.type === "status" && msg.status === "transcribing") {
+            setStatusNotice(`Transcribing ${locale.toUpperCase()} speech offline...`);
+            return;
+          }
+          if (msg.type === "result") {
+            worker.removeEventListener("message", handleMessage);
+            resolve(String(msg.transcript || "").trim());
+          } else if (msg.type === "error") {
+            worker.removeEventListener("message", handleMessage);
+            reject(new Error(msg.error || "Offline speech recognition failed."));
+          }
+        };
+
+        worker.addEventListener("message", handleMessage);
+        worker.postMessage({ id: jobId, audio: pcm, language: locale });
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  async function startMediaRecorder(target: "server" | "whisper") {
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      setStatusNotice(t.assistant.micUnsupported);
+      setListeningState("idle");
+      return;
+    }
+    try {
+      recordingTargetRef.current = target;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+
+      const AudioContextCtor =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext })
+          .webkitAudioContext;
+      if (AudioContextCtor) {
+        const ctx = new AudioContextCtor();
+        audioCtxRef.current = ctx;
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 64;
+        const source = ctx.createMediaStreamSource(stream);
+        source.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const tick = () => {
+          analyser.getByteFrequencyData(data);
+          const avg =
+            data.reduce((sum, val) => sum + val, 0) /
+            Math.max(1, data.length * 255);
+          setAudioLevel(Math.min(1, Math.max(0.18, avg * 2.5)));
+          rafRef.current = requestAnimationFrame(tick);
+        };
+        tick();
+      }
+
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) audioChunksRef.current.push(event.data);
+      };
+      recorder.start();
+      mediaRecorderRef.current = recorder;
+      setListeningState("listening");
+    } catch {
+      cleanupAudioResources();
+      setErrorMsg(t.assistant.micDenied);
+      setListeningState("idle");
+    }
+  }
+
+  function startBrowserRecognition(langToUse: string) {
     const win = window as unknown as {
       SpeechRecognition?: new () => BrowserSpeechRecognition;
       webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
@@ -187,28 +305,37 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
     const SpeechCtor = win.SpeechRecognition || win.webkitSpeechRecognition;
 
     if (!SpeechCtor) {
-      setStatusNotice(t.assistant.micUnsupported);
-      setListeningState("idle");
+      setStatusNotice(
+        "Browser live mic unsupported here; recording with built-in Offline Whisper AI instead..."
+      );
+      startMediaRecorder("whisper");
       return;
     }
 
     try {
       const recognition = new SpeechCtor();
       recognition.lang = langToUse;
-      recognition.continuous = false;
+      recognition.continuous = true;
       recognition.interimResults = true;
       baseTranscriptRef.current = transcript.trim();
+      let finalizedSegment = "";
 
       recognition.onresult = (event) => {
-        const textParts: string[] = [];
-        for (let i = 0; i < event.results.length; i += 1) {
-          textParts.push(event.results[i][0].transcript);
+        let interim = "";
+        for (let i = event.resultIndex || 0; i < event.results.length; i += 1) {
+          const piece = event.results[i][0]?.transcript || "";
+          if (event.results[i].isFinal) {
+            finalizedSegment = [finalizedSegment, piece.trim()]
+              .filter(Boolean)
+              .join(" ");
+          } else {
+            interim += piece;
+          }
         }
-        const spoken = textParts.join(" ").trim();
-        const combined = [baseTranscriptRef.current, spoken]
+        const combined = [baseTranscriptRef.current, finalizedSegment, interim.trim()]
           .filter(Boolean)
           .join(" ");
-        setTranscript(combined);
+        if (combined) setTranscript(combined);
       };
 
       recognition.onerror = (event) => {
@@ -216,14 +343,20 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
           setErrorMsg(t.assistant.micDenied);
           setListeningState("idle");
         } else if (
-          (event.error === "language-not-supported" || event.error === "network") &&
-          !triedFallback &&
-          langToUse !== "en-IN"
+          event.error === "language-not-supported" ||
+          event.error === "network" ||
+          event.error === "not-available"
         ) {
+          try {
+            recognition.abort();
+          } catch {
+            // Ignore
+          }
+          recognitionRef.current = null;
           setStatusNotice(
-            `Browser speech pack for ${langToUse} unavailable; listening in Indian English (en-IN) — you can still speak Hinglish/regional terms or type.`
+            `Browser speech service blocked/unavailable for ${langToUse}; switching to Offline Whisper AI recorder — speak now and tap Stop when done.`
           );
-          startBrowserRecognition("en-IN", true);
+          startMediaRecorder("whisper");
         } else if (event.error === "no-speech") {
           setStatusNotice("No speech detected. Speak closer to the microphone or type below.");
           setListeningState("idle");
@@ -241,8 +374,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
       recognition.start();
       setListeningState("listening");
     } catch {
-      setStatusNotice(t.assistant.micUnsupported);
-      setListeningState("idle");
+      startMediaRecorder("whisper");
     }
   }
 
@@ -252,56 +384,15 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
     stopPlayback();
 
     const useServerSTT = Boolean(capabilities?.provider_configured);
-
-    if (
-      useServerSTT &&
-      typeof navigator !== "undefined" &&
-      navigator.mediaDevices?.getUserMedia
-    ) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        streamRef.current = stream;
-
-        const AudioContextCtor =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext })
-            .webkitAudioContext;
-        if (AudioContextCtor) {
-          const ctx = new AudioContextCtor();
-          audioCtxRef.current = ctx;
-          const analyser = ctx.createAnalyser();
-          analyser.fftSize = 64;
-          const source = ctx.createMediaStreamSource(stream);
-          source.connect(analyser);
-          const data = new Uint8Array(analyser.frequencyBinCount);
-          const tick = () => {
-            analyser.getByteFrequencyData(data);
-            const avg =
-              data.reduce((sum, val) => sum + val, 0) /
-              Math.max(1, data.length * 255);
-            setAudioLevel(Math.min(1, Math.max(0.15, avg * 2.4)));
-            rafRef.current = requestAnimationFrame(tick);
-          };
-          tick();
-        }
-
-        const recorder = new MediaRecorder(stream);
-        audioChunksRef.current = [];
-        recorder.ondataavailable = (event) => {
-          if (event.data.size > 0) audioChunksRef.current.push(event.data);
-        };
-        recorder.start();
-        mediaRecorderRef.current = recorder;
-        setListeningState("listening");
-        return;
-      } catch {
-        cleanupAudioResources();
-        setErrorMsg(t.assistant.micDenied);
-        return;
-      }
+    if (sttMode === "whisper") {
+      await startMediaRecorder("whisper");
+      return;
     }
-
-    startBrowserRecognition(bcp47, false);
+    if (sttMode === "auto" && useServerSTT) {
+      await startMediaRecorder("server");
+      return;
+    }
+    startBrowserRecognition(bcp47);
   }
 
   function togglePauseResume() {
@@ -351,14 +442,33 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
     cleanupAudioResources();
 
     try {
-      const result = await transcribeAudio(audioBlob, bcp47, "codemix");
-      if (result.transcript) {
-        setTranscript(result.transcript);
-      } else if (result.detail) {
-        setStatusNotice(result.detail);
+      if (recordingTargetRef.current === "whisper") {
+        const text = await transcribeWithWhisperWorker(audioBlob);
+        if (text) {
+          setTranscript((prev) => [prev.trim(), text].filter(Boolean).join(" "));
+          setStatusNotice("");
+        } else {
+          setStatusNotice("Could not detect clear words. Try speaking closer to the mic or typing below.");
+        }
+      } else {
+        const result = await transcribeAudio(audioBlob, bcp47, "codemix");
+        if (result.transcript) {
+          setTranscript(result.transcript);
+          setStatusNotice("");
+        } else if (result.fallback_recommended) {
+          const text = await transcribeWithWhisperWorker(audioBlob);
+          if (text) {
+            setTranscript(text);
+            setStatusNotice("");
+          } else if (result.detail) {
+            setStatusNotice(result.detail);
+          }
+        } else if (result.detail) {
+          setStatusNotice(result.detail);
+        }
       }
-    } catch {
-      setErrorMsg(t.states.errorDesc);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : t.states.errorDesc);
     } finally {
       setListeningState("idle");
     }
@@ -471,9 +581,26 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
           ? t.assistant.speakingStatus
           : t.assistant.readyStatus;
 
+  async function saveSessionKey() {
+    setSessionGeminiKey(sessionKeyInput);
+    setKeyPanelOpen(false);
+    setStatusNotice("");
+    const updated = await getVoiceCapabilities().catch(() => null);
+    if (updated) {
+      setCapabilities(updated);
+      setStatusNotice(
+        updated.provider_configured
+          ? `Connected ${updated.provider.toUpperCase()} AI speech & conversation engine for Hindi and all 11 languages.`
+          : "Cleared session AI key; using local speech modes."
+      );
+    }
+  }
+
   const activeVoiceBadge = capabilities?.provider_configured
     ? `${capabilities.provider.toUpperCase()} AI + Neural Voice`
-    : "Humanized Neural Voice Active";
+    : sttMode === "whisper"
+      ? "Offline Whisper AI + Neural Voice"
+      : "Humanized Neural Voice + Smart Mic";
 
   return (
     <div className="flex flex-col gap-gutter-lg">
@@ -499,30 +626,129 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{activeVoiceBadge}</span>
               </span>
+              <button
+                type="button"
+                onClick={() => setKeyPanelOpen((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-low hover:border-brand-green font-label text-label-sm text-forest-green cursor-pointer transition-colors"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-brand-green" aria-hidden="true" />
+                <span>{capabilities?.provider_configured ? "AI Key Active" : "Connect Gemini AI Key"}</span>
+              </button>
             </div>
           </div>
+
+          <AnimatePresence>
+            {keyPanelOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="rounded-lg border border-saffron/50 bg-saffron-container/40 p-gutter-md flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-label text-label-md text-forest-green">
+                      Connect Google Gemini API Key (optional session override when Render env key is not set)
+                    </span>
+                    <a
+                      href="https://aistudio.google.com/apikey"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-mono-sm text-brand-green underline"
+                    >
+                      Get free Gemini key →
+                    </a>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="password"
+                      value={sessionKeyInput}
+                      onChange={(e) => setSessionKeyInput(e.target.value)}
+                      placeholder="Paste Gemini API key (AIza...)"
+                      className="flex-1 min-w-52 rounded-md border border-light-outline-variant bg-pure-white px-3 py-1.5 font-mono text-mono-sm text-forest-green"
+                    />
+                    <Button type="button" onClick={saveSessionKey}>
+                      Save for Session
+                    </Button>
+                    {sessionKeyInput && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => {
+                          setSessionKeyInput("");
+                          setSessionGeminiKey("");
+                          getVoiceCapabilities().then(setCapabilities).catch(() => null);
+                        }}
+                      >
+                        Clear
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
       )}
 
       {/* Main Split Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
         <section className="lg:col-span-7 bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
-          {/* Animated Microphone Orb + Waveform */}
+          {/* Animated Multi-Ring Voice Orb + Mode Switcher + Waveform */}
           <div className="bg-light-surface-container-low rounded-xl border border-light-outline-variant p-gutter-lg flex flex-col items-center text-center gap-gutter-md">
-            <div className="relative flex items-center justify-center">
-              {listeningState === "listening" && (
-                <motion.span
-                  aria-hidden="true"
-                  className="absolute w-24 h-24 rounded-full bg-brand-green/20"
-                  animate={{ scale: [1, 1.35, 1], opacity: [0.65, 0.15, 0.65] }}
-                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-                />
+            {/* Engine Mode Selector */}
+            <div className="flex flex-wrap items-center justify-center gap-1.5 bg-pure-white p-1 rounded-lg border border-light-outline-variant">
+              {(
+                [
+                  { id: "auto", label: capabilities?.provider_configured ? "Gemini Cloud AI" : "Auto Smart Mic" },
+                  { id: "browser", label: "Browser Mic" },
+                  { id: "whisper", label: "Offline Whisper AI" },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setSttMode(m.id)}
+                  className={cn(
+                    "px-2.5 py-1 rounded-md font-mono text-mono-sm cursor-pointer transition-colors",
+                    sttMode === m.id
+                      ? "bg-forest-green text-pure-white"
+                      : "text-light-on-surface-variant hover:text-forest-green"
+                  )}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative flex items-center justify-center my-2">
+              {(listeningState === "listening" || listeningState === "speaking") && (
+                <>
+                  <motion.span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute w-28 h-28 rounded-full",
+                      listeningState === "speaking" ? "bg-saffron/25" : "bg-brand-green/20"
+                    )}
+                    animate={{
+                      scale: [1, 1.28 + audioLevel * 0.35, 1],
+                      opacity: [0.65, 0.15, 0.65],
+                    }}
+                    transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                  <motion.span
+                    aria-hidden="true"
+                    className="absolute w-36 h-36 rounded-full border-2 border-brand-green/25"
+                    animate={{ scale: [0.95, 1.2 + audioLevel * 0.25, 0.95], opacity: [0.5, 0, 0.5] }}
+                    transition={{ duration: 2.0, repeat: Infinity, ease: "easeOut" }}
+                  />
+                </>
               )}
 
               <motion.button
                 type="button"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.96 }}
                 onClick={
                   listeningState === "listening" || listeningState === "paused"
                     ? stopListening
@@ -534,10 +760,12 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
                     : t.assistant.micStart
                 }
                 className={cn(
-                  "relative z-10 w-20 h-20 rounded-full flex items-center justify-center shadow-md cursor-pointer transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-green/40",
+                  "relative z-10 w-20 h-20 rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-green/40",
                   listeningState === "listening"
-                    ? "bg-light-error text-pure-white"
-                    : "bg-forest-green text-pure-white hover:bg-brand-green"
+                    ? "bg-light-error text-pure-white ring-4 ring-light-error/25"
+                    : listeningState === "speaking"
+                      ? "bg-saffron text-light-on-tertiary ring-4 ring-saffron/30"
+                      : "bg-forest-green text-pure-white hover:bg-brand-green"
                 )}
               >
                 {listeningState === "listening" ? (

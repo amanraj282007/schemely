@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { SchemeCard } from "@/components/catalog";
 import { EmptyState } from "@/components/states";
 import { useI18n } from "@/components/i18n-provider";
-import { StaggerGrid, StaggerItem } from "@/components/motion";
+import { ScoreRing, StaggerGrid, StaggerItem } from "@/components/motion";
 import { cn } from "@/lib/utils";
 
 function summarizeChecks(checks: { outcome: "pass" | "fail" | "missing" }[]) {
@@ -195,10 +195,10 @@ export function Dashboard({
             </div>
           )}
 
-          {/* Glanceable 3-Tier Summary Metrics */}
+          {/* Glanceable 3-Tier Summary Metrics with Animated Radial Score Rings */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-xs">
-            <div className="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
-              <div className="flex flex-col">
+            <div className="p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+              <div className="flex flex-col gap-1">
                 <span className="font-body text-body-sm text-light-on-surface-variant">
                   {t.results.likelyTitle}
                 </span>
@@ -208,14 +208,20 @@ export function Dashboard({
                     ? t.results.schemeWord
                     : t.results.schemesWord}
                 </span>
+                <span className="inline-flex w-fit items-center px-gutter-sm py-0.5 rounded-full bg-green-container text-on-green-container font-label text-label-sm">
+                  {t.results.likelyBadge}
+                </span>
               </div>
-              <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-green-container text-on-green-container font-label text-label-md">
-                {t.results.likelyBadge}
-              </span>
+              <ScoreRing
+                value={results.counts.likely}
+                total={Math.max(1, results.items.length)}
+                label={`${results.counts.likely}`}
+                color="#237A57"
+              />
             </div>
 
-            <div className="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
-              <div className="flex flex-col">
+            <div className="p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+              <div className="flex flex-col gap-1">
                 <span className="font-body text-body-sm text-light-on-surface-variant">
                   {t.results.possibleTitle}
                 </span>
@@ -225,14 +231,20 @@ export function Dashboard({
                     ? t.results.schemeWord
                     : t.results.schemesWord}
                 </span>
+                <span className="inline-flex w-fit items-center px-gutter-sm py-0.5 rounded-full bg-saffron-container text-on-saffron-container font-label text-label-sm">
+                  {t.results.possibleBadge}
+                </span>
               </div>
-              <span className="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-saffron-container text-on-saffron-container font-label text-label-md">
-                {t.results.possibleBadge}
-              </span>
+              <ScoreRing
+                value={results.counts.possible}
+                total={Math.max(1, results.items.length)}
+                label={`${results.counts.possible}`}
+                color="#E8B75A"
+              />
             </div>
 
-            <div className="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
-              <div className="flex flex-col">
+            <div className="p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+              <div className="flex flex-col gap-1">
                 <span className="font-body text-body-sm text-light-on-surface-variant">
                   {t.results.ineligibleTitle}
                 </span>
@@ -242,10 +254,16 @@ export function Dashboard({
                     ? t.results.schemeWord
                     : t.results.schemesWord}
                 </span>
+                <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                  {results.items.length} {t.results.totalSuffix}
+                </span>
               </div>
-              <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                {results.items.length} {t.results.totalSuffix}
-              </span>
+              <ScoreRing
+                value={results.counts.ineligible}
+                total={Math.max(1, results.items.length)}
+                label={`${results.counts.ineligible}`}
+                color="#717975"
+              />
             </div>
           </div>
         </div>

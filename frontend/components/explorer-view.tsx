@@ -99,7 +99,7 @@ export function ExplorerView({
     router.push(`/schemes?q=${encodeURIComponent(trimmed)}&sort=${initialParams.sort}`);
   }
 
-  function startExplorerVoice(langToUse: string, triedFallback = false) {
+  function startExplorerVoice(langToUse: string) {
     const win = window as unknown as {
       SpeechRecognition?: new () => BrowserSpeechRecognition;
       webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
@@ -120,13 +120,12 @@ export function ExplorerView({
       applySpokenQuery(spoken);
     };
     rec.onerror = (ev) => {
-      if (
-        (ev.error === "language-not-supported" || ev.error === "network") &&
-        !triedFallback &&
-        langToUse !== "en-IN"
-      ) {
-        startExplorerVoice("en-IN", true);
-        return;
+      if (ev.error === "language-not-supported" || ev.error === "network") {
+        setVoiceNote(
+          "Browser speech service unavailable for this language; use the Voice AI page (Offline Whisper / Gemini AI) or type your query."
+        );
+      } else if (ev.error === "not-allowed") {
+        setVoiceNote(t.assistant.micDenied);
       }
       setListening(false);
     };
@@ -142,7 +141,7 @@ export function ExplorerView({
       setListening(false);
       return;
     }
-    startExplorerVoice(bcp47, false);
+    startExplorerVoice(bcp47);
   }
 
   return (

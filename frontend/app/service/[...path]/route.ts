@@ -22,6 +22,10 @@ async function proxy(request: Request, { params }: Context) {
   try {
     const isMultipart = path === "voice/transcribe";
     const headers: Record<string, string> = {};
+    const customGeminiKey = request.headers.get("x-gemini-key");
+    if (customGeminiKey && path.startsWith("voice/")) {
+      headers["x-gemini-key"] = customGeminiKey;
+    }
     let body: BodyInit | undefined;
 
     if (isProfile || (isVoicePost && !isMultipart)) {

@@ -5,6 +5,7 @@ import base64
 from collections import defaultdict, deque
 import json
 import os
+import re
 import time
 from typing import Any
 
@@ -64,6 +65,71 @@ class VoiceProvider:
         self, message: str, language_code: str, current_profile: dict[str, Any]
     ) -> dict[str, Any] | None:
         return None
+
+    async def generate_conversational_reply(
+        self,
+        *,
+        message: str,
+        language_name: str,
+        language_code: str,
+        user_name: str | None,
+        extracted_profile: dict[str, Any],
+        missing_fields: list[str],
+        intent: str,
+        scheme_names: list[str],
+        counts: dict[str, int] | None,
+        default_reply: str,
+    ) -> str:
+        return default_reply
+
+
+def parse_json_loose(raw_text: str) -> dict[str, Any]:
+    cleaned = (raw_text or "").strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    try:
+        parsed = json.loads(cleaned)
+        return parsed if isinstance(parsed, dict) else {}
+    except json.JSONDecodeError:
+        match = re.search(r"\{.*\}", cleaned, flags=re.DOTALL)
+        if match:
+            try:
+                parsed = json.loads(match.group(0))
+                return parsed if isinstance(parsed, dict) else {}
+            except json.JSONDecodeError:
+                return {}
+        return {}
+
+
+def normalize_audio_mime(content_type: str | None, filename: str | None) -> str:
+    raw = (content_type or "").split(";")[0].strip().lower()
+    allowed = {
+        "audio/webm",
+        "audio/ogg",
+        "audio/wav",
+        "audio/x-wav",
+        "audio/mp4",
+        "audio/aac",
+        "audio/mpeg",
+        "audio/mp3",
+        "audio/flac",
+    }
+    if raw in allowed:
+        return "audio/wav" if raw == "audio/x-wav" else ("audio/mp3" if raw == "audio/mpeg" else raw)
+    ext = (filename or "").rsplit(".", 1)[-1].lower()
+    ext_map = {
+        "webm": "audio/webm",
+        "ogg": "audio/ogg",
+        "oga": "audio/ogg",
+        "wav": "audio/wav",
+        "mp4": "audio/mp4",
+        "m4a": "audio/mp4",
+        "mp3": "audio/mp3",
+        "aac": "audio/aac",
+        "flac": "audio/flac",
+    }
+    return ext_map.get(ext, "audio/webm")
 
 
 async def synthesize_with_edge_tts(text: str, lang: LanguageSpec) -> dict[str, Any]:
@@ -144,13 +210,20 @@ class GeminiVoiceProvider(VoiceProvider):
                 "detail": "Empty audio payload received.",
             }
 
-        mime = (content_type or "audio/webm").split(";")[0].strip()
+        mime = normalize_audio_mime(content_type, filename)
         hint = resolve_language(None if language_code == "auto" else language_code)
+        lang_hint_line = (
+            "Auto-detect the spoken language across Hindi (hi), Hinglish (hi), English (en), Telugu (te), "
+            "Kannada (kn), Marathi (mr), Tamil (ta), Bengali (bn), Malayalam (ml), Gujarati (gu), Punjabi (pa), or Odia (or)."
+            if not language_code or language_code == "auto"
+            else f"Primary expected language: {hint.name} ({hint.bcp47}), though speaker may code-mix with English or another Indian language."
+        )
         prompt = (
-            "Transcribe this spoken Indian citizen audio accurately in its original script or natural code-mixed script "
-            f"(expected language hint: {hint.name} / {hint.bcp47}, or auto-detect among English, Hindi, Telugu, Kannada, "
-            "Marathi, Tamil, Bengali, Malayalam, Gujarati, Punjabi, Odia). "
-            "Return strict JSON: {\"transcript\": \"...\", \"detected_language\": \"<2-letter code en|hi|te|kn|mr|ta|bn|ml|gu|pa|or>\"}."
+            "You are a precise speech-to-text transcriber for Indian citizens speaking about government welfare schemes. "
+            f"{lang_hint_line} "
+            "Transcribe verbatim in the speaker's native script (for example Devanagari for Hindi/Marathi, Telugu script for Telugu, etc.) or natural Hinglish/English if spoken in English. "
+            "If the audio has no clear speech or only silence/noise, return an empty string for transcript. "
+            'Return strict JSON only: {"transcript": "...", "detected_language": "en|hi|te|kn|mr|ta|bn|ml|gu|pa|or"}.'
         )
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.MODEL}:generateContent"
         body = {
@@ -172,7 +245,7 @@ class GeminiVoiceProvider(VoiceProvider):
                 "responseMimeType": "application/json",
             },
         }
-        async with httpx.AsyncClient(timeout=25.0) as client:
+        async with httpx.AsyncClient(timeout=28.0) as client:
             resp = await client.post(
                 url,
                 headers={"x-goog-api-key": self._api_key, "Content-Type": "application/json"},
@@ -187,10 +260,10 @@ class GeminiVoiceProvider(VoiceProvider):
             .get("parts", [{}])[0]
             .get("text", "{}")
         )
-        parsed = json.loads(raw_text)
+        parsed = parse_json_loose(raw_text)
         return {
-            "transcript": (parsed.get("transcript") or "").strip(),
-            "detected_language": resolve_language(parsed.get("detected_language") or hint.code).code,
+            "transcript": str(parsed.get("transcript") or "").strip(),
+            "detected_language": resolve_language(str(parsed.get("detected_language") or hint.code)).code,
             "provider": self.name,
             "mode": mode,
             "fallback_recommended": False,
@@ -237,10 +310,69 @@ class GeminiVoiceProvider(VoiceProvider):
                     .get("parts", [{}])[0]
                     .get("text", "{}")
                 )
-                parsed = json.loads(raw_text)
-                if isinstance(parsed, dict):
+                parsed = parse_json_loose(raw_text)
+                if parsed:
                     return parsed
         return None
+
+    async def generate_conversational_reply(
+        self,
+        *,
+        message: str,
+        language_name: str,
+        language_code: str,
+        user_name: str | None,
+        extracted_profile: dict[str, Any],
+        missing_fields: list[str],
+        intent: str,
+        scheme_names: list[str],
+        counts: dict[str, int] | None,
+        default_reply: str,
+    ) -> str:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.MODEL}:generateContent"
+        grounding = {
+            "intent": intent,
+            "user_name": user_name,
+            "extracted_profile": extracted_profile,
+            "missing_fields": missing_fields[:2],
+            "verified_scheme_names": scheme_names[:4],
+            "verified_counts": counts,
+        }
+        prompt = (
+            f"You are Schemely AI, a friendly, clear, respectful Indian citizen welfare assistant. "
+            f"Respond naturally in {language_name} ({language_code}) in 1 to 3 concise sentences suitable for speaking aloud. "
+            f"Never invent scheme names, money amounts, or rules outside verified_scheme_names and extracted_profile. "
+            f"If intent is 'clarify' or missing_fields is non-empty before confirmation, briefly acknowledge what was understood and politely ask for at most 2 missing fields from missing_fields. "
+            f"If intent is 'eligibility' with verified_counts present, summarize how many schemes matched and name the top verified_scheme_names cleanly. "
+            f"If intent is 'search', report how many matching schemes were found. "
+            f"Citizen message: {message}\n"
+            f"Verified context JSON: {json.dumps(grounding, ensure_ascii=False)}"
+        )
+        body = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.35, "maxOutputTokens": 180},
+        }
+        try:
+            async with httpx.AsyncClient(timeout=12.0) as client:
+                resp = await client.post(
+                    url,
+                    headers={"x-goog-api-key": self._api_key, "Content-Type": "application/json"},
+                    json=body,
+                )
+                if resp.is_success:
+                    reply_text = (
+                        resp.json()
+                        .get("candidates", [{}])[0]
+                        .get("content", {})
+                        .get("parts", [{}])[0]
+                        .get("text", "")
+                        .strip()
+                    )
+                    if reply_text:
+                        return reply_text
+        except Exception:
+            pass
+        return default_reply
 
 
 class GroqVoiceProvider(VoiceProvider):
@@ -490,9 +622,9 @@ class EdgeNeuralFallbackProvider(VoiceProvider):
             }
 
 
-def get_voice_provider() -> VoiceProvider:
+def get_voice_provider(override_gemini_key: str | None = None) -> VoiceProvider:
     preferred = os.getenv("VOICE_PROVIDER", "auto").strip().lower()
-    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip() or (override_gemini_key or "").strip()
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     sarvam_key = os.getenv("SARVAM_API_KEY", "").strip()
 

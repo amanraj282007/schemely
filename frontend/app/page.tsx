@@ -7,12 +7,13 @@ export default async function Home() {
   const [featured, categories, all] = await Promise.all([
     api<Page>("/schemes?featured=true&page_size=3").catch(() => null),
     api<Category[]>("/categories").catch(() => null),
-    api<Page>("/schemes?page_size=1").catch(() => null),
+    api<Page>("/schemes?page_size=50&sort=featured").catch(() => null),
   ]);
 
   return (
     <HomeView
       featured={featured?.items ?? []}
+      allSchemes={all?.items ?? []}
       categories={categories ?? []}
       totalSchemes={all?.total ?? 0}
     />

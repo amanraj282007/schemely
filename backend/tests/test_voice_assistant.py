@@ -163,3 +163,38 @@ def test_edge_neural_tts_and_transcribe_fallback_without_api_key(client, monkeyp
     )
     assert tx_resp.status_code == 200
     assert tx_resp.json()["fallback_recommended"] is True
+
+
+def test_parse_helpers_and_session_gemini_key_capability(client, monkeypatch):
+    from app.services.voice_providers import normalize_audio_mime, parse_json_loose
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("SARVAM_API_KEY", raising=False)
+
+    assert parse_json_loose('```json\n{"transcript": "नमस्ते", "detected_language": "hi"}\n```') == {
+        "transcript": "नमस्ते",
+        "detected_language": "hi",
+    }
+    assert normalize_audio_mime("audio/webm;codecs=opus", "clip.webm") == "audio/webm"
+    assert normalize_audio_mime("application/octet-stream", "voice.m4a") == "audio/mp4"
+
+    caps = client.get("/api/voice/capabilities", headers={"x-gemini-key": "test-session-key"}).json()
+    assert caps["provider"] == "gemini"
+    assert caps["provider_configured"] is True
+
+    hindi_search = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "महाराष्ट्र के किसान के लिए योजना दिखाओ",
+            "language": "hi",
+            "profile": {},
+            "confirmed": False,
+        },
+    )
+    assert hindi_search.status_code == 200
+    hd = hindi_search.json()
+    assert hd["detected_language"] == "hi"
+    assert hd["intent"] == "search"
+    assert hd["search_filters"]["category"] == "agriculture"
+    assert hd["search_filters"]["state"] == "Maharashtra"

@@ -61,8 +61,40 @@ export interface TranscribeResponse {
   detail: string | null;
 }
 
+const SESSION_KEY_STORAGE = "schemely_session_gemini_key";
+
+export function getSessionGeminiKey(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.sessionStorage.getItem(SESSION_KEY_STORAGE) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setSessionGeminiKey(value: string) {
+  if (typeof window === "undefined") return;
+  try {
+    const trimmed = value.trim();
+    if (trimmed) {
+      window.sessionStorage.setItem(SESSION_KEY_STORAGE, trimmed);
+    } else {
+      window.sessionStorage.removeItem(SESSION_KEY_STORAGE);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function voiceHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const key = getSessionGeminiKey();
+  return key ? { ...extra, "x-gemini-key": key } : extra;
+}
+
 export function getVoiceCapabilities() {
-  return api<VoiceCapabilities>("/voice/capabilities");
+  return api<VoiceCapabilities>("/voice/capabilities", {
+    headers: voiceHeaders(),
+  });
 }
 
 export function converseAssistant(body: {
@@ -74,7 +106,7 @@ export function converseAssistant(body: {
 }) {
   return api<ConverseResponse>("/voice/converse", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: voiceHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(body),
   });
 }
@@ -82,7 +114,7 @@ export function converseAssistant(body: {
 export function speakAssistant(text: string, language: string) {
   return api<SpeakResponse>("/voice/speak", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: voiceHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({ text, language }),
   });
 }
@@ -93,12 +125,14 @@ export async function transcribeAudio(
   mode = "codemix"
 ): Promise<TranscribeResponse> {
   const form = new FormData();
-  form.append("file", blob, "recording.webm");
+  const ext = blob.type.includes("mp4") ? "recording.mp4" : "recording.webm";
+  form.append("file", blob, ext);
   form.append("language_code", languageCode);
   form.append("mode", mode);
 
   const response = await fetch("/service/voice/transcribe", {
     method: "POST",
+    headers: voiceHeaders(),
     body: form,
     cache: "no-store",
   });
@@ -106,4 +140,28 @@ export async function transcribeAudio(
     throw new Error("Could not transcribe audio.");
   }
   return response.json();
+}
+
+export async function decodeAudioBlobTo16kMono(blob: Blob): Promise<Float32Array> {
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  const arrayBuffer = await blob.arrayBuffer();
+  const ctx = new AudioCtx({ sampleRate: 16000 });
+  try {
+    const decoded = await ctx.decodeAudioData(arrayBuffer);
+    if (decoded.sampleRate === 16000 && decoded.numberOfChannels === 1) {
+      return decoded.getChannelData(0);
+    }
+    const targetLen = Math.max(1, Math.round(decoded.duration * 16000));
+    const offline = new OfflineAudioContext(1, targetLen, 16000);
+    const source = offline.createBufferSource();
+    source.buffer = decoded;
+    source.connect(offline.destination);
+    source.start(0);
+    const rendered = await offline.startRendering();
+    return rendered.getChannelData(0);
+  } finally {
+    await ctx.close().catch(() => null);
+  }
 }

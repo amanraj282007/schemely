@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, Mic, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu, Mic, Network, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSelector } from "@/components/language-selector";
@@ -12,8 +12,10 @@ import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [quickQuery, setQuickQuery] = useState("");
 
   useEffect(() => {
     setMenuOpen(false);
@@ -21,6 +23,23 @@ export function SiteHeader() {
 
   const isExplorer = pathname.startsWith("/schemes");
   const isAssistant = pathname.startsWith("/assistant");
+  const isMap = pathname.startsWith("/map");
+
+  const breadcrumb = isMap
+    ? "Visual Scheme Map"
+    : isExplorer
+      ? t.nav.exploreSchemes
+      : isAssistant
+        ? t.nav.voiceAssistant
+        : pathname.startsWith("/profile")
+          ? "5-Step Eligibility"
+          : "Explore All 10 Categories";
+
+  function handleQuickSearch(e: FormEvent) {
+    e.preventDefault();
+    const q = quickQuery.trim();
+    router.push(q ? `/schemes?q=${encodeURIComponent(q)}` : "/schemes");
+  }
 
   return (
     <>
@@ -28,54 +47,66 @@ export function SiteHeader() {
         {t.nav.skipToContent}
       </a>
 
-      {/* Navigation Bar */}
-      <header className="sticky top-0 z-30 bg-pure-white/95 backdrop-blur-sm border-b border-light-outline-variant">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
-          <BrandLogo size={36} />
+      {/* Top Workspace Bar */}
+      <header className="sticky top-0 z-20 bg-pure-white/95 backdrop-blur-sm border-b border-light-outline-variant">
+        <div className="px-gutter-md md:px-gutter-xl h-16 md:h-[68px] flex items-center justify-between gap-gutter-md">
+          {/* Mobile Brand + Desktop Breadcrumb */}
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="lg:hidden">
+              <BrandLogo size={32} />
+            </div>
+            <div className="hidden lg:flex items-center gap-2 font-mono text-mono-sm text-light-on-surface-variant truncate">
+              <span className="text-forest-green font-semibold">Platform</span>
+              <span>/</span>
+              <span className="text-brand-green truncate">{breadcrumb}</span>
+            </div>
+          </div>
 
-          <nav
-            aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-gutter-lg"
+          {/* Center Quick Search Bar (Desktop/Tablet) */}
+          <form
+            onSubmit={handleQuickSearch}
+            className="hidden md:flex items-center gap-2 flex-1 max-w-md bg-light-surface-container-low rounded-lg border border-light-outline-variant px-3 py-1.5 focus-within:border-brand-green focus-within:ring-2 focus-within:ring-brand-green/20 transition-all"
           >
-            <Link
-              href="/#categories"
-              className="font-label text-label-lg text-light-on-surface hover:text-brand-green transition-colors duration-state-change"
-            >
-              {t.nav.categories}
-            </Link>
-            <Link
-              href="/#how-it-works"
-              className="font-label text-label-lg text-light-on-surface hover:text-brand-green transition-colors duration-state-change"
-            >
-              {t.nav.howItWorks}
-            </Link>
+            <Search className="w-4 h-4 text-light-on-surface-variant shrink-0" aria-hidden="true" />
+            <input
+              type="search"
+              value={quickQuery}
+              onChange={(e) => setQuickQuery(e.target.value)}
+              placeholder="Search 34 schemes (PM-KISAN, Ayushman, Scholarship)..."
+              aria-label="Quick search schemes"
+              className="w-full bg-transparent border-0 p-0 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none"
+            />
+          </form>
+
+          {/* Right Quick Actions & Mobile Toggle */}
+          <div className="flex items-center gap-gutter-sm shrink-0">
             <Link
               href="/schemes"
               className={cn(
-                "font-label text-label-lg transition-colors duration-state-change",
+                "hidden xl:inline-flex items-center px-3 py-1.5 rounded-md font-label text-label-md transition-colors",
                 isExplorer
-                  ? "text-brand-green"
-                  : "text-light-on-surface hover:text-brand-green"
+                  ? "bg-green-container text-on-green-container"
+                  : "text-forest-green hover:bg-light-surface-container-low"
               )}
             >
               {t.nav.exploreSchemes}
             </Link>
+
+            <LanguageSelector />
+
             <Link
               href="/assistant"
+              aria-label={t.nav.voiceAssistant}
               className={cn(
-                "inline-flex items-center gap-1.5 font-label text-label-lg transition-colors duration-state-change",
+                "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border font-label text-label-md transition-colors",
                 isAssistant
-                  ? "text-brand-green"
-                  : "text-light-on-surface hover:text-brand-green"
+                  ? "bg-saffron border-saffron text-light-on-tertiary"
+                  : "bg-saffron-container/60 border-saffron/40 text-on-saffron-container hover:bg-saffron-container"
               )}
             >
-              <Mic className="w-4 h-4 text-brand-green" aria-hidden="true" />
-              <span>{t.nav.voiceAssistant}</span>
+              <Mic className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden xl:inline">Voice AI</span>
             </Link>
-          </nav>
-
-          <div className="flex items-center gap-gutter-sm">
-            <LanguageSelector />
 
             <Link
               href="/profile"
@@ -115,7 +146,7 @@ export function SiteHeader() {
             >
               <nav
                 aria-label="Mobile navigation"
-                className="flex flex-col gap-gutter-md"
+                className="flex flex-col gap-gutter-sm"
               >
                 <Link
                   href="/#categories"
@@ -125,11 +156,15 @@ export function SiteHeader() {
                   {t.nav.categories}
                 </Link>
                 <Link
-                  href="/#how-it-works"
+                  href="/map"
                   onClick={() => setMenuOpen(false)}
-                  className="font-label text-label-lg text-light-on-surface hover:text-brand-green py-gutter-xs"
+                  className={cn(
+                    "inline-flex items-center gap-2 font-label text-label-lg py-gutter-xs",
+                    isMap ? "text-brand-green" : "text-light-on-surface hover:text-brand-green"
+                  )}
                 >
-                  {t.nav.howItWorks}
+                  <Network className="w-4 h-4 text-brand-green" aria-hidden="true" />
+                  <span>Visual Scheme Map</span>
                 </Link>
                 <Link
                   href="/schemes"
