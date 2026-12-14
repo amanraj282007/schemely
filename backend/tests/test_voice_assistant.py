@@ -251,3 +251,25 @@ def test_student_negation_and_accurate_eligibility_ranking(client):
     assert by_id["pm-vidyalaxmi"]["status"] == "likely"
     assert by_id["nats"]["status"] == "likely"
     assert by_id["apy"]["status"] == "ineligible"
+
+
+def test_hinglish_umra_sal_replies_in_hindi_and_captures_age(client):
+    turn = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "mera naam Aman Raj hai main Uttar Pradesh Jile ka hun aur Meri Umra 18 Sal Hai Mere Liye please government yojana dhund Lijiye",
+            "language": "en",
+            "profile": {},
+            "confirmed": False,
+        },
+    )
+    assert turn.status_code == 200
+    d = turn.json()
+    assert d["detected_language"] == "hi"
+    assert d["user_name"] == "Aman"
+    assert d["extracted_profile"]["state"] == "Uttar Pradesh"
+    assert d["extracted_profile"]["age"] == 18
+    assert "age" not in d["missing_fields"]
+    # Must reply in Hindi (Devanagari) even when UI selector passed language="en"
+    assert "नमस्ते Aman" in d["reply"]
+    assert "How old are you" not in d["reply"]

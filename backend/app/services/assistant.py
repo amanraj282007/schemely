@@ -275,7 +275,29 @@ def detect_script_language(text: str, preferred: str = "en") -> str:
     lower = text.lower()
     if any(w in lower for w in ("naaku", "raitu", "nenu", "cheppandi", "kavali", "unnayo", "vayasu")):
         return "te"
-    if any(w in lower for w in ("namaste", "mera naam", "meri umar", "kisan", "saal", "parivaar", "dhoondhiye", "hoon")):
+    if any(
+        w in lower
+        for w in (
+            "namaste",
+            "mera ",
+            "meri ",
+            "mere ",
+            "umar",
+            "umra",
+            "kisan",
+            "saal",
+            "parivaar",
+            "parivar",
+            "dhoond",
+            "dhund",
+            "hoon",
+            "chahiye",
+            "batao",
+            "dikhao",
+            "yojana",
+            "jile",
+        )
+    ) or re.search(r"\b(sal|hun|hai|main|ka|liye)\b", lower):
         return "hi"
     return resolve_language(preferred).code
 
@@ -332,8 +354,8 @@ def _extract_number_amount(text: str) -> int | None:
 def _extract_age(text: str) -> int | None:
     lower = text.lower()
     patterns = (
-        r"\b(\d{1,3})\s*(?:years?\s*old|yr\s*old|yrs?\s*old|-year-old|saal|साल|वर्ष|సంవత్సరాలు|ವರ್ಷ|வருடம்|বছর)\b",
-        r"(?:age|umar|vayasu|उम्र|वयः|వయసు|ವಯಸ್ಸು)\s*(?:is|hai|:|=)?\s*(\d{1,3})\b",
+        r"\b(\d{1,3})\s*(?:years?\s*old|yr\s*old|yrs?\s*old|-year-old|saal|sal|साल|वर्ष|సంవత్సరాలు|ವರ್ಷ|வருடம்|বছর)\b",
+        r"(?:age|umar|umra|vayasu|उम्र|वयः|వయసు|ವಯಸ್ಸು)\s*(?:is|hai|ki|:|=)?\s*(\d{1,3})\b",
         r"\bi\s*(?:am|'m)\s*(\d{1,3})\b",
     )
     for pat in patterns:
@@ -579,7 +601,7 @@ async def run_conversation_turn(
     confirmed: bool,
 ) -> ConverseResponse:
     detected_lang = detect_script_language(message, preferred=language)
-    reply_lang_spec = resolve_language(language or detected_lang)
+    reply_lang_spec = resolve_language(detected_lang or language)
     reply_lang = reply_lang_spec.code
     copy = LOCALIZED_ASK.get(reply_lang, LOCALIZED_ASK["en"])
 

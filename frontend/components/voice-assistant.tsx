@@ -30,6 +30,7 @@ import {
   speakAssistant,
 } from "@/lib/voice-api";
 import { useI18n } from "@/components/i18n-provider";
+import { getLanguageOption, isValidLocale } from "@/lib/i18n/languages";
 import { LanguageSelector } from "@/components/language-selector";
 import { VoiceWaveform } from "@/components/motion";
 import { SchemeCard } from "@/components/catalog";
@@ -162,13 +163,15 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
   }
 
   const speakReply = useCallback(
-    async (text: string, force = false) => {
+    async (text: string, force = false, langOverride?: string) => {
       if ((!autoSpeak && !force) || !text.trim()) return;
       stopPlayback();
       setListeningState("speaking");
+      const targetLocale = isValidLocale(langOverride) ? langOverride : locale;
+      const targetBcp47 = getLanguageOption(targetLocale).bcp47;
 
       try {
-        const tts = await speakAssistant(text, locale);
+        const tts = await speakAssistant(text, targetLocale);
         if (tts.audio_base64 && !tts.fallback_to_browser) {
           const audio = new Audio(
             `data:${tts.content_type};base64,${tts.audio_base64}`
@@ -185,7 +188,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
 
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = bcp47;
+        utterance.lang = targetBcp47;
         utterance.onend = () => setListeningState("idle");
         utterance.onerror = () => setListeningState("idle");
         window.speechSynthesis.speak(utterance);
@@ -193,7 +196,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
         setListeningState("idle");
       }
     },
-    [autoSpeak, bcp47, locale]
+    [autoSpeak, locale]
   );
 
   async function transcribeWithWhisperWorker(blob: Blob): Promise<string> {
@@ -542,7 +545,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
       ]);
 
       setListeningState("idle");
-      await speakReply(res.reply);
+      await speakReply(res.reply, false, res.detected_language);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : t.states.errorDesc);
       setListeningState("idle");
