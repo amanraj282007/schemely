@@ -16,15 +16,15 @@ import { cn } from "@/lib/utils";
 
 const SIDEBAR_CATEGORIES = [
   { id: "agriculture", code: "A", count: 5 },
-  { id: "business", code: "B", count: 4 },
-  { id: "disability", code: "C", count: 2 },
-  { id: "education", code: "D", count: 5 },
-  { id: "employment", code: "E", count: 3 },
-  { id: "finance", code: "F", count: 3 },
-  { id: "health", code: "G", count: 3 },
-  { id: "housing", code: "H", count: 3 },
+  { id: "disability", code: "B", count: 2 },
+  { id: "education", code: "C", count: 6 },
+  { id: "employment", code: "D", count: 2 },
+  { id: "business", code: "E", count: 4 },
+  { id: "finance", code: "F", count: 4 },
+  { id: "health", code: "G", count: 2 },
+  { id: "housing", code: "H", count: 2 },
   { id: "senior", code: "I", count: 2 },
-  { id: "women", code: "J", count: 4 },
+  { id: "women", code: "J", count: 5 },
 ];
 
 const VISITED_KEY = "schemely_explored_sectors";

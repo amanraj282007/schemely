@@ -48,9 +48,9 @@ export function HeroEntrance({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0.96, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay, ease: [0.2, 0, 0, 1] }}
+      transition={{ duration: 0.3, delay, ease: [0.2, 0, 0, 1] }}
       className={className}
     >
       {children}

@@ -125,7 +125,7 @@ export function HeroCarousel3D({
           className="relative w-44 h-52 sm:w-48 sm:h-56 transition-transform duration-700 ease-out"
           style={{
             transformStyle: "preserve-3d",
-            transform: `translateZ(-215px) rotateY(${-activeIndex * stepAngle}deg)`,
+            transform: `translateZ(-215px) rotateY(${activeIndex === 0 ? 0 : -activeIndex * stepAngle}deg)`,
           }}
         >
           {items.map((cat, idx) => {

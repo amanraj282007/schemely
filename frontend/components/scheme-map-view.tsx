@@ -57,7 +57,7 @@ export function SchemeMapView({
   );
 
   return (
-    <div className="py-gutter-lg md:py-gutter-xl">
+    <div className="py-gutter-lg md:py-gutter-xl pb-24">
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col gap-gutter-lg">
         {/* Top Blueprint Toolbar */}
         <div className="bg-pure-white rounded-xl border border-light-outline-variant px-gutter-lg py-gutter-md shadow-sm flex flex-wrap items-center justify-between gap-gutter-md">
@@ -106,19 +106,19 @@ export function SchemeMapView({
         {/* Main Workspace Split: Node Blueprint + Inspector */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
           {/* Left 9 cols: Interactive Node Canvas */}
-          <div className="xl:col-span-9 flex flex-col gap-gutter-lg">
-            <section className="bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm overflow-x-auto">
+          <div className="xl:col-span-9 min-w-0 flex flex-col gap-gutter-lg">
+            <section className="bg-pure-white rounded-xl border border-light-outline-variant p-gutter-md md:p-gutter-lg shadow-sm overflow-x-auto">
               <div
                 style={{
-                  transform: `scale(${zoom / 100})`,
+                  transform: zoom === 100 ? undefined : `scale(${zoom / 100})`,
                   transformOrigin: "top center",
                 }}
-                className="transition-transform duration-200 flex flex-col items-center gap-6 min-w-[640px]"
+                className="transition-transform duration-200 flex flex-col items-center gap-5 md:gap-6 md:min-w-[640px]"
               >
                 {/* Root Taxonomy Node */}
-                <div className="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-forest-green text-pure-white border-2 border-saffron/60 shadow-md">
-                  <Network className="w-5 h-5 text-saffron" aria-hidden="true" />
-                  <div className="flex flex-col">
+                <div className="inline-flex items-center gap-3 px-4 md:px-6 py-3 rounded-xl bg-forest-green text-pure-white border-2 border-saffron/60 shadow-md max-w-full">
+                  <Network className="w-5 h-5 text-saffron shrink-0" aria-hidden="true" />
+                  <div className="flex flex-col min-w-0">
                     <span className="font-headline text-title-md">
                       Schemely Citizen Welfare Taxonomy
                     </span>
@@ -128,10 +128,10 @@ export function SchemeMapView({
                   </div>
                 </div>
 
-                {/* Animated SVG Trunk & Branches */}
+                {/* SVG Trunk & Branches (Desktop/Tablet) */}
                 <svg
                   viewBox="0 0 1000 56"
-                  className="w-full h-12 -my-3 text-light-outline-variant"
+                  className="hidden md:block w-full h-12 -my-3 text-light-outline-variant"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
@@ -143,16 +143,14 @@ export function SchemeMapView({
                     return (
                       <g key={cat.id}>
                         {isActive && (
-                          <motion.line
-                            initial={{ pathLength: 0 }}
-                            animate={{ pathLength: 1 }}
-                            transition={{ duration: 0.35 }}
+                          <line
                             x1="500"
                             y1="24"
                             x2={x}
                             y2="24"
                             stroke="#E8B75A"
                             strokeWidth="3"
+                            className="transition-all duration-300"
                           />
                         )}
                         <line
@@ -169,7 +167,7 @@ export function SchemeMapView({
                 </svg>
 
                 {/* 10 Category Nodes */}
-                <div className="grid grid-cols-5 gap-3 w-full">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 w-full">
                   {categories.map((cat, idx) => {
                     const isSelected = cat.id === activeCategory?.id;
                     const count = (grouped[cat.id] || []).length;

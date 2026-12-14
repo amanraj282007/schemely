@@ -68,7 +68,7 @@ export default function RootLayout({
               </Suspense>
               <div className="flex-1 min-w-0 flex flex-col">
                 <SiteHeader />
-                <main id="main" className="flex-1">
+                <main id="main" className="flex-1 min-w-0">
                   {children}
                 </main>
                 <SiteFooter />
