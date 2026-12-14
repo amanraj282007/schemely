@@ -95,7 +95,7 @@ export function WorkspaceSidebar() {
         {/* Sidebar Brand Header */}
         <div className="px-4 py-4 border-b border-light-surface-container flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <BrandLogo size={30} />
+            <BrandLogo size={32} />
             <span className="font-mono text-mono-sm px-2 py-0.5 rounded bg-light-surface-container text-forest-green font-semibold">
               v2.0
             </span>
