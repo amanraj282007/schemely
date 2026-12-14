@@ -12,7 +12,7 @@ export const metadata = {
 export default async function SchemeMapPage() {
   const [categories, allSchemes] = await Promise.all([
     api<Category[]>("/categories").catch(() => null),
-    api<Page>("/schemes?page_size=50&sort=featured").catch(() => null),
+    api<Page>("/schemes?page_size=100&sort=featured").catch(() => null),
   ]);
 
   return (

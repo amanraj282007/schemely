@@ -41,7 +41,7 @@ def schemes(
     featured: bool | None = None,
     sort: Literal["name", "name_desc", "featured"] = "name",
     page: Annotated[int, Query(ge=1, le=10000)] = 1,
-    page_size: Annotated[int, Query(ge=1, le=50)] = 12,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 12,
 ):
     filters = []
     if q.strip():

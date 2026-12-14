@@ -37,15 +37,23 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<LocaleCode>(DEFAULT_LOCALE);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (isValidLocale(saved)) {
-        setLocaleState(saved);
-        document.documentElement.lang = getLanguageOption(saved).bcp47;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (isValidLocale(saved)) {
+          setLocaleState(saved);
+          document.documentElement.lang = getLanguageOption(saved).bcp47;
+        }
+      } catch {
+        // Ignore storage failures in restricted contexts
       }
-    } catch {
-      // Ignore storage failures in restricted contexts
-    }
+    }, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const setLocale = useCallback((next: LocaleCode) => {

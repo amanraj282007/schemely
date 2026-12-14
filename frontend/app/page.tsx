@@ -7,7 +7,7 @@ export default async function Home() {
   const [featured, categories, all] = await Promise.all([
     api<Page>("/schemes?featured=true&page_size=3").catch(() => null),
     api<Category[]>("/categories").catch(() => null),
-    api<Page>("/schemes?page_size=50&sort=featured").catch(() => null),
+    api<Page>("/schemes?page_size=100&sort=featured").catch(() => null),
   ]);
 
   return (
