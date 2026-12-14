@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Mic, RotateCcw, Search, Square } from "lucide-react";
@@ -50,6 +50,18 @@ export function ExplorerView({
   const [voiceNote, setVoiceNote] = useState("");
   const recRef = useRef<BrowserSpeechRecognition | null>(null);
   const filterFormRef = useRef<HTMLFormElement | null>(null);
+
+  useEffect(() => {
+    setSearchValue(initialParams.q);
+  }, [initialParams.q]);
+
+  const filterFormKey = [
+    initialParams.q,
+    initialParams.category,
+    initialParams.state,
+    initialParams.level,
+    initialParams.sort,
+  ].join("|");
 
   function submitLiveFilters() {
     if (!filterFormRef.current) return;
@@ -186,6 +198,7 @@ export function ExplorerView({
 
           {/* Search & Filter Toolbar */}
           <form
+            key={filterFormKey}
             ref={filterFormRef}
             action="/schemes"
             className="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-gutter-md items-end"
