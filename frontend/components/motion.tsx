@@ -61,20 +61,23 @@ export function HeroEntrance({
 export function StaggerGrid({
   children,
   className,
+  immediate = false,
 }: {
   children: React.ReactNode;
   className?: string;
+  immediate?: boolean;
 }) {
   return (
     <motion.div
       initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.08 }}
+      animate={immediate ? "visible" : undefined}
+      whileInView={immediate ? undefined : "visible"}
+      viewport={immediate ? undefined : { once: true, amount: "some" }}
       variants={{
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: 0.045,
+            staggerChildren: 0.02,
           },
         },
       }}

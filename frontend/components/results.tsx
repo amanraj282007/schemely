@@ -450,7 +450,7 @@ export function Dashboard({
           </div>
 
           {visible.length > 0 ? (
-            <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <StaggerGrid immediate className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
               {visible.map((entry) => (
                 <StaggerItem key={entry.scheme.id} className="h-full">
                   <SchemeCard scheme={entry.scheme} status={entry.status}>
