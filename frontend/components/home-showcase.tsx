@@ -8,8 +8,8 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  CircleHelp,
   Compass,
-  HelpCircle,
   Mic,
   Network,
   Pause,
@@ -893,7 +893,7 @@ export function FaqAccordion() {
           href="/assistant"
           className="mt-2 inline-flex items-center gap-2 px-gutter-lg py-gutter-sm rounded-md bg-forest-green text-pure-white font-label text-label-md hover:bg-brand-green w-fit transition-colors"
         >
-          <HelpCircle className="w-4 h-4" aria-hidden="true" />
+          <CircleHelp className="w-4 h-4" aria-hidden="true" />
           <span>Ask Schemely AI Voice</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>

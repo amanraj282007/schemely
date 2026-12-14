@@ -180,10 +180,15 @@ EXTRACTION_SYSTEM_PROMPT = (
 
 
 class GeminiVoiceProvider(VoiceProvider):
-    """Google Gemini 2.5 Flash multimodal audio STT + multilingual extraction + Edge Neural TTS."""
+    """Google Gemini multimodal audio STT + multilingual extraction + Edge Neural TTS."""
 
     name = "gemini"
-    MODEL = "gemini-2.5-flash"
+    MODELS = (
+        "gemini-2.5-flash-lite",
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-4-hydrogen",
+    )
 
     def __init__(self, api_key: str):
         self._api_key = api_key
@@ -191,6 +196,34 @@ class GeminiVoiceProvider(VoiceProvider):
     @property
     def configured(self) -> bool:
         return bool(self._api_key)
+
+    async def _post_generate(
+        self, body: dict[str, Any], timeout: float = 25.0
+    ) -> dict[str, Any]:
+        last_error: Exception | None = None
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            for model_id in self.MODELS:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent"
+                resp = await client.post(
+                    url,
+                    headers={
+                        "x-goog-api-key": self._api_key,
+                        "Content-Type": "application/json",
+                    },
+                    json=body,
+                )
+                if resp.is_success:
+                    return resp.json()
+                try:
+                    resp.raise_for_status()
+                except httpx.HTTPStatusError as exc:
+                    last_error = exc
+                    # Only retry next model on model-availability/rate-limit/argument errors; stop on auth 401/403
+                    if exc.response.status_code in {401, 403}:
+                        raise
+        if last_error:
+            raise last_error
+        raise RuntimeError("No Gemini models responded.")
 
     async def transcribe(
         self,
@@ -225,34 +258,26 @@ class GeminiVoiceProvider(VoiceProvider):
             "If the audio has no clear speech or only silence/noise, return an empty string for transcript. "
             'Return strict JSON only: {"transcript": "...", "detected_language": "en|hi|te|kn|mr|ta|bn|ml|gu|pa|or"}.'
         )
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.MODEL}:generateContent"
         body = {
             "contents": [
                 {
+                    "role": "user",
                     "parts": [
                         {"text": prompt},
                         {
-                            "inline_data": {
-                                "mime_type": mime,
+                            "inlineData": {
+                                "mimeType": mime,
                                 "data": base64.b64encode(audio_bytes).decode("ascii"),
                             }
                         },
-                    ]
+                    ],
                 }
             ],
             "generationConfig": {
-                "temperature": 0,
                 "responseMimeType": "application/json",
             },
         }
-        async with httpx.AsyncClient(timeout=28.0) as client:
-            resp = await client.post(
-                url,
-                headers={"x-goog-api-key": self._api_key, "Content-Type": "application/json"},
-                json=body,
-            )
-            resp.raise_for_status()
-            payload = resp.json()
+        payload = await self._post_generate(body, timeout=28.0)
 
         raw_text = (
             payload.get("candidates", [{}])[0]
@@ -275,10 +300,10 @@ class GeminiVoiceProvider(VoiceProvider):
     async def extract_structured_profile(
         self, message: str, language_code: str, current_profile: dict[str, Any]
     ) -> dict[str, Any] | None:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.MODEL}:generateContent"
         body = {
             "contents": [
                 {
+                    "role": "user",
                     "parts": [
                         {
                             "text": (
@@ -288,31 +313,26 @@ class GeminiVoiceProvider(VoiceProvider):
                                 f"Citizen message: {message}"
                             )
                         }
-                    ]
+                    ],
                 }
             ],
             "generationConfig": {
-                "temperature": 0,
                 "responseMimeType": "application/json",
             },
         }
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            resp = await client.post(
-                url,
-                headers={"x-goog-api-key": self._api_key, "Content-Type": "application/json"},
-                json=body,
+        try:
+            payload = await self._post_generate(body, timeout=15.0)
+            raw_text = (
+                payload.get("candidates", [{}])[0]
+                .get("content", {})
+                .get("parts", [{}])[0]
+                .get("text", "{}")
             )
-            if resp.is_success:
-                raw_text = (
-                    resp.json()
-                    .get("candidates", [{}])[0]
-                    .get("content", {})
-                    .get("parts", [{}])[0]
-                    .get("text", "{}")
-                )
-                parsed = parse_json_loose(raw_text)
-                if parsed:
-                    return parsed
+            parsed = parse_json_loose(raw_text)
+            if parsed:
+                return parsed
+        except Exception:
+            pass
         return None
 
     async def generate_conversational_reply(
@@ -329,7 +349,6 @@ class GeminiVoiceProvider(VoiceProvider):
         counts: dict[str, int] | None,
         default_reply: str,
     ) -> str:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.MODEL}:generateContent"
         grounding = {
             "intent": intent,
             "user_name": user_name,
@@ -349,27 +368,20 @@ class GeminiVoiceProvider(VoiceProvider):
             f"Verified context JSON: {json.dumps(grounding, ensure_ascii=False)}"
         )
         body = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.35, "maxOutputTokens": 180},
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"maxOutputTokens": 180},
         }
         try:
-            async with httpx.AsyncClient(timeout=12.0) as client:
-                resp = await client.post(
-                    url,
-                    headers={"x-goog-api-key": self._api_key, "Content-Type": "application/json"},
-                    json=body,
-                )
-                if resp.is_success:
-                    reply_text = (
-                        resp.json()
-                        .get("candidates", [{}])[0]
-                        .get("content", {})
-                        .get("parts", [{}])[0]
-                        .get("text", "")
-                        .strip()
-                    )
-                    if reply_text:
-                        return reply_text
+            payload = await self._post_generate(body, timeout=12.0)
+            reply_text = (
+                payload.get("candidates", [{}])[0]
+                .get("content", {})
+                .get("parts", [{}])[0]
+                .get("text", "")
+                .strip()
+            )
+            if reply_text:
+                return reply_text
         except Exception:
             pass
         return default_reply

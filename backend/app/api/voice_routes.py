@@ -1,5 +1,6 @@
 from typing import Annotated
 
+import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from sqlalchemy.orm import Session
 
@@ -89,6 +90,26 @@ async def transcribe_audio(
             mode=mode,
         )
         return TranscribeResponse(**result)
+    except httpx.HTTPStatusError as exc:
+        code = exc.response.status_code
+        err_msg = ""
+        try:
+            err_msg = (
+                exc.response.json().get("error", {}).get("message", "") or ""
+            )[:120]
+        except Exception:
+            err_msg = ""
+        hint = f" ({err_msg})" if err_msg else ""
+        return TranscribeResponse(
+            transcript="",
+            detected_language=resolve_language(
+                None if language_code == "auto" else language_code
+            ).code,
+            provider="fallback",
+            mode=mode,
+            fallback_recommended=True,
+            detail=f"Cloud speech returned HTTP {code}{hint}. Switching to browser mic / offline Whisper AI.",
+        )
     except Exception:
         return TranscribeResponse(
             transcript="",
@@ -98,7 +119,7 @@ async def transcribe_audio(
             provider="fallback",
             mode=mode,
             fallback_recommended=True,
-            detail="Speech service temporarily unavailable. Please use browser microphone or text input.",
+            detail="Speech service temporarily unavailable. Please use browser microphone or offline Whisper AI.",
         )
 
 

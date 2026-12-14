@@ -202,46 +202,42 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
     [autoSpeak, bcp47, locale]
   );
 
-  function transcribeWithWhisperWorker(blob: Blob): Promise<string> {
-    return new Promise(async (resolve, reject) => {
-      try {
-        setStatusNotice("Preparing audio for Offline Whisper AI...");
-        const pcm = await decodeAudioBlobTo16kMono(blob);
-        if (!whisperWorkerRef.current) {
-          whisperWorkerRef.current = new Worker("/whisper-worker.js", {
-            type: "module",
-          });
-        }
-        const worker = whisperWorkerRef.current;
-        const jobId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-
-        const handleMessage = (event: MessageEvent) => {
-          const msg = event.data || {};
-          if (msg.type === "progress" && typeof msg.progress === "number") {
-            setStatusNotice(
-              `Downloading Offline Multilingual Whisper AI (${msg.progress}%) — cached for future use...`
-            );
-            return;
-          }
-          if (msg.id !== jobId) return;
-          if (msg.type === "status" && msg.status === "transcribing") {
-            setStatusNotice(`Transcribing ${locale.toUpperCase()} speech offline...`);
-            return;
-          }
-          if (msg.type === "result") {
-            worker.removeEventListener("message", handleMessage);
-            resolve(String(msg.transcript || "").trim());
-          } else if (msg.type === "error") {
-            worker.removeEventListener("message", handleMessage);
-            reject(new Error(msg.error || "Offline speech recognition failed."));
-          }
-        };
-
-        worker.addEventListener("message", handleMessage);
-        worker.postMessage({ id: jobId, audio: pcm, language: locale });
-      } catch (err) {
-        reject(err);
+  async function transcribeWithWhisperWorker(blob: Blob): Promise<string> {
+    setStatusNotice("Preparing audio for Offline Whisper AI...");
+    const pcm = await decodeAudioBlobTo16kMono(blob);
+    return new Promise((resolve, reject) => {
+      if (!whisperWorkerRef.current) {
+        whisperWorkerRef.current = new Worker("/whisper-worker.js", {
+          type: "module",
+        });
       }
+      const worker = whisperWorkerRef.current;
+      const jobId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+      const handleMessage = (event: MessageEvent) => {
+        const msg = event.data || {};
+        if (msg.type === "progress" && typeof msg.progress === "number") {
+          setStatusNotice(
+            `Downloading Offline Multilingual Whisper AI (${msg.progress}%) — cached for future use...`
+          );
+          return;
+        }
+        if (msg.id !== jobId) return;
+        if (msg.type === "status" && msg.status === "transcribing") {
+          setStatusNotice(`Transcribing ${locale.toUpperCase()} speech offline...`);
+          return;
+        }
+        if (msg.type === "result") {
+          worker.removeEventListener("message", handleMessage);
+          resolve(String(msg.transcript || "").trim());
+        } else if (msg.type === "error") {
+          worker.removeEventListener("message", handleMessage);
+          reject(new Error(msg.error || "Offline speech recognition failed."));
+        }
+      };
+
+      worker.addEventListener("message", handleMessage);
+      worker.postMessage({ id: jobId, audio: pcm, language: locale });
     });
   }
 
