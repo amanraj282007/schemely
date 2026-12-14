@@ -66,11 +66,35 @@ def evaluate(scheme, profile):
     return Match(scheme=SchemeSummary.model_validate(scheme), status=status, checks=checks)
 
 
+def _relevance_priority(entry, profile):
+    """Rank domain-specific matches (state/occupation/student/farmer/disability) ahead of generic banking schemes."""
+    passed_fields = {c.field for c in entry.checks if c.outcome == "pass"}
+    specificity = 0
+    if "state" in passed_fields:
+        specificity += 4
+    if passed_fields & {"student", "farmer", "disability", "street_vendor", "pregnancy_or_recent_birth", "daughter_under_ten"}:
+        specificity += 3
+    if passed_fields & {"occupation", "education", "social_category", "minority", "landholding", "residence"}:
+        specificity += 2
+    if getattr(profile, "student", None) is True and entry.scheme.category.id in {"education", "employment"}:
+        specificity += 3
+    if getattr(profile, "farmer", None) is True and entry.scheme.category.id == "agriculture":
+        specificity += 3
+    if getattr(profile, "disability", None) is True and entry.scheme.category.id == "disability":
+        specificity += 3
+    if getattr(profile, "occupation", None) == "business" and entry.scheme.category.id == "business":
+        specificity += 3
+    if entry.scheme.featured:
+        specificity += 1
+    return -specificity
+
+
 def rank(schemes, profile):
     items = [evaluate(scheme, profile) for scheme in schemes]
     items.sort(key=lambda entry: (
         ORDER[entry.status],
         sum(check.outcome == "fail" for check in entry.checks),
+        _relevance_priority(entry, profile),
         -sum(check.outcome == "pass" for check in entry.checks),
         sum(check.outcome == "missing" for check in entry.checks),
         entry.scheme.name.casefold(),

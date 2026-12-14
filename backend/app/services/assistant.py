@@ -390,10 +390,14 @@ def extract_profile_from_text(text: str) -> tuple[dict[str, Any], str | None]:
     elif any(w in lower for w in ("urban", "city", "town", "metro", "shahari", "शहरी", "నగర", "ನಗರ")):
         extracted["residence"] = "urban"
 
-    if any(w in lower for w in ("farmer", "kisan", "kisaan", "raitu", "rythu", "farming", "agricultur", "किसान", "రైతు", "ರೈತ", "शेतकरी", "விவசாயி", "কৃষক", "കർഷകൻ", "ખેડૂત", "ਕਿਸਾਨ", "ଚାଷୀ")):
+    if re.search(r"\b(not|no|never)\b.{0,18}\b(farmer|farming)\b", lower):
+        extracted["farmer"] = False
+    elif any(w in lower for w in ("farmer", "kisan", "kisaan", "raitu", "rythu", "farming", "agricultur", "किसान", "రైతు", "ರೈತ", "शेतकरी", "விவசாயி", "কৃষক", "കർഷകൻ", "ખેડૂત", "ਕਿਸਾਨ", "ଚାଷୀ")):
         extracted["occupation"] = "farmer"
         extracted["farmer"] = True
-    elif any(w in lower for w in ("student", "vidyarthi", "vidyardhi", "studying in", "college", "university", "छात्र", "विद्यार्थी", "విద్యార్థి", "ವಿದ್ಯಾರ್ಥಿ", "மாணவர்", "ছাত্র")):
+    elif re.search(r"\b(not|no)\b.{0,15}\bstudent\b", lower):
+        extracted["student"] = False
+    elif any(w in lower for w in ("student", "vidyarthi", "vidyardhi", "studying in", "college", "university", "scholarship", "छात्र", "विद्यार्थी", "విద్యార్థి", "ವಿದ್ಯಾರ್ಥಿ", "மாணவர்", "ছাত্র")):
         extracted["occupation"] = "student"
         extracted["student"] = True
         if any(w in lower for w in ("college", "university", "btech", "b.tech", "degree", "undergraduate", "b.sc", "b.a")):
@@ -418,7 +422,9 @@ def extract_profile_from_text(text: str) -> tuple[dict[str, Any], str | None]:
     elif any(w in lower for w in ("homemaker", "housewife", "गृहिणी")):
         extracted["occupation"] = "homemaker"
 
-    if any(w in lower for w in ("bpl", "below poverty line", "बीपीएल", "antyodaya")):
+    if re.search(r"\b(not|no|above)\b.{0,15}\bbpl\b", lower) or re.search(r"\bapl\b", lower):
+        extracted["bpl"] = False
+    elif any(w in lower for w in ("bpl", "below poverty line", "बीपीएल", "antyodaya")):
         extracted["bpl"] = True
 
     if any(w in lower for w in ("widow", "widowed", "विधवा", "వితంతువు")):
@@ -435,7 +441,9 @@ def extract_profile_from_text(text: str) -> tuple[dict[str, Any], str | None]:
     if any(w in lower for w in ("girl child", "daughter under 10", "daughter under ten", "beti")):
         extracted["daughter_under_ten"] = True
 
-    if any(w in lower for w in ("disability", "disabled", "divyang", "pwd", "handicapped", "दिव्यांग", "विकलांग", "వికలాంగ")):
+    if re.search(r"\b(no|not|without|don't have|do not have|nahi|नहीं)\b.{0,22}\b(disability|disabled|divyang|pwd|handicapped|दिव्यांग|विकलांग)\b", lower):
+        extracted["disability"] = False
+    elif any(w in lower for w in ("disability", "disabled", "divyang", "pwd", "handicapped", "दिव्यांग", "विकलांग", "వికలాంగ")):
         extracted["disability"] = True
 
     if re.search(r"\b(sc|scheduled caste|dalit)\b", lower):
@@ -446,8 +454,15 @@ def extract_profile_from_text(text: str) -> tuple[dict[str, Any], str | None]:
         extracted["social_category"] = "obc"
     elif re.search(r"\bews\b", lower):
         extracted["social_category"] = "ews"
+    elif re.search(r"\b(general|unreserved|open category|सामान्य)\b", lower):
+        extracted["social_category"] = "general"
 
-    if any(w in lower for w in ("minority", "muslim", "christian", "sikh", "buddhist", "jain", "parsi")):
+    if re.search(
+        r"\b(not|no|never|don't|do not|neither)\b.{0,28}\b(minority|minorities|अल्पसंख्यक)\b",
+        lower,
+    ) or "अल्पसंख्यक नहीं" in text:
+        extracted["minority"] = False
+    elif any(w in lower for w in ("minority", "muslim", "christian", "sikh", "buddhist", "jain", "parsi", "अल्पसंख्यक")):
         extracted["minority"] = True
 
     return extracted, name
@@ -556,12 +571,12 @@ async def run_conversation_turn(
     reply_lang = reply_lang_spec.code
     copy = LOCALIZED_ASK.get(reply_lang, LOCALIZED_ASK["en"])
 
-    # 1. Extract fields deterministically first (fast, deterministic, offline-safe)
+    # 1. Extract fields deterministically first (<2ms, offline-safe, zero loop errors)
     heuristic_fields, extracted_name = extract_profile_from_text(message)
 
-    # 2. Optionally augment with Sarvam LLM structured extraction when API key is configured
+    # 2. Only fall back to LLM extraction when heuristics found nothing and not confirming
     llm_fields: dict[str, Any] = {}
-    if provider.configured:
+    if provider.configured and not heuristic_fields and not confirmed and len(message.strip()) > 6:
         try:
             llm_raw = await provider.extract_structured_profile(
                 message, reply_lang, existing_profile
@@ -598,19 +613,6 @@ async def run_conversation_turn(
             if summaries
             else copy["search_empty"]
         )
-        if provider.configured:
-            reply = await provider.generate_conversational_reply(
-                message=message,
-                language_name=reply_lang_spec.name,
-                language_code=reply_lang,
-                user_name=extracted_name,
-                extracted_profile=merged_profile,
-                missing_fields=[],
-                intent="search",
-                scheme_names=[s.name for s in summaries[:4]],
-                counts={"matched": len(summaries)},
-                default_reply=reply,
-            )
         return ConverseResponse(
             reply=reply,
             detected_language=detected_lang,
@@ -655,23 +657,6 @@ async def run_conversation_turn(
         )
         if top_names:
             reply += " " + ", ".join(top_names) + "."
-        if provider.configured:
-            reply = await provider.generate_conversational_reply(
-                message=message,
-                language_name=reply_lang_spec.name,
-                language_code=reply_lang,
-                user_name=extracted_name,
-                extracted_profile=merged_profile,
-                missing_fields=missing_fields,
-                intent="eligibility",
-                scheme_names=top_names,
-                counts={
-                    "likely": likely_count,
-                    "possible": possible_count,
-                    "ineligible": ineligible_count,
-                },
-                default_reply=reply,
-            )
         return ConverseResponse(
             reply=reply,
             detected_language=detected_lang,
@@ -685,23 +670,10 @@ async def run_conversation_turn(
             provider=provider.name,
         )
 
-    # 6. Ask at most 2 concise follow-up questions if key info is missing
+    # 6. Ask only genuinely missing fields; never repeat captured fields or loop
     if missing_fields and len(merged_profile) < 3:
         asks = [copy[f"ask_{field}"] for field in missing_fields[:2] if f"ask_{field}" in copy]
         reply = (greeting + " ".join(asks)).strip()
-        if provider.configured:
-            reply = await provider.generate_conversational_reply(
-                message=message,
-                language_name=reply_lang_spec.name,
-                language_code=reply_lang,
-                user_name=extracted_name,
-                extracted_profile=merged_profile,
-                missing_fields=missing_fields,
-                intent="clarify",
-                scheme_names=[],
-                counts=None,
-                default_reply=reply,
-            )
         return ConverseResponse(
             reply=reply,
             detected_language=detected_lang,
@@ -719,22 +691,8 @@ async def run_conversation_turn(
         reply = f"{greeting}{copy['confirm']}"
         if next_q and len(missing_fields) <= 2:
             reply = f"{greeting}{next_q} {copy['confirm']}"
-        reply = reply.strip()
-        if provider.configured:
-            reply = await provider.generate_conversational_reply(
-                message=message,
-                language_name=reply_lang_spec.name,
-                language_code=reply_lang,
-                user_name=extracted_name,
-                extracted_profile=merged_profile,
-                missing_fields=missing_fields,
-                intent="eligibility",
-                scheme_names=[],
-                counts=None,
-                default_reply=reply,
-            )
         return ConverseResponse(
-            reply=reply,
+            reply=reply.strip(),
             detected_language=detected_lang,
             intent="eligibility",
             user_name=extracted_name,
@@ -745,22 +703,8 @@ async def run_conversation_turn(
             provider=provider.name,
         )
 
-    final_reply = (greeting + copy["confirm"]).strip()
-    if provider.configured:
-        final_reply = await provider.generate_conversational_reply(
-            message=message,
-            language_name=reply_lang_spec.name,
-            language_code=reply_lang,
-            user_name=extracted_name,
-            extracted_profile=merged_profile,
-            missing_fields=[],
-            intent="eligibility",
-            scheme_names=[],
-            counts=None,
-            default_reply=final_reply,
-        )
     return ConverseResponse(
-        reply=final_reply,
+        reply=(greeting + copy["confirm"]).strip(),
         detected_language=detected_lang,
         intent="eligibility",
         user_name=extracted_name,

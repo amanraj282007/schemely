@@ -20,7 +20,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { Category, Scheme } from "@/lib/api";
 import { SchemeCard } from "@/components/catalog";
 import { useI18n } from "@/components/i18n-provider";
-import { LANGUAGES, type LocaleCode } from "@/lib/i18n/languages";
+import { type LocaleCode } from "@/lib/i18n/languages";
 import { CitizenIllustration, type CitizenSceneKey } from "@/components/illustrations";
 import { cn } from "@/lib/utils";
 
@@ -100,7 +100,7 @@ export function HeroCarousel3D({
         <div className="inline-flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-brand-green animate-pulse" aria-hidden="true" />
           <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
-            3D CATEGORY CAROUSEL
+            {t.home.carouselTag}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -111,7 +111,7 @@ export function HeroCarousel3D({
             className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-light-outline-variant text-light-on-surface-variant hover:border-brand-green hover:text-forest-green font-mono text-mono-sm cursor-pointer transition-colors"
           >
             {paused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
-            <span>{paused ? "Paused" : "Hover to pause"}</span>
+            <span>{paused ? t.home.pausedLabel : t.home.hoverToPause}</span>
           </button>
         </div>
       </div>
@@ -237,7 +237,7 @@ export function HeroCarousel3D({
           href={`/schemes?category=${encodeURIComponent(activeCategory.id)}`}
           className="inline-flex items-center gap-1 font-label text-label-md text-brand-green hover:text-forest-green shrink-0"
         >
-          <span>Explore</span>
+          <span>{t.home.exploreWord}</span>
           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </Link>
       </div>
@@ -252,35 +252,35 @@ export function InteractiveInspectDeck() {
   const cards = [
     {
       num: "01",
-      tag: "ACTIVE",
-      title: "Visual Scheme Map",
-      body: "Explore all welfare programmes visually across central ministries and states—zero hidden conditions.",
+      tag: t.home.inspectActive,
+      title: t.home.inspectCards[0]?.title ?? "Visual Scheme Map",
+      body: t.home.inspectCards[0]?.body ?? "",
       href: "/map",
-      cta: "Open Visual Scheme Map",
+      cta: t.home.inspectCards[0]?.cta ?? t.home.openVisualMap,
     },
     {
       num: "02",
-      tag: "INSPECT",
-      title: "5-Step Eligibility Engine",
-      body: "Deterministic age, income, state, landholding, education, and household rules check every scheme accurately.",
+      tag: t.home.inspectTag,
+      title: t.home.inspectCards[1]?.title ?? "5-Step Eligibility Engine",
+      body: t.home.inspectCards[1]?.body ?? "",
       href: "/profile",
-      cta: t.home.ctaPrimary,
+      cta: t.home.inspectCards[1]?.cta ?? t.home.ctaPrimary,
     },
     {
       num: "03",
-      tag: "INSPECT",
-      title: "Explainable Rule Breakdown",
-      body: "Clearly shows Met, Missing, and Unmet conditions so you always understand why a scheme matches.",
+      tag: t.home.inspectTag,
+      title: t.home.inspectCards[2]?.title ?? "Explainable Rule Breakdown",
+      body: t.home.inspectCards[2]?.body ?? "",
       href: "/profile",
-      cta: "Check Conditions",
+      cta: t.home.inspectCards[2]?.cta ?? t.home.ctaPrimary,
     },
     {
       num: "04",
-      tag: "INSPECT",
-      title: "11-Language AI Voice Agent",
-      body: "Speak naturally in Hindi, Telugu, Tamil, Kannada, or English to extract your profile hands-free.",
+      tag: t.home.inspectTag,
+      title: t.home.inspectCards[3]?.title ?? "11-Language AI Voice Agent",
+      body: t.home.inspectCards[3]?.body ?? "",
       href: "/assistant",
-      cta: t.home.ctaVoice,
+      cta: t.home.inspectCards[3]?.cta ?? t.home.ctaVoice,
     },
   ];
 
@@ -320,7 +320,7 @@ export function InteractiveInspectDeck() {
                       : "bg-light-surface-container text-light-on-surface-variant"
                   )}
                 >
-                  {isSelected ? "ACTIVE" : card.tag}
+                  {isSelected ? t.home.inspectActive : card.tag}
                 </span>
               </div>
               <div className="flex flex-col gap-1">
@@ -347,6 +347,7 @@ export function InteractiveInspectDeck() {
 }
 
 export function SchemeMarquee({ schemes }: { schemes: Scheme[] }) {
+  const { t } = useI18n();
   if (!schemes.length) return null;
   const display = schemes.slice(0, 14);
   const doubled = [...display, ...display];
@@ -374,7 +375,7 @@ export function SchemeMarquee({ schemes }: { schemes: Scheme[] }) {
               {scheme.name}
             </span>
             <span className="font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap">
-              {scheme.state || "Central"}
+              {scheme.state || t.home.marqueeCentral}
             </span>
           </Link>
         ))}
@@ -385,12 +386,11 @@ export function SchemeMarquee({ schemes }: { schemes: Scheme[] }) {
 
 export function ThreeShowcaseBento({
   schemes,
-  categories,
 }: {
   schemes: Scheme[];
-  categories: Category[];
+  categories?: Category[];
 }) {
-  const { locale, setLocale } = useI18n();
+  const { locale, setLocale, t } = useI18n();
   const sampleSchemes = schemes.slice(0, 3);
   const chips: { code: LocaleCode; word: string; sub: string }[] = [
     { code: "hi", word: "हिन्दी • किसान", sub: "Hindi" },
@@ -411,21 +411,21 @@ export function ThreeShowcaseBento({
       >
         <div className="flex flex-col gap-1">
           <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
-            01 · CORE ENGINE
+            {t.home.bento1Eyebrow}
           </span>
           <h3 className="font-headline text-title-lg text-forest-green">
-            Real rules, zero guesswork
+            {t.home.bento1Title}
           </h3>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Every programme is checked against deterministic age, income, state, and category thresholds.
+            {t.home.bento1Desc}
           </p>
         </div>
 
         <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-3 flex flex-col gap-2">
           <div className="flex items-center justify-between text-xs font-mono text-light-on-surface-variant pb-1 border-b border-light-outline-variant/60">
-            <span>SCHEME DIRECTORY</span>
+            <span>{t.home.bento1Dir}</span>
             <span className="px-2 py-0.5 rounded bg-green-container text-on-green-container font-semibold">
-              VERIFIED
+              {t.home.bento1Verified}
             </span>
           </div>
           {sampleSchemes.map((s) => (
@@ -438,7 +438,7 @@ export function ThreeShowcaseBento({
                 {s.name}
               </span>
               <span className="font-mono text-mono-sm text-brand-green shrink-0">
-                {s.state ? s.state.slice(0, 10) : "CENTRAL"}
+                {s.state ? s.state.slice(0, 10) : t.home.bento1Central}
               </span>
             </Link>
           ))}
@@ -453,13 +453,13 @@ export function ThreeShowcaseBento({
       >
         <div className="flex flex-col gap-1">
           <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
-            02 · 360° PERSPECTIVE
+            {t.home.bento2Eyebrow}
           </span>
           <h3 className="font-headline text-title-lg text-forest-green">
-            Explore all {categories.length || 10} sectors visually
+            {t.home.bento2Title}
           </h3>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Jump into our interactive node map connecting central ministries and state departments.
+            {t.home.bento2Desc}
           </p>
         </div>
 
@@ -487,10 +487,10 @@ export function ThreeShowcaseBento({
               <Network className="w-5 h-5" aria-hidden="true" />
             </span>
             <span className="font-label text-label-md text-pure-white">
-              Open Visual Map →
+              {t.home.bento2Open}
             </span>
             <span className="font-mono text-mono-sm text-green-container">
-              Click any node to inspect
+              {t.home.bento2ClickNode}
             </span>
           </div>
         </Link>
@@ -504,13 +504,13 @@ export function ThreeShowcaseBento({
       >
         <div className="flex flex-col gap-1">
           <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
-            03 · SPEAK YOUR LANGUAGE
+            {t.home.bento3Eyebrow}
           </span>
           <h3 className="font-headline text-title-lg text-forest-green">
-            Instant switch across {LANGUAGES.length} languages
+            {t.home.bento3Title}
           </h3>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Click any regional pill below to switch the interface language immediately or speak in it.
+            {t.home.bento3Desc}
           </p>
         </div>
 
@@ -546,7 +546,7 @@ export function ThreeShowcaseBento({
             className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-saffron text-light-on-tertiary font-label text-label-sm hover:bg-saffron-container transition-colors"
           >
             <Mic className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Try Voice Assistant</span>
+            <span>{t.home.bento3TryVoice}</span>
           </Link>
         </div>
       </motion.div>
@@ -557,7 +557,7 @@ export function ThreeShowcaseBento({
 export function FourStepStageShowcase({
   totalSchemes,
 }: {
-  totalSchemes: number;
+  totalSchemes?: number;
 }) {
   const { t } = useI18n();
   const [step, setStep] = useState(0);
@@ -565,50 +565,52 @@ export function FourStepStageShowcase({
   const stages = [
     {
       num: 1,
-      badge: "STEP 1 · VOICE OR FORM",
+      badge: t.home.stageBadges[0],
       title: t.home.step1Title,
       body: t.home.step1Body,
-      stageTitle: "Multilingual Citizen Profile Capture",
-      stageDesc:
-        "Speak naturally in Hindi, Telugu, Tamil, Kannada, English, or any of 11 languages—or fill five simple sections with zero Aadhaar required.",
+      stageTitle: t.home.stageTitles[0],
+      stageDesc: t.home.stageDescs[0],
       href: "/assistant",
       cta: t.home.ctaVoice,
-      previewTags: ["No Aadhaar Needed", "11 Indian Languages", "Voice & Text"],
+      previewTags: [t.home.trustNoAadhaar, t.home.trustVoice],
     },
     {
       num: 2,
-      badge: "STEP 2 · RULE ENGINE",
-      title: "Answer 5 Guided Household Steps",
-      body: "Personal, economic, agriculture, education, and social categories evaluated deterministically.",
-      stageTitle: "Live PostgreSQL Eligibility Evaluation",
-      stageDesc: `All ${totalSchemes || 34} central and state welfare programmes are ranked into Likely Eligible, Needs Info, and Not Eligible buckets.`,
+      badge: t.home.stageBadges[1],
+      title: t.home.step2EngineTitle,
+      body: t.home.step2EngineBody,
+      stageTitle: `${t.home.stageTitles[1]} (${totalSchemes || 60})`,
+      stageDesc: t.home.stageDescs[1],
       href: "/profile",
       cta: t.home.ctaPrimary,
-      previewTags: ["Step 1 Personal", "Step 2 Economic", "Step 3 Education", "Step 4 Additional"],
+      previewTags: [
+        t.questionnaire.tabPersonal,
+        t.questionnaire.tabEconomic,
+        t.questionnaire.tabEducation,
+        t.questionnaire.tabAdditional,
+      ],
     },
     {
       num: 3,
-      badge: "STEP 3 · EXPLAINABLE AI",
+      badge: t.home.stageBadges[2],
       title: t.home.step2Title,
       body: t.home.step2Body,
-      stageTitle: "Condition-by-Condition Transparency",
-      stageDesc:
-        "Every matched scheme opens an explainable checklist showing exact conditions Met, Missing, and Unmet.",
+      stageTitle: t.home.stageTitles[2],
+      stageDesc: t.home.stageDescs[2],
       href: "/profile",
-      cta: "Inspect Live Matching",
-      previewTags: ["Met ✓", "Missing ?", "Unmet ✕"],
+      cta: t.home.stageCtaInspectMatch,
+      previewTags: [t.results.met, t.results.missing, t.results.unmet],
     },
     {
       num: 4,
-      badge: "STEP 4 · OFFICIAL PORTALS",
+      badge: t.home.stageBadges[3],
       title: t.home.step3Title,
       body: t.home.step3Body,
-      stageTitle: "Direct Verified Government Portals",
-      stageDesc:
-        "Review required document checklists and follow official government portal links to submit confidently.",
+      stageTitle: t.home.stageTitles[3],
+      stageDesc: t.home.stageDescs[3],
       href: "/schemes",
       cta: t.home.ctaSecondary,
-      previewTags: ["myScheme.gov.in", "PM-KISAN Portal", "National Scholarship Portal"],
+      previewTags: ["myScheme.gov.in", "PM-KISAN", "NSP"],
     },
   ];
 
@@ -709,7 +711,7 @@ export function FourStepStageShowcase({
                 className="inline-flex items-center gap-1.5 font-label text-label-md text-brand-green hover:text-forest-green"
               >
                 <Compass className="w-4 h-4" aria-hidden="true" />
-                <span>Inspect Full Map</span>
+                <span>{t.home.stageInspectFullMap}</span>
               </Link>
             </div>
           </motion.div>
@@ -759,7 +761,7 @@ export function HomeCategoryExplorer({
               transition={{ type: "spring", stiffness: 360, damping: 30 }}
             />
           )}
-          <span className="relative z-10">All {categories.length} Sectors</span>
+          <span className="relative z-10">{t.home.allSectorsBtn}</span>
         </button>
 
         {categories.map((cat) => {
@@ -810,7 +812,7 @@ export function HomeCategoryExplorer({
               )}
             >
               {lvl === "all"
-                ? `All (${schemes.filter((s) => activeCat === "all" || s.category.id === activeCat).length})`
+                ? `${t.home.allLevelPrefix} (${schemes.filter((s) => activeCat === "all" || s.category.id === activeCat).length})`
                 : lvl === "central"
                   ? t.explorer.central
                   : t.explorer.state}
@@ -826,7 +828,7 @@ export function HomeCategoryExplorer({
           }
           className="inline-flex items-center gap-1.5 font-label text-label-lg text-brand-green hover:text-forest-green"
         >
-          <span>View all {filtered.length} matching schemes</span>
+          <span>{t.home.viewAllMatchingPrefix} {filtered.length} {t.home.matchingSchemesSuffix}</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
       </div>
@@ -857,44 +859,28 @@ export function HomeCategoryExplorer({
 }
 
 export function FaqAccordion() {
+  const { t } = useI18n();
   const [openIdx, setOpenIdx] = useState<number | null>(0);
-  const faqs = [
-    {
-      q: "Do I need an Aadhaar card, PAN, or login to check eligibility?",
-      a: "No. Schemely is 100% session-based and privacy-first. Your age, state, income, and household details are checked in real time without storing identity documents or personal voice recordings.",
-    },
-    {
-      q: "How does Schemely determine if I am Likely Eligible or Possibly Eligible?",
-      a: "Every programme in our catalog encodes structured rules (for example: age range, annual household income cap, state residence, student or farmer criteria). Every condition evaluates transparently as Met, Missing, or Unmet.",
-    },
-    {
-      q: "Can I use Hindi or regional Indian languages by voice?",
-      a: "Yes. You can switch the entire interface across 11 Indian languages at any time and speak or type naturally in Hindi, Hinglish, Telugu, Tamil, Kannada, Marathi, Bengali, Malayalam, Gujarati, Punjabi, Odia, or English.",
-    },
-    {
-      q: "Where do I actually submit my scheme application?",
-      a: "Every scheme page includes a verified document checklist and official portal reference (such as myScheme.gov.in, PM-KISAN, or state scholarship portals) so you apply directly through official government channels.",
-    },
-  ];
+  const faqs = t.home.faqs;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
       <div className="lg:col-span-5 flex flex-col gap-gutter-sm">
         <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
-          CLARITY & TRANSPARENCY
+          {t.home.faqEyebrow}
         </span>
         <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-forest-green">
-          Before you apply
+          {t.home.faqTitle}
         </h2>
         <p className="font-body text-body-md text-light-on-surface-variant">
-          How Schemely evaluates welfare eligibility honestly without collecting Aadhaar or private documents.
+          {t.home.faqSubtitle}
         </p>
         <Link
           href="/assistant"
           className="mt-2 inline-flex items-center gap-2 px-gutter-lg py-gutter-sm rounded-md bg-forest-green text-pure-white font-label text-label-md hover:bg-brand-green w-fit transition-colors"
         >
           <CircleHelp className="w-4 h-4" aria-hidden="true" />
-          <span>Ask Schemely AI Voice</span>
+          <span>{t.home.faqCta}</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
       </div>
@@ -948,14 +934,15 @@ export function FaqAccordion() {
 }
 
 export function WatermarkFooterBand({ totalSchemes }: { totalSchemes: number }) {
+  const { t } = useI18n();
   return (
     <div className="border-t border-light-outline-variant bg-light-surface-container-low overflow-hidden py-gutter-xl select-none">
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-wrap items-center justify-between gap-2 pb-4">
         <span className="font-body text-body-sm text-light-on-surface-variant">
-          Schemely — Citizen Welfare Taxonomy & Explainable Eligibility Engine
+          {t.home.watermarkLeft}
         </span>
         <span className="font-mono text-mono-sm text-light-on-surface-variant">
-          10 Categories · 11 Languages · {totalSchemes || 34} Verified Catalog Schemes
+          {t.home.watermarkRightPrefix} {totalSchemes || 60} {t.home.watermarkRightSuffix}
         </span>
       </div>
       <div

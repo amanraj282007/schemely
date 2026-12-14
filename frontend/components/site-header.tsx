@@ -26,14 +26,14 @@ export function SiteHeader() {
   const isMap = pathname.startsWith("/map");
 
   const breadcrumb = isMap
-    ? "Visual Scheme Map"
+    ? t.workspace.visualMap
     : isExplorer
       ? t.nav.exploreSchemes
       : isAssistant
         ? t.nav.voiceAssistant
         : pathname.startsWith("/profile")
-          ? "5-Step Eligibility"
-          : "Explore All 10 Categories";
+          ? t.workspace.eligibility5Step
+          : t.workspace.homeCrumb;
 
   function handleQuickSearch(e: FormEvent) {
     e.preventDefault();
@@ -56,7 +56,7 @@ export function SiteHeader() {
               <BrandLogo size={32} />
             </div>
             <div className="hidden lg:flex items-center gap-2 font-mono text-mono-sm text-light-on-surface-variant truncate">
-              <span className="text-forest-green font-semibold">Platform</span>
+              <span className="text-forest-green font-semibold">{t.workspace.platformCrumb}</span>
               <span>/</span>
               <span className="text-brand-green truncate">{breadcrumb}</span>
             </div>
@@ -72,8 +72,8 @@ export function SiteHeader() {
               type="search"
               value={quickQuery}
               onChange={(e) => setQuickQuery(e.target.value)}
-              placeholder="Search 34 schemes (PM-KISAN, Ayushman, Scholarship)..."
-              aria-label="Quick search schemes"
+              placeholder={t.workspace.searchPlaceholder}
+              aria-label={t.explorer.searchLabel}
               className="w-full bg-transparent border-0 p-0 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none"
             />
           </form>
@@ -105,7 +105,7 @@ export function SiteHeader() {
               )}
             >
               <Mic className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden xl:inline">Voice AI</span>
+              <span className="hidden xl:inline">{t.workspace.voiceAiShort}</span>
             </Link>
 
             <Link
@@ -164,7 +164,7 @@ export function SiteHeader() {
                   )}
                 >
                   <Network className="w-4 h-4 text-brand-green" aria-hidden="true" />
-                  <span>Visual Scheme Map</span>
+                  <span>{t.workspace.visualMap}</span>
                 </Link>
                 <Link
                   href="/schemes"

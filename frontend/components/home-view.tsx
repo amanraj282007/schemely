@@ -84,10 +84,10 @@ export function HomeView({
             <HeroEntrance delay={0}>
               <div className="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-pure-white border border-light-outline-variant shadow-xs">
                 <span className="font-mono text-mono-sm px-2 py-0.5 rounded bg-saffron text-light-on-tertiary font-semibold">
-                  LIVE
+                  {t.home.liveTag}
                 </span>
                 <span className="font-mono text-mono-sm text-forest-green">
-                  {totalSchemes || 34} SCHEMES · {categories.length || 10} SECTORS · 11 LANGUAGES
+                  {totalSchemes || 60} {t.home.schemesUpper} · {categories.length || 10} {t.home.sectorsUpper} · 11 {t.home.languagesUpper}
                 </span>
               </div>
             </HeroEntrance>
@@ -101,15 +101,8 @@ export function HomeView({
             {/* Cycling Action Strip inspired by CompassMap */}
             <HeroEntrance delay={0.1}>
               <div className="flex flex-wrap items-center gap-2 font-headline text-title-md md:text-title-lg text-forest-green">
-                <span>Stop guessing and start</span>
-                <CyclingAccentWord
-                  words={[
-                    "discovering",
-                    "qualifying",
-                    "verifying",
-                    "claiming",
-                  ]}
-                />
+                <span>{t.home.stopGuessing}</span>
+                <CyclingAccentWord words={t.home.cyclingWords} />
               </div>
             </HeroEntrance>
 
@@ -138,7 +131,7 @@ export function HomeView({
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md bg-pure-white text-forest-green border-2 border-forest-green font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 shadow-xs"
                   >
                     <Network className="w-4 h-4 text-brand-green" aria-hidden="true" />
-                    <span>Open Visual Map</span>
+                    <span>{t.home.openVisualMap}</span>
                   </Link>
                 </motion.div>
 
@@ -219,25 +212,19 @@ export function HomeView({
             <div className="bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center shadow-xs">
               <div className="lg:col-span-5 flex flex-col gap-1">
                 <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
-                  BUILT FOR CLARITY & ACCESS
+                  {t.home.clarityEyebrow}
                 </span>
                 <h2 className="font-headline text-headline-md text-forest-green">
-                  Transparent welfare matching — zero black-box guesses
+                  {t.home.clarityTitle}
                 </h2>
               </div>
               <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-gutter-md font-body text-body-sm text-light-on-surface-variant">
-                <div className="flex items-start gap-2">
-                  <span className="text-brand-green font-bold">✓</span>
-                  <span>Compares central & state schemes cleanly without ads or agents.</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-brand-green font-bold">✓</span>
-                  <span>Explainable Met, Missing, and Unmet condition checklists.</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-brand-green font-bold">✓</span>
-                  <span>11 Indian languages + neural voice replies across devices.</span>
-                </div>
+                {t.home.clarityBullets.map((bullet) => (
+                  <div key={bullet} className="flex items-start gap-2">
+                    <span className="text-brand-green font-bold">✓</span>
+                    <span>{bullet}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </FadeIn>
@@ -254,13 +241,13 @@ export function HomeView({
         <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col gap-gutter-xl">
           <FadeIn className="text-center max-w-3xl mx-auto flex flex-col items-center gap-gutter-sm">
             <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
-              DESIGNED FOR EVERY CITIZEN
+              {t.home.mappedEyebrow}
             </span>
             <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
-              Schemely maps real welfare programmes, not hype.
+              {t.home.mappedTitle}
             </h2>
             <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-              Explore {categories.length || 10} categories, test eligibility in 5 quick steps or by speaking in your mother tongue, and apply with official portal links.
+              {t.home.mappedSubtitle}
             </p>
           </FadeIn>
 

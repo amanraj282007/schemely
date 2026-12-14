@@ -15,16 +15,16 @@ import { useI18n } from "@/components/i18n-provider";
 import { cn } from "@/lib/utils";
 
 const SIDEBAR_CATEGORIES = [
-  { id: "agriculture", code: "A", count: 5 },
-  { id: "disability", code: "B", count: 2 },
-  { id: "education", code: "C", count: 6 },
-  { id: "employment", code: "D", count: 2 },
-  { id: "business", code: "E", count: 4 },
+  { id: "agriculture", code: "A", count: 9 },
+  { id: "disability", code: "B", count: 4 },
+  { id: "education", code: "C", count: 11 },
+  { id: "employment", code: "D", count: 5 },
+  { id: "business", code: "E", count: 6 },
   { id: "finance", code: "F", count: 4 },
-  { id: "health", code: "G", count: 2 },
-  { id: "housing", code: "H", count: 2 },
-  { id: "senior", code: "I", count: 2 },
-  { id: "women", code: "J", count: 5 },
+  { id: "health", code: "G", count: 5 },
+  { id: "housing", code: "H", count: 3 },
+  { id: "senior", code: "I", count: 4 },
+  { id: "women", code: "J", count: 9 },
 ];
 
 const VISITED_KEY = "schemely_explored_sectors";
@@ -55,24 +55,24 @@ export function WorkspaceSidebar() {
   const views = [
     {
       href: "/",
-      label: "Explore Home",
+      label: t.workspace.exploreHome,
       icon: Compass,
       active: pathname === "/",
       badge: "",
     },
     {
       href: "/map",
-      label: "Visual Scheme Map",
+      label: t.workspace.visualMap,
       icon: Network,
       active: pathname.startsWith("/map"),
-      badge: "Map",
+      badge: t.workspace.badgeMap,
     },
     {
       href: "/profile",
-      label: "5-Step Eligibility",
+      label: t.workspace.eligibility5Step,
       icon: ClipboardCheck,
       active: pathname.startsWith("/profile"),
-      badge: "Free",
+      badge: t.workspace.badgeFree,
     },
     {
       href: "/assistant",
@@ -101,14 +101,14 @@ export function WorkspaceSidebar() {
             </span>
           </div>
           <span className="font-mono text-[10px] tracking-wider text-light-on-surface-variant uppercase">
-            CITIZEN TAXONOMY · 34 SCHEMES
+            {t.workspace.brandTagline}
           </span>
         </div>
 
         {/* Platform Views */}
         <div className="p-3 flex flex-col gap-1 border-b border-light-surface-container">
           <span className="px-2 pb-1 font-mono text-[10px] tracking-wider text-light-on-surface-variant uppercase">
-            PLATFORM VIEWS
+            {t.workspace.platformViews}
           </span>
           {views.map((view) => {
             const Icon = view.icon;
@@ -162,7 +162,7 @@ export function WorkspaceSidebar() {
         {/* 10 Primary Welfare Categories */}
         <div className="p-3 flex flex-col gap-0.5">
           <span className="px-2 pb-1.5 font-mono text-[10px] tracking-wider text-light-on-surface-variant uppercase">
-            10 WELFARE CATEGORIES
+            {t.workspace.categoriesHeading}
           </span>
           {SIDEBAR_CATEGORIES.map((cat) => {
             const isSelected =
@@ -205,7 +205,7 @@ export function WorkspaceSidebar() {
       {/* Bottom Explored Progress */}
       <div className="p-3 border-t border-light-surface-container bg-light-surface-container-low/60 flex flex-col gap-1.5">
         <div className="flex items-center justify-between font-mono text-[11px] text-light-on-surface-variant">
-          <span>Sectors Explored</span>
+          <span>{t.workspace.sectorsExplored}</span>
           <span className="text-forest-green font-semibold tabular-nums">
             {exploredCount} / 10
           </span>

@@ -198,3 +198,42 @@ def test_parse_helpers_and_session_gemini_key_capability(client, monkeypatch):
     assert hd["intent"] == "search"
     assert hd["search_filters"]["category"] == "agriculture"
     assert hd["search_filters"]["state"] == "Maharashtra"
+
+
+def test_student_negation_and_accurate_eligibility_ranking(client):
+    turn = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "Hello, I am an 18 year old male student in Bangalore. My category is general and I am not from any minority group. Annual family income is 5 lakh.",
+            "language": "en",
+            "profile": {},
+            "confirmed": False,
+        },
+    )
+    assert turn.status_code == 200
+    d = turn.json()
+    assert d["extracted_profile"]["age"] == 18
+    assert d["extracted_profile"]["state"] == "Karnataka"
+    assert d["extracted_profile"]["student"] is True
+    assert d["extracted_profile"]["social_category"] == "general"
+    assert d["extracted_profile"]["minority"] is False
+    assert d["extracted_profile"]["income"] == 500000
+    assert d["ready_for_confirmation"] is True
+    assert d["missing_fields"] == []
+
+    # Confirmed evaluation: student schemes appear likely, Atal Pension Yojana is NOT likely for a student
+    checked = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "Confirm",
+            "language": "en",
+            "profile": {**d["extracted_profile"], "education": "undergraduate"},
+            "confirmed": True,
+        },
+    )
+    assert checked.status_code == 200
+    items = checked.json()["recommendations"]["items"]
+    by_id = {item["scheme"]["id"]: item for item in items}
+    assert by_id["pm-vidyalaxmi"]["status"] == "likely"
+    assert by_id["nats"]["status"] == "likely"
+    assert by_id["apy"]["status"] == "ineligible"

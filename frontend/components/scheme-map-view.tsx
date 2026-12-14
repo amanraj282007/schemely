@@ -63,10 +63,10 @@ export function SchemeMapView({
         <div className="bg-pure-white rounded-xl border border-light-outline-variant px-gutter-lg py-gutter-md shadow-sm flex flex-wrap items-center justify-between gap-gutter-md">
           <div className="flex flex-col gap-0.5">
             <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
-              INTERACTIVE TAXONOMY BLUEPRINT · 10 CATEGORIES · {schemes.length} SCHEMES
+              {t.map.eyebrow} · {schemes.length} {t.home.schemesUpper}
             </span>
             <h1 className="font-headline text-headline-md md:text-headline-lg text-forest-green">
-              Visual Scheme Map
+              {t.map.title}
             </h1>
           </div>
 
@@ -98,7 +98,7 @@ export function SchemeMapView({
               className="inline-flex items-center gap-2 px-gutter-md py-gutter-sm rounded-md bg-saffron text-light-on-tertiary font-label text-label-md hover:bg-saffron-container transition-colors shadow-xs"
             >
               <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
-              <span>Run 5-Step Eligibility</span>
+              <span>{t.map.runEligibility}</span>
             </Link>
           </div>
         </div>
@@ -120,10 +120,10 @@ export function SchemeMapView({
                   <Network className="w-5 h-5 text-saffron shrink-0" aria-hidden="true" />
                   <div className="flex flex-col min-w-0">
                     <span className="font-headline text-title-md">
-                      Schemely Citizen Welfare Taxonomy
+                      {t.map.taxonomyTitle}
                     </span>
                     <span className="font-mono text-mono-sm text-green-container">
-                      {categories.length} Primary Sectors · {schemes.length} Active Schemes
+                      {categories.length} {t.map.sectorsWord} · {schemes.length} {t.map.activeSchemesWord}
                     </span>
                   </div>
                 </div>
@@ -205,7 +205,7 @@ export function SchemeMapView({
                                 : "text-light-on-surface-variant"
                             )}
                           >
-                            {count} schemes
+                            {count} {t.explorer.schemesWord}
                           </span>
                         </div>
                         <span className="font-label text-label-md leading-tight line-clamp-2">
@@ -234,7 +234,7 @@ export function SchemeMapView({
                       <CategoryIcon category={activeCategory.id} size="lg" />
                       <div>
                         <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
-                          ACTIVE BRANCH · SECTOR {LETTERS[activeIdx]}
+                          {t.map.activeBranchPrefix} {LETTERS[activeIdx]}
                         </span>
                         <h2 className="font-headline text-headline-md text-forest-green">
                           {t.categories[activeCategory.id] || activeCategory.name}
@@ -246,7 +246,7 @@ export function SchemeMapView({
                       href={`/schemes?category=${encodeURIComponent(activeCategory.id)}`}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-forest-green text-pure-white font-label text-label-md hover:bg-brand-green transition-colors"
                     >
-                      <span>Open Sector in Explorer</span>
+                      <span>{t.map.openSectorExplorer}</span>
                       <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
@@ -258,7 +258,7 @@ export function SchemeMapView({
                       <div className="flex items-center justify-between pb-2 border-b border-light-outline-variant/60">
                         <span className="inline-flex items-center gap-1.5 font-label text-label-md text-forest-green">
                           <Landmark className="w-4 h-4 text-brand-green" />
-                          <span>Central Government Programmes</span>
+                          <span>{t.map.centralHeading}</span>
                         </span>
                         <span className="font-mono text-mono-sm px-2 py-0.5 rounded bg-green-container text-on-green-container">
                           {centralSchemes.length}
@@ -286,7 +286,7 @@ export function SchemeMapView({
                         </div>
                       ) : (
                         <p className="font-body text-body-sm text-light-on-surface-variant py-3">
-                          All schemes in this branch are state-specific below.
+                          {t.map.noCentralMsg}
                         </p>
                       )}
                     </div>
@@ -296,7 +296,7 @@ export function SchemeMapView({
                       <div className="flex items-center justify-between pb-2 border-b border-light-outline-variant/60">
                         <span className="inline-flex items-center gap-1.5 font-label text-label-md text-forest-green">
                           <Building2 className="w-4 h-4 text-saffron" />
-                          <span>State & UT Programmes</span>
+                          <span>{t.map.stateHeading}</span>
                         </span>
                         <span className="font-mono text-mono-sm px-2 py-0.5 rounded bg-saffron-container text-on-saffron-container">
                           {stateSchemes.length}
@@ -327,7 +327,7 @@ export function SchemeMapView({
                         </div>
                       ) : (
                         <p className="font-body text-body-sm text-light-on-surface-variant py-3">
-                          All-India central coverage applies across states for this sector.
+                          {t.map.noStateMsg}
                         </p>
                       )}
                     </div>
@@ -342,10 +342,10 @@ export function SchemeMapView({
             <aside className="xl:col-span-3 xl:sticky xl:top-24 bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
-                  INSPECTOR
+                  {t.map.inspectorBadge}
                 </span>
                 <span className="px-2 py-0.5 rounded bg-green-container text-on-green-container font-mono text-mono-sm font-semibold">
-                  SECTOR {LETTERS[activeIdx]}
+                  {t.map.sectorWord} {LETTERS[activeIdx]}
                 </span>
               </div>
 
@@ -354,25 +354,25 @@ export function SchemeMapView({
                   {t.categories[activeCategory.id] || activeCategory.name}
                 </h2>
                 <p className="font-body text-body-sm text-light-on-surface-variant">
-                  Click any scheme node in this sector to view eligibility rules, document checklists, and verified government links.
+                  {t.map.inspectorDesc}
                 </p>
               </div>
 
               <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-3 flex flex-col gap-2">
                 <div className="flex items-center justify-between font-body text-body-sm">
-                  <span className="text-light-on-surface-variant">Total Schemes</span>
+                  <span className="text-light-on-surface-variant">{t.map.totalSchemesLabel}</span>
                   <span className="font-mono font-semibold text-forest-green">
                     {activeSchemes.length}
                   </span>
                 </div>
                 <div className="flex items-center justify-between font-body text-body-sm">
-                  <span className="text-light-on-surface-variant">Central Level</span>
+                  <span className="text-light-on-surface-variant">{t.map.centralLevelLabel}</span>
                   <span className="font-mono font-semibold text-brand-green">
                     {centralSchemes.length}
                   </span>
                 </div>
                 <div className="flex items-center justify-between font-body text-body-sm">
-                  <span className="text-light-on-surface-variant">State Level</span>
+                  <span className="text-light-on-surface-variant">{t.map.stateLevelLabel}</span>
                   <span className="font-mono font-semibold text-on-saffron-container">
                     {stateSchemes.length}
                   </span>
@@ -384,21 +384,21 @@ export function SchemeMapView({
                   href={`/schemes?category=${encodeURIComponent(activeCategory.id)}`}
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-forest-green text-pure-white font-label text-label-md hover:bg-brand-green transition-colors"
                 >
-                  <span>Inspect All {activeSchemes.length} Schemes</span>
+                  <span>{t.map.inspectAllPrefix} {activeSchemes.length} {t.explorer.schemesWord}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   href="/profile"
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-saffron text-light-on-tertiary font-label text-label-md hover:bg-saffron-container transition-colors"
                 >
-                  <span>Check My Fit for Sector {LETTERS[activeIdx]}</span>
+                  <span>{t.map.checkFitPrefix} {LETTERS[activeIdx]}</span>
                 </Link>
                 <Link
                   href="/assistant"
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border border-light-outline-variant bg-pure-white text-forest-green font-label text-label-md hover:border-brand-green transition-colors"
                 >
                   <Mic className="w-4 h-4 text-brand-green" />
-                  <span>Ask Voice AI</span>
+                  <span>{t.map.askVoiceBtn}</span>
                 </Link>
               </div>
             </aside>

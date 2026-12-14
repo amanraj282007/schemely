@@ -61,40 +61,8 @@ export interface TranscribeResponse {
   detail: string | null;
 }
 
-const SESSION_KEY_STORAGE = "schemely_session_gemini_key";
-
-export function getSessionGeminiKey(): string {
-  if (typeof window === "undefined") return "";
-  try {
-    return window.sessionStorage.getItem(SESSION_KEY_STORAGE) || "";
-  } catch {
-    return "";
-  }
-}
-
-export function setSessionGeminiKey(value: string) {
-  if (typeof window === "undefined") return;
-  try {
-    const trimmed = value.trim();
-    if (trimmed) {
-      window.sessionStorage.setItem(SESSION_KEY_STORAGE, trimmed);
-    } else {
-      window.sessionStorage.removeItem(SESSION_KEY_STORAGE);
-    }
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-function voiceHeaders(extra: Record<string, string> = {}): Record<string, string> {
-  const key = getSessionGeminiKey();
-  return key ? { ...extra, "x-gemini-key": key } : extra;
-}
-
 export function getVoiceCapabilities() {
-  return api<VoiceCapabilities>("/voice/capabilities", {
-    headers: voiceHeaders(),
-  });
+  return api<VoiceCapabilities>("/voice/capabilities");
 }
 
 export function converseAssistant(body: {
@@ -106,17 +74,24 @@ export function converseAssistant(body: {
 }) {
   return api<ConverseResponse>("/voice/converse", {
     method: "POST",
-    headers: voiceHeaders({ "Content-Type": "application/json" }),
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
 }
 
-export function speakAssistant(text: string, language: string) {
-  return api<SpeakResponse>("/voice/speak", {
-    method: "POST",
-    headers: voiceHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify({ text, language }),
-  });
+export async function speakAssistant(text: string, language: string) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2800);
+  try {
+    return await api<SpeakResponse>("/voice/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, language }),
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function transcribeAudio(
@@ -132,7 +107,6 @@ export async function transcribeAudio(
 
   const response = await fetch("/service/voice/transcribe", {
     method: "POST",
-    headers: voiceHeaders(),
     body: form,
     cache: "no-store",
   });

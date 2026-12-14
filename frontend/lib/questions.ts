@@ -1,29 +1,29 @@
 export type Answers = Record<string, string>;
-export type Question = { key: string; label: string; type: "select" | "number" | "text"; options?: string[]; min?: number; max?: number; step?: string; when?: (answers: Answers) => boolean };
+export type Question = { key: string; label: string; type: "select" | "number" | "text"; options?: string[]; min?: number; max?: number; step?: string; required?: boolean; when?: (answers: Answers) => boolean };
 const yesNo = ["yes", "no"];
-const select = (key: string, label: string, options: string[], when?: Question["when"]): Question => ({ key, label, type: "select", options, when });
+const select = (key: string, label: string, options: string[], when?: Question["when"], required = false): Question => ({ key, label, type: "select", options, when, required });
 
 export function sections(states: string[]): { title: string; questions: Question[] }[] {
   return [
     { title: "Personal details", questions: [
-      { key: "age", label: "Age in years", type: "number", min: 0, max: 120 },
-      select("gender", "Gender", ["female", "male", "non_binary", "other"]),
-      select("state", "State or union territory", states),
-      { key: "district", label: "District", type: "text" },
-      select("residence", "Residence", ["rural", "urban"]),
-      select("occupation", "Occupation", ["farmer", "student", "business", "worker", "homemaker", "retired", "other"]),
+      { key: "age", label: "Age in years", type: "number", min: 0, max: 120, required: true },
+      select("gender", "Gender", ["female", "male", "non_binary", "other"], undefined, true),
+      select("state", "State or union territory", states, undefined, true),
+      { key: "district", label: "District", type: "text", required: false },
+      select("residence", "Residence", ["rural", "urban"], undefined, true),
+      select("occupation", "Occupation", ["farmer", "student", "business", "worker", "homemaker", "retired", "other"], undefined, true),
     ] },
     { title: "Economic details", questions: [
-      { key: "income", label: "Annual household income (INR)", type: "number", min: 0, max: 1000000000 },
-      select("employment", "Employment status", ["employed", "self_employed", "unemployed", "retired", "not_seeking"]),
-      select("bpl", "Below Poverty Line (BPL) status", yesNo),
-      select("farmer", "Are you a farmer?", yesNo),
-      { key: "landholding", label: "Landholding (hectares)", type: "number", min: 0, max: 100000, step: "any", when: a => a.farmer === "yes" },
+      { key: "income", label: "Annual household income (INR)", type: "number", min: 0, max: 1000000000, required: true },
+      select("employment", "Employment status", ["employed", "self_employed", "unemployed", "retired", "not_seeking"], undefined, true),
+      select("bpl", "Below Poverty Line (BPL) status", yesNo, undefined, true),
+      select("farmer", "Are you a farmer?", yesNo, undefined, true),
+      { key: "landholding", label: "Landholding (hectares)", type: "number", min: 0, max: 100000, step: "any", required: true, when: a => a.farmer === "yes" },
       select("street_vendor", "Are you a street vendor?", yesNo, a => a.residence === "urban" && ["worker", "business", "other"].includes(a.occupation)),
     ] },
     { title: "Education", questions: [
-      select("education", "Highest education level", ["none", "primary", "secondary", "higher_secondary", "diploma", "undergraduate", "postgraduate"]),
-      select("student", "Are you currently a student?", yesNo),
+      select("education", "Highest education level", ["none", "primary", "secondary", "higher_secondary", "diploma", "undergraduate", "postgraduate"], undefined, true),
+      select("student", "Are you currently a student?", yesNo, undefined, true),
     ] },
     { title: "Additional eligibility factors", questions: [
       select("disability", "Do you have a disability?", yesNo),

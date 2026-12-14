@@ -36,7 +36,7 @@ def matches(client, profile):
     assert response.status_code == 200, response.text
     assert response.headers["cache-control"] == "no-store"
     data = response.json()
-    assert sum(data["counts"].values()) == 34
+    assert sum(data["counts"].values()) == 60
     return {item["scheme"]["id"]: item for item in data["items"]}
 
 
@@ -47,7 +47,7 @@ def test_idempotent_seed(db_engine):
         before = snapshot()
         seed(db)
         assert snapshot() == before
-        assert db.scalar(select(func.count()).select_from(Scheme)) == 34
+        assert db.scalar(select(func.count()).select_from(Scheme)) == 60
 
 
 def test_endpoints(client):
@@ -70,7 +70,7 @@ def test_search_filters_pagination_and_sort(client):
     assert client.get("/api/schemes", params={"q": "%"}).json()["total"] == 0
     first = client.get("/api/schemes?page_size=2&sort=name_desc").json()
     second = client.get("/api/schemes?page_size=2&page=2&sort=name_desc").json()
-    assert first["total"] == 34 and len(first["items"]) == 2
+    assert first["total"] == 60 and len(first["items"]) == 2
     assert first["items"][-1]["name"] > second["items"][0]["name"]
     assert client.get("/api/schemes?page=0").status_code == 422
 

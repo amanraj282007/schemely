@@ -122,7 +122,7 @@ export function ExplorerView({
     rec.onerror = (ev) => {
       if (ev.error === "language-not-supported" || ev.error === "network") {
         setVoiceNote(
-          "Browser speech service unavailable for this language; use the Voice AI page (Offline Whisper / Gemini AI) or type your query."
+          t.assistant.micUnsupported
         );
       } else if (ev.error === "not-allowed") {
         setVoiceNote(t.assistant.micDenied);

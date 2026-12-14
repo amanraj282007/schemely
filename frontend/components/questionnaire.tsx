@@ -219,7 +219,9 @@ export function Questionnaire({ states }: { states: string[] }) {
                 <p className="font-body text-body-md text-light-on-surface-variant">
                   {review
                     ? t.questionnaire.reviewPrompt
-                    : t.questionnaire.fillPrompt}
+                    : visible.some((q) => q.required)
+                      ? t.questionnaire.compulsoryPrompt
+                      : t.questionnaire.fillPrompt}
                 </p>
               </div>
 
@@ -278,16 +280,27 @@ export function Questionnaire({ states }: { states: string[] }) {
                           className="font-label text-label-md text-forest-green"
                         >
                           {qLabel}
+                          {question.required ? (
+                            <span aria-hidden="true" className="text-saffron-dark font-bold ml-1">*</span>
+                          ) : (
+                            <span className="ml-1.5 font-normal text-label-sm text-light-on-surface-variant">
+                              ({t.questionnaire.optionalTag})
+                            </span>
+                          )}
                         </label>
                         {question.type === "select" ? (
                           <select
                             id={inputId}
+                            required={Boolean(question.required)}
+                            aria-required={question.required ? "true" : undefined}
                             value={value}
                             onChange={(event) => update(event.target.value)}
                             className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm min-h-[44px] font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
                           >
                             <option value="">
-                              {t.questionnaire.chooseOrSkip}
+                              {question.required
+                                ? t.questionnaire.selectRequiredOption
+                                : t.questionnaire.chooseOrSkip}
                             </option>
                             {question.options?.map((option) => (
                               <option value={option} key={option}>
@@ -300,6 +313,8 @@ export function Questionnaire({ states }: { states: string[] }) {
                           <input
                             id={inputId}
                             type={question.type}
+                            required={Boolean(question.required)}
+                            aria-required={question.required ? "true" : undefined}
                             value={value}
                             onChange={(event) => update(event.target.value)}
                             min={question.min}
