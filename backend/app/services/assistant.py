@@ -131,6 +131,7 @@ LOCALIZED_ASK: dict[str, dict[str, str]] = {
         "ask_age": "How old are you?",
         "ask_income": "Approximately what is your annual household income in INR (for example: 90,000 or 2 lakh)?",
         "ask_landholding": "How much agricultural land does your family cultivate (in hectares or acres)?",
+        "ask_education": "What is your current education level (higher secondary, undergraduate, diploma, or postgraduate)?",
         "confirm": "I have captured your profile details below. Please review and edit anything if needed, then click Confirm & Find Schemes.",
         "results": "I checked all {total} schemes against your profile: {likely} likely eligible, {possible} needing more information, and {ineligible} not eligible.",
         "search_found": "I found {count} schemes matching your search.",
@@ -143,6 +144,7 @@ LOCALIZED_ASK: dict[str, dict[str, str]] = {
         "ask_age": "आपकी उम्र कितने वर्ष है?",
         "ask_income": "आपके परिवार की अनुमानित वार्षिक आय (रुपये में) कितनी है?",
         "ask_landholding": "आपके पास कितनी कृषि भूमि है (हेक्टेयर या एकड़ में)?",
+        "ask_education": "आपकी वर्तमान शिक्षा का स्तर क्या है (12वीं / हायर सेकेंडरी, स्नातक / अंडरग्रेजुएट, डिप्लोमा, या स्नातकोत्तर)?",
         "confirm": "मैंने आपकी जानकारी नीचे दर्ज कर ली है। कृपया विवरण जांचें और 'योजनाएं खोजें' पर क्लिक करें।",
         "results": "आपकी प्रोफ़ाइल के आधार पर कुल {total} योजनाओं की जांच की गई: {likely} संभावित रूप से पात्र, {possible} के लिए अतिरिक्त जानकारी आवश्यक, और {ineligible} अपात्र।",
         "search_found": "आपकी खोज से मेल खाने वाली {count} योजनाएं मिलीं।",
@@ -155,6 +157,7 @@ LOCALIZED_ASK: dict[str, dict[str, str]] = {
         "ask_age": "మీ వయసు ఎంత?",
         "ask_income": "మీ కుటుంబ వార్షిక ఆదాయం సుమారు ఎంత?",
         "ask_landholding": "మీకు ఎంత వ్యవసాయ భూమి ఉంది (హెక్టార్లు లేదా ఎకరాలలో)?",
+        "ask_education": "మీ ప్రస్తుత విద్యార్హత ఏమిటి (ఇంటర్మీడియట్ / హయ్యర్ సెకండరీ, అండర్ గ్రాడ్యుయేట్ / డిగ్రీ, డిప్లొమా, లేదా పోస్ట్ గ్రాడ్యుయేట్)?",
         "confirm": "మీ వివరాలు క్రింద నమోదు చేశాను. దయచేసి సరిచూసి 'నిర్ధారించి పథకాలు చూడండి' పై క్లిక్ చేయండి.",
         "results": "మీ వివరాల ఆధారంగా {total} పథకాలను పరిశీలించాము: {likely} అర్హత ఉండే అవకాశం ఉంది, {possible} మరిన్ని వివరాలు అవసరం.",
         "search_found": "మీ శోధనకు సరిపోయే {count} పథకాలు కనిపించాయి.",
@@ -400,12 +403,6 @@ def extract_profile_from_text(text: str) -> tuple[dict[str, Any], str | None]:
     elif any(w in lower for w in ("student", "vidyarthi", "vidyardhi", "studying in", "college", "university", "scholarship", "छात्र", "विद्यार्थी", "విద్యార్థి", "ವಿದ್ಯಾರ್ಥಿ", "மாணவர்", "ছাত্র")):
         extracted["occupation"] = "student"
         extracted["student"] = True
-        if any(w in lower for w in ("college", "university", "btech", "b.tech", "degree", "undergraduate", "b.sc", "b.a")):
-            extracted["education"] = "undergraduate"
-        elif any(w in lower for w in ("postgraduate", "masters", "m.tech", "mba", "msc")):
-            extracted["education"] = "postgraduate"
-        elif any(w in lower for w in ("12th", "higher secondary", "inter")):
-            extracted["education"] = "higher_secondary"
     elif any(w in lower for w in ("street vendor", "hawker", "thela", "svanidhi")):
         extracted["occupation"] = "business"
         extracted["street_vendor"] = True
@@ -421,6 +418,19 @@ def extract_profile_from_text(text: str) -> tuple[dict[str, Any], str | None]:
         extracted["occupation"] = "worker"
     elif any(w in lower for w in ("homemaker", "housewife", "गृहिणी")):
         extracted["occupation"] = "homemaker"
+
+    if any(w in lower for w in ("postgraduate", "masters", "m.tech", "mtech", "mba", "msc", "phd", "स्नातकोत्तर")):
+        extracted["education"] = "postgraduate"
+    elif any(w in lower for w in ("undergraduate", "college", "university", "btech", "b.tech", "degree", "b.sc", "b.a", "graduation", "स्नातक")):
+        extracted["education"] = "undergraduate"
+    elif any(w in lower for w in ("diploma", "iti", "polytechnic", "डिप्लोमा")):
+        extracted["education"] = "diploma"
+    elif any(w in lower for w in ("12th", "higher secondary", "intermediate", "inter ", "हायर सेकेंडरी")):
+        extracted["education"] = "higher_secondary"
+    elif any(w in lower for w in ("10th", "secondary school", "matric", "दसवीं")):
+        extracted["education"] = "secondary"
+    elif any(w in lower for w in ("primary school", "5th class")):
+        extracted["education"] = "primary"
 
     if re.search(r"\b(not|no|above)\b.{0,15}\bbpl\b", lower) or re.search(r"\bapl\b", lower):
         extracted["bpl"] = False
@@ -555,6 +565,8 @@ def compute_missing_fields(profile_data: dict[str, Any]) -> list[str]:
         missing.append("income")
     if profile_data.get("farmer") is True and "landholding" not in profile_data:
         missing.append("landholding")
+    if profile_data.get("student") is True and "education" not in profile_data:
+        missing.append("education")
     return missing
 
 

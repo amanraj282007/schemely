@@ -41,6 +41,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     const timer = window.setTimeout(() => {
       if (cancelled) return;
       try {
+        fetch("/service/health", { cache: "no-store" }).catch(() => null);
         const saved = window.localStorage.getItem(STORAGE_KEY);
         if (isValidLocale(saved)) {
           setLocaleState(saved);

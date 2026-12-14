@@ -325,6 +325,7 @@ export const en: TranslationDictionary = {
     chooseOrSkip: "Choose or skip",
     selectRequiredOption: "Select required option",
     optionalTag: "optional",
+    clearAnswers: "Clear saved answers",
     notProvided: "Not provided",
     previous: "Previous",
     next: "Next",
@@ -422,6 +423,15 @@ export const en: TranslationDictionary = {
     emptyTitle: "No schemes match these filters",
     emptyDesc:
       "Try clearing one of your active filters or searching with a broader keyword.",
+    compEq: "must be",
+    compGte: "must be at least",
+    compLte: "must be at most",
+    compIn: "must be one of",
+    yourAnswer: "Your answer:",
+    notProvidedHint: "This information was not provided.",
+    metShort: "met",
+    missingShort: "missing",
+    unmetShort: "unmet",
   },
   assistant: {
     eyebrow: "Multilingual AI Voice & Chat",
@@ -479,6 +489,10 @@ export const en: TranslationDictionary = {
     noClearSpeech:
       "Could not detect clear words. Try speaking closer to the mic or typing below.",
     preparingWhisper: "Preparing audio for Offline Whisper AI...",
+    quickReplyLabel: "Tap to answer quickly:",
+    preloadWhisper: "Pre-load Offline Voice",
+    whisperReady: "Offline Voice Ready",
+    whisperLoading: "Loading Offline Voice Model",
   },
   map: {
     eyebrow: "INTERACTIVE TAXONOMY BLUEPRINT · 10 CATEGORIES",

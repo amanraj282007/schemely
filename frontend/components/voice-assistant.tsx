@@ -34,6 +34,12 @@ import { LanguageSelector } from "@/components/language-selector";
 import { VoiceWaveform } from "@/components/motion";
 import { SchemeCard } from "@/components/catalog";
 import { Button } from "@/components/ui/button";
+import { localizeCheckExplanation } from "@/lib/format-rule";
+import {
+  clearSessionProfileState,
+  mergeAssistantProfileIntoSession,
+  saveSessionResults,
+} from "@/lib/session-profile";
 import { cn } from "@/lib/utils";
 
 type ChatTurn = {
@@ -96,6 +102,8 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
   const [errorMsg, setErrorMsg] = useState("");
   const [statusNotice, setStatusNotice] = useState("");
   const [sttMode, setSttMode] = useState<SttMode>("browser");
+  const [whisperProgress, setWhisperProgress] = useState<number | null>(null);
+  const [whisperReady, setWhisperReady] = useState(false);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -203,20 +211,26 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
       const handleMessage = (event: MessageEvent) => {
         const msg = event.data || {};
         if (msg.type === "progress" && typeof msg.progress === "number") {
+          setWhisperProgress(msg.progress);
           setStatusNotice(
-            `Downloading Offline Multilingual Whisper AI (${msg.progress}%) — cached for future use...`
+            `${t.assistant.whisperLoading} (${msg.progress}%)...`
           );
           return;
         }
         if (msg.id !== jobId) return;
         if (msg.type === "status" && msg.status === "transcribing") {
+          setWhisperProgress(null);
+          setWhisperReady(true);
           setStatusNotice(`Transcribing ${locale.toUpperCase()} speech offline...`);
           return;
         }
         if (msg.type === "result") {
+          setWhisperProgress(null);
+          setWhisperReady(true);
           worker.removeEventListener("message", handleMessage);
           resolve(String(msg.transcript || "").trim());
         } else if (msg.type === "error") {
+          setWhisperProgress(null);
           worker.removeEventListener("message", handleMessage);
           reject(new Error(msg.error || "Offline speech recognition failed."));
         }
@@ -225,6 +239,37 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
       worker.addEventListener("message", handleMessage);
       worker.postMessage({ id: jobId, audio: pcm, language: locale });
     });
+  }
+
+  function preloadWhisperModel() {
+    setErrorMsg("");
+    setWhisperProgress(0);
+    setStatusNotice(`${t.assistant.whisperLoading}...`);
+    if (!whisperWorkerRef.current) {
+      whisperWorkerRef.current = new Worker("/whisper-worker.js", {
+        type: "module",
+      });
+    }
+    const worker = whisperWorkerRef.current;
+    const jobId = `preload-${Date.now()}`;
+    const onMsg = (event: MessageEvent) => {
+      const msg = event.data || {};
+      if (msg.type === "progress" && typeof msg.progress === "number") {
+        setWhisperProgress(msg.progress);
+        setStatusNotice(`${t.assistant.whisperLoading} (${msg.progress}%)...`);
+      } else if (msg.id === jobId && msg.type === "ready") {
+        worker.removeEventListener("message", onMsg);
+        setWhisperProgress(null);
+        setWhisperReady(true);
+        setStatusNotice(t.assistant.whisperReady);
+      } else if (msg.id === jobId && msg.type === "error") {
+        worker.removeEventListener("message", onMsg);
+        setWhisperProgress(null);
+        setErrorMsg(String(msg.error || "Could not load offline speech model."));
+      }
+    };
+    worker.addEventListener("message", onMsg);
+    worker.postMessage({ id: jobId, type: "preload" });
   }
 
   async function startMediaRecorder() {
@@ -472,9 +517,11 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
       });
 
       setProfile(res.extracted_profile);
+      mergeAssistantProfileIntoSession(res.extracted_profile);
       setMissingFields(res.missing_fields);
       setReadyToConfirm(res.ready_for_confirmation);
       if (res.recommendations) {
+        saveSessionResults(res.recommendations);
         setRecommendations(res.recommendations);
         setSearchResults(null);
       } else if (res.search_results) {
@@ -505,6 +552,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
   function resetAll() {
     cancelListening();
     stopPlayback();
+    clearSessionProfileState();
     setMessages([]);
     setTranscript("");
     setProfile({});
@@ -599,6 +647,38 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
                 </button>
               ))}
             </div>
+
+            {sttMode === "whisper" && (
+              <div className="w-full max-w-sm flex flex-col items-center gap-1.5">
+                {whisperProgress !== null ? (
+                  <div className="w-full flex flex-col gap-1">
+                    <div className="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+                      <div
+                        className="h-full bg-brand-green rounded-full transition-all duration-200"
+                        style={{ width: `${Math.max(5, Math.min(100, whisperProgress))}%` }}
+                      />
+                    </div>
+                    <span className="font-mono text-[11px] text-forest-green">
+                      {t.assistant.whisperLoading} · {whisperProgress}%
+                    </span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={whisperReady}
+                    onClick={preloadWhisperModel}
+                    className={cn(
+                      "px-3 py-1 rounded-md border font-mono text-mono-sm transition-colors",
+                      whisperReady
+                        ? "bg-green-container border-brand-green/40 text-on-green-container"
+                        : "bg-pure-white border-light-outline-variant hover:border-brand-green text-forest-green cursor-pointer"
+                    )}
+                  >
+                    {whisperReady ? `✓ ${t.assistant.whisperReady}` : t.assistant.preloadWhisper}
+                  </button>
+                )}
+              </div>
+            )}
 
             <div className="relative flex items-center justify-center my-2">
               {(listeningState === "listening" || listeningState === "speaking") && (
@@ -790,6 +870,34 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
                   </motion.div>
                 ))}
               </AnimatePresence>
+            </div>
+          )}
+
+          {/* Quick-Reply Chips for Missing Student Education or Key Attributes */}
+          {missingFields.includes("education") && listeningState !== "processing" && (
+            <div className="rounded-lg border border-saffron/40 bg-saffron-container/30 p-gutter-sm flex flex-col gap-1.5">
+              <span className="font-label text-label-sm text-forest-green">
+                {t.assistant.quickReplyLabel} {t.questionnaire.questions.education}
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { key: "higher_secondary", msg: "My education level is higher secondary" },
+                    { key: "undergraduate", msg: "My education level is undergraduate" },
+                    { key: "diploma", msg: "My education level is diploma" },
+                    { key: "postgraduate", msg: "My education level is postgraduate" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    onClick={() => sendTurn(opt.msg, false)}
+                    className="px-3 py-1.5 rounded-full bg-pure-white border border-brand-green/40 hover:bg-forest-green hover:text-pure-white font-label text-label-sm text-forest-green cursor-pointer transition-colors"
+                  >
+                    {t.questionnaire.options[opt.key] || opt.key}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -1079,7 +1187,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
                           />
                           <span>
                             <strong className="font-label">{label}</strong>{" "}
-                            {check.explanation}
+                            {localizeCheckExplanation(check, t, locale)}
                           </span>
                         </li>
                       );

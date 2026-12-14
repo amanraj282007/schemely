@@ -13,40 +13,8 @@ import type { Detail } from "@/lib/api";
 import { CategoryIcon } from "@/components/catalog";
 import { useI18n } from "@/components/i18n-provider";
 import { FadeIn } from "@/components/motion";
+import { formatRuleValue, getOperatorPhrase } from "@/lib/format-rule";
 import { cn } from "@/lib/utils";
-
-const comparisons: Record<string, string> = {
-  eq: "must be",
-  lte: "must be at most",
-  gte: "must be at least",
-  in: "must be one of",
-};
-
-function formatRuleValue(
-  field: string,
-  value: string | number | boolean | string[],
-  optionsMap: Record<string, string>
-) {
-  if (Array.isArray(value)) {
-    return value
-      .map((item) => optionsMap[item] || item.replaceAll("_", " "))
-      .join(", ");
-  }
-  if (typeof value === "boolean") {
-    return value ? optionsMap.yes || "Yes" : optionsMap.no || "No";
-  }
-  if (field === "income" && typeof value === "number") {
-    return `INR ${value.toLocaleString("en-IN")}`;
-  }
-  if (field === "landholding" && typeof value === "number") {
-    return `${value} hectares`;
-  }
-  if (field === "age" && typeof value === "number") {
-    return `${value} years`;
-  }
-  const strVal = String(value);
-  return optionsMap[strVal] || strVal.replaceAll("_", " ");
-}
 
 export function SchemeDetailView({ scheme }: { scheme: Detail }) {
   const { t } = useI18n();
@@ -154,7 +122,7 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                         <span className="font-body text-body-md text-light-on-surface text-pretty">
                           {t.questionnaire.questions[field] ||
                             field.replaceAll("_", " ")}{" "}
-                          {comparisons[operator] || operator}{" "}
+                          {getOperatorPhrase(operator, t.results)}{" "}
                           <strong className="font-label text-forest-green">
                             {formatRuleValue(field, value, t.questionnaire.options)}
                           </strong>

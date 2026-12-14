@@ -21,17 +21,8 @@ import { SchemeCard } from "@/components/catalog";
 import { EmptyState } from "@/components/states";
 import { useI18n } from "@/components/i18n-provider";
 import { ScoreRing, StaggerGrid, StaggerItem } from "@/components/motion";
+import { localizeCheckExplanation, summarizeChecks } from "@/lib/format-rule";
 import { cn } from "@/lib/utils";
-
-function summarizeChecks(checks: { outcome: "pass" | "fail" | "missing" }[]) {
-  const passed = checks.filter((c) => c.outcome === "pass").length;
-  const failed = checks.filter((c) => c.outcome === "fail").length;
-  const missing = checks.filter((c) => c.outcome === "missing").length;
-
-  if (failed > 0) return `${failed} unmet`;
-  if (missing > 0) return `${missing} missing`;
-  return `${passed}/${checks.length} met`;
-}
 
 export function Dashboard({
   results,
@@ -44,7 +35,7 @@ export function Dashboard({
   answers?: Answers;
   edit: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [state, setState] = useState("");
@@ -467,7 +458,7 @@ export function Dashboard({
                       <summary className="font-label text-label-md text-forest-green cursor-pointer list-none flex items-center justify-between gap-gutter-sm">
                         <span>{t.results.whyStatus}</span>
                         <span className="inline-flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
-                          <span>{summarizeChecks(entry.checks)}</span>
+                          <span>{summarizeChecks(entry.checks, t.results)}</span>
                           <ChevronDown className="w-4 h-4" aria-hidden="true" />
                         </span>
                       </summary>
@@ -505,7 +496,7 @@ export function Dashboard({
                                 <strong className="font-label">
                                   {outcomeLabel}
                                 </strong>{" "}
-                                {check.explanation}
+                                {localizeCheckExplanation(check, t, locale)}
                               </span>
                             </li>
                           );

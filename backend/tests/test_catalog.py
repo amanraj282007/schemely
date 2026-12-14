@@ -55,8 +55,9 @@ def test_endpoints(client):
     assert len(client.get("/api/categories").json()) == 10
     assert len(client.get("/api/states").json()) == 36
     detail = client.get("/api/schemes/pm-kisan").json()
-    assert detail["demo"] and detail["rules"] and detail["documents"]
+    assert detail["demo"] and detail["rules"] and len(detail["documents"]) >= 2
     assert detail["sources"][0]["url"] == "https://pmkisan.gov.in/"
+    assert detail["sources"][0]["application_url"] == "https://pmkisan.gov.in/"
     assert client.get("/api/schemes/missing").status_code == 404
     invalid = client.post("/api/eligibility/check", json={"age": -1, "aadhaar": "sensitive"})
     assert invalid.status_code == 422 and len(invalid.json()["issues"]) == 2

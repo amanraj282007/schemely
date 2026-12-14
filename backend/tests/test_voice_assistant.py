@@ -219,7 +219,21 @@ def test_student_negation_and_accurate_eligibility_ranking(client):
     assert d["extracted_profile"]["minority"] is False
     assert d["extracted_profile"]["income"] == 500000
     assert d["ready_for_confirmation"] is True
-    assert d["missing_fields"] == []
+    assert d["missing_fields"] == ["education"]
+
+    turn2 = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "My education level is undergraduate",
+            "language": "en",
+            "profile": d["extracted_profile"],
+            "confirmed": False,
+        },
+    )
+    assert turn2.status_code == 200
+    d2 = turn2.json()
+    assert d2["extracted_profile"]["education"] == "undergraduate"
+    assert d2["missing_fields"] == []
 
     # Confirmed evaluation: student schemes appear likely, Atal Pension Yojana is NOT likely for a student
     checked = client.post(
@@ -227,7 +241,7 @@ def test_student_negation_and_accurate_eligibility_ranking(client):
         json={
             "message": "Confirm",
             "language": "en",
-            "profile": {**d["extracted_profile"], "education": "undergraduate"},
+            "profile": d2["extracted_profile"],
             "confirmed": True,
         },
     )

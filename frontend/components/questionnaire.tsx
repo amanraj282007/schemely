@@ -15,6 +15,13 @@ import { Button } from "@/components/ui/button";
 import { Dashboard } from "@/components/results";
 import { useI18n } from "@/components/i18n-provider";
 import { StepTransition } from "@/components/motion";
+import {
+  clearSessionProfileState,
+  loadSessionAnswers,
+  loadSessionResults,
+  saveSessionAnswers,
+  saveSessionResults,
+} from "@/lib/session-profile";
 import { cn } from "@/lib/utils";
 
 const STEP_TITLE_KEYS = [
@@ -40,6 +47,17 @@ export function Questionnaire({ states }: { states: string[] }) {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<Results | null>(null);
   const [focusStep, setFocusStep] = useState(false);
+
+  useEffect(() => {
+    const savedAnswers = loadSessionAnswers();
+    const savedResults = loadSessionResults();
+    if (Object.keys(savedAnswers).length > 0) {
+      setAnswers(savedAnswers);
+    }
+    if (savedResults) {
+      setResults(savedResults);
+    }
+  }, []);
 
   const review = index === steps.length;
   const visible = (review ? allQuestions : steps[index].questions).filter(
@@ -81,6 +99,8 @@ export function Questionnaire({ states }: { states: string[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload(allQuestions, answers)),
       });
+      saveSessionAnswers(answers);
+      saveSessionResults(data);
       setResults(data);
     } catch (err) {
       setError(
@@ -97,7 +117,10 @@ export function Questionnaire({ states }: { states: string[] }) {
         results={results}
         states={states}
         answers={answers}
-        edit={() => setResults(null)}
+        edit={() => {
+          saveSessionResults(null);
+          setResults(null);
+        }}
       />
     );
   }
@@ -262,10 +285,14 @@ export function Questionnaire({ states }: { states: string[] }) {
                   {visible.map((question) => {
                     const value = answers[question.key] || "";
                     const update = (nextVal: string) =>
-                      setAnswers((previous) => ({
-                        ...previous,
-                        [question.key]: nextVal,
-                      }));
+                      setAnswers((previous) => {
+                        const updated = {
+                          ...previous,
+                          [question.key]: nextVal,
+                        };
+                        saveSessionAnswers(updated);
+                        return updated;
+                      });
                     const inputId = `field-${question.key}`;
                     const qLabel =
                       t.questionnaire.questions[question.key] || question.label;
@@ -355,16 +382,32 @@ export function Questionnaire({ states }: { states: string[] }) {
           )}
 
           {/* Step Navigation Footer */}
-          <div className="pt-gutter-lg border-t border-light-surface-container flex items-center justify-between gap-gutter-md">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={loading || index === 0}
-              onClick={() => changeStep(index - 1)}
-            >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>{t.questionnaire.previous}</span>
-            </Button>
+          <div className="pt-gutter-lg border-t border-light-surface-container flex flex-wrap items-center justify-between gap-gutter-md">
+            <div className="flex items-center gap-gutter-sm">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={loading || index === 0}
+                onClick={() => changeStep(index - 1)}
+              >
+                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <span>{t.questionnaire.previous}</span>
+              </Button>
+              {Object.keys(answers).length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearSessionProfileState();
+                    setAnswers({});
+                    setError("");
+                    setIndex(0);
+                  }}
+                  className="font-label text-label-sm text-light-on-surface-variant hover:text-light-error cursor-pointer px-2 py-1"
+                >
+                  {t.questionnaire.clearAnswers}
+                </button>
+              )}
+            </div>
 
             <Button type="submit" disabled={loading}>
               <span>

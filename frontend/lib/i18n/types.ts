@@ -227,6 +227,7 @@ export interface TranslationDictionary {
     chooseOrSkip: string;
     selectRequiredOption: string;
     optionalTag: string;
+    clearAnswers: string;
     notProvided: string;
     previous: string;
     next: string;
@@ -264,6 +265,15 @@ export interface TranslationDictionary {
     statusIneligible: string;
     emptyTitle: string;
     emptyDesc: string;
+    compEq: string;
+    compGte: string;
+    compLte: string;
+    compIn: string;
+    yourAnswer: string;
+    notProvidedHint: string;
+    metShort: string;
+    missingShort: string;
+    unmetShort: string;
   };
   assistant: {
     eyebrow: string;
@@ -308,6 +318,10 @@ export interface TranslationDictionary {
     switchingToWhisper: string;
     noClearSpeech: string;
     preparingWhisper: string;
+    quickReplyLabel: string;
+    preloadWhisper: string;
+    whisperReady: string;
+    whisperLoading: string;
   };
   map: {
     eyebrow: string;

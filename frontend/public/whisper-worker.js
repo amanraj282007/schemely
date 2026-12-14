@@ -41,7 +41,21 @@ async function getTranscriber() {
 }
 
 self.addEventListener("message", async (event) => {
-  const { id, audio, language } = event.data || {};
+  const { id, type, audio, language } = event.data || {};
+  if (type === "preload") {
+    try {
+      self.postMessage({ id, type: "status", status: "loading" });
+      await getTranscriber();
+      self.postMessage({ id, type: "ready" });
+    } catch (err) {
+      self.postMessage({
+        id,
+        type: "error",
+        error: err instanceof Error ? err.message : "Could not load offline speech model.",
+      });
+    }
+    return;
+  }
   if (!audio) return;
 
   try {
