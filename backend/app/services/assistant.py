@@ -262,7 +262,7 @@ LOCALIZED_ASK: dict[str, dict[str, str]] = {
 }
 
 
-def detect_script_language(text: str, preferred: str = "en") -> str:
+def detect_explicit_language(text: str, preferred: str = "en") -> str | None:
     for lang_code, start, end in SCRIPT_RANGES:
         if any(start <= ord(ch) <= end for ch in text):
             # Marathi vs Hindi share Devanagari; preserve mr if user selected mr or used Marathi terms
@@ -299,7 +299,27 @@ def detect_script_language(text: str, preferred: str = "en") -> str:
         )
     ) or re.search(r"\b(sal|hun|hai|main|ka|liye)\b", lower):
         return "hi"
+    return None
+
+
+def detect_script_language(text: str, preferred: str = "en") -> str:
+    explicit = detect_explicit_language(text, preferred=preferred)
+    if explicit:
+        return explicit
     return resolve_language(preferred).code
+
+
+def _infer_prior_language(history: list[Any] | None) -> str | None:
+    if not history:
+        return None
+    for turn in reversed(history):
+        content = getattr(turn, "content", None) or (turn.get("content") if isinstance(turn, dict) else "")
+        if not content:
+            continue
+        explicit = detect_explicit_language(str(content))
+        if explicit:
+            return explicit
+    return None
 
 
 def _extract_name(text: str) -> str | None:
@@ -442,13 +462,13 @@ def extract_profile_from_text(text: str) -> tuple[dict[str, Any], str | None]:
     elif any(w in lower for w in ("homemaker", "housewife", "गृहिणी")):
         extracted["occupation"] = "homemaker"
 
-    if any(w in lower for w in ("postgraduate", "masters", "m.tech", "mtech", "mba", "msc", "phd", "स्नातकोत्तर")):
+    if any(w in lower for w in ("postgraduate", "masters", "m.tech", "mtech", "mba", "msc", "phd", "स्नातकोत्तर", "एमए", "एमएससी", "एमटेक")):
         extracted["education"] = "postgraduate"
-    elif any(w in lower for w in ("undergraduate", "college", "university", "btech", "b.tech", "degree", "b.sc", "b.a", "graduation", "स्नातक")):
+    elif any(w in lower for w in ("undergraduate", "college", "university", "btech", "b.tech", "degree", "b.sc", "b.a", "graduation", "स्नातक", "बीए", "बीएससी", "बीकॉम", "बीटेक")):
         extracted["education"] = "undergraduate"
     elif any(w in lower for w in ("diploma", "iti", "polytechnic", "डिप्लोमा")):
         extracted["education"] = "diploma"
-    elif any(w in lower for w in ("12th", "higher secondary", "intermediate", "inter ", "हायर सेकेंडरी")):
+    elif any(w in lower for w in ("12th", "higher secondary", "intermediate", "inter ", "हायर सेकेंडरी", "उच्च माध्यमिक", "12वीं")):
         extracted["education"] = "higher_secondary"
     elif any(w in lower for w in ("10th", "secondary school", "matric", "दसवीं")):
         extracted["education"] = "secondary"
@@ -600,10 +620,20 @@ async def run_conversation_turn(
     language: str,
     existing_profile: dict[str, Any],
     confirmed: bool,
+    history: list[Any] | None = None,
 ) -> ConverseResponse:
-    detected_lang = detect_script_language(message, preferred=language)
-    reply_lang_spec = resolve_language(detected_lang or language)
-    reply_lang = reply_lang_spec.code
+    pref_code = resolve_language(language).code
+    explicit_lang = detect_explicit_language(message, preferred=pref_code)
+    prior_lang = _infer_prior_language(history)
+    if explicit_lang:
+        reply_lang = explicit_lang
+    elif pref_code != "en":
+        reply_lang = pref_code
+    elif prior_lang and not re.search(r"\b(in english|speak english|switch to english)\b", message.lower()):
+        reply_lang = prior_lang
+    else:
+        reply_lang = "en"
+    detected_lang = reply_lang
     copy = LOCALIZED_ASK.get(reply_lang, LOCALIZED_ASK["en"])
 
     # 1. Extract fields deterministically first (<2ms, offline-safe, zero loop errors)

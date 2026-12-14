@@ -134,6 +134,7 @@ async def converse(payload: ConverseRequest, request: Request, db: DB):
         language=payload.language,
         existing_profile=payload.profile,
         confirmed=payload.confirmed,
+        history=payload.history,
     )
 
 

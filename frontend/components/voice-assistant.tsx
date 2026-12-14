@@ -31,6 +31,7 @@ import {
 } from "@/lib/voice-api";
 import { useI18n } from "@/components/i18n-provider";
 import { getLanguageOption, isValidLocale } from "@/lib/i18n/languages";
+import { localizeState } from "@/lib/i18n/schemes-hi";
 import { LanguageSelector } from "@/components/language-selector";
 import { VoiceWaveform } from "@/components/motion";
 import { SchemeCard } from "@/components/catalog";
@@ -85,7 +86,7 @@ const TEST_VOICE_SAMPLES: Record<string, string> = {
 };
 
 export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
-  const { locale, bcp47, t } = useI18n();
+  const { locale, setLocale, bcp47, t } = useI18n();
   const [messages, setMessages] = useState<ChatTurn[]>([]);
   const [transcript, setTranscript] = useState("");
   const [profile, setProfile] = useState<Record<string, unknown>>({});
@@ -224,7 +225,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
         if (msg.type === "status" && msg.status === "transcribing") {
           setWhisperProgress(null);
           setWhisperReady(true);
-          setStatusNotice(`Transcribing ${locale.toUpperCase()} speech offline...`);
+          setStatusNotice(t.assistant.preparingWhisper);
           return;
         }
         if (msg.type === "result") {
@@ -385,7 +386,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
           setStatusNotice(t.assistant.switchingToWhisper);
           startMediaRecorder();
         } else if (event.error === "no-speech") {
-          setStatusNotice("No speech detected. Speak closer to the microphone or type below.");
+          setStatusNotice(t.assistant.noClearSpeech);
           setListeningState("idle");
         } else {
           setStatusNotice(t.assistant.micUnsupported);
@@ -495,7 +496,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
     const trimmed = textToSend.trim();
     if (!trimmed && !confirmed) return;
 
-    const outgoingText = trimmed || "Confirm and evaluate my profile";
+    const outgoingText = trimmed || t.assistant.confirmAndCheck;
     setErrorMsg("");
     setStatusNotice("");
     setListeningState("processing");
@@ -523,6 +524,13 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
       mergeAssistantProfileIntoSession(res.extracted_profile);
       setMissingFields(res.missing_fields);
       setReadyToConfirm(res.ready_for_confirmation);
+      if (
+        isValidLocale(res.detected_language) &&
+        res.detected_language !== "en" &&
+        res.detected_language !== locale
+      ) {
+        setLocale(res.detected_language);
+      }
       if (res.recommendations) {
         saveSessionResults(res.recommendations);
         setRecommendations(res.recommendations);
@@ -890,16 +898,20 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
                     { key: "diploma", msg: "My education level is diploma" },
                     { key: "postgraduate", msg: "My education level is postgraduate" },
                   ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    onClick={() => sendTurn(opt.msg, false)}
-                    className="px-3 py-1.5 rounded-full bg-pure-white border border-brand-green/40 hover:bg-forest-green hover:text-pure-white font-label text-label-sm text-forest-green cursor-pointer transition-colors"
-                  >
-                    {t.questionnaire.options[opt.key] || opt.key}
-                  </button>
-                ))}
+                ).map((opt) => {
+                  const chipLabel = t.questionnaire.options[opt.key] || opt.key;
+                  const outgoing = locale === "en" ? opt.msg : chipLabel;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => sendTurn(outgoing, false)}
+                      className="px-3 py-1.5 rounded-full bg-pure-white border border-brand-green/40 hover:bg-forest-green hover:text-pure-white font-label text-label-sm text-forest-green cursor-pointer transition-colors"
+                    >
+                      {chipLabel}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -990,11 +1002,13 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
                       ? t.questionnaire.options.yes
                       : t.questionnaire.options.no
                     : key === "income" && typeof value === "number"
-                      ? `INR ${value.toLocaleString("en-IN")}`
+                      ? `₹${value.toLocaleString("en-IN")}`
                       : key === "landholding"
                         ? `${value} ha`
-                        : t.questionnaire.options[String(value)] ||
-                          String(value).replaceAll("_", " ");
+                        : key === "state"
+                          ? localizeState(String(value), locale) || String(value)
+                          : t.questionnaire.options[String(value)] ||
+                            String(value).replaceAll("_", " ");
 
                 return (
                   <div
@@ -1051,7 +1065,7 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
               disabled={
                 profileEntries.length === 0 || listeningState === "processing"
               }
-              onClick={() => sendTurn("Confirm and find my schemes", true)}
+              onClick={() => sendTurn(t.assistant.confirmAndCheck, true)}
               className={cn(
                 readyToConfirm && "ring-2 ring-saffron ring-offset-2"
               )}

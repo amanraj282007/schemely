@@ -273,3 +273,69 @@ def test_hinglish_umra_sal_replies_in_hindi_and_captures_age(client):
     # Must reply in Hindi (Devanagari) even when UI selector passed language="en"
     assert "नमस्ते Aman" in d["reply"]
     assert "How old are you" not in d["reply"]
+
+
+def test_hindi_conversation_stays_hindi_through_education_and_confirm(client):
+    t1 = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "मेरा नाम अमन है, उम्र 18 साल, मैं उत्तर प्रदेश का छात्र हूँ",
+            "language": "en",
+            "profile": {},
+            "confirmed": False,
+        },
+    )
+    assert t1.status_code == 200
+    d1 = t1.json()
+    assert d1["detected_language"] == "hi"
+    assert d1["extracted_profile"]["student"] is True
+    assert d1["extracted_profile"]["state"] == "Uttar Pradesh"
+
+    history = [
+        {"role": "user", "content": "मेरा नाम अमन है, उम्र 18 साल, मैं उत्तर प्रदेश का छात्र हूँ"},
+        {"role": "assistant", "content": d1["reply"]},
+    ]
+
+    t2 = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "My education level is undergraduate",
+            "language": "en",
+            "profile": d1["extracted_profile"],
+            "confirmed": False,
+            "history": [*history, {"role": "user", "content": "My education level is undergraduate"}],
+        },
+    )
+    assert t2.status_code == 200
+    d2 = t2.json()
+    assert d2["detected_language"] == "hi"
+    assert d2["extracted_profile"]["education"] == "undergraduate"
+    assert "नीचे दर्ज कर ली है" in d2["reply"]
+
+    t2_hi = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "उच्च माध्यमिक",
+            "language": "hi",
+            "profile": d1["extracted_profile"],
+            "confirmed": False,
+        },
+    )
+    assert t2_hi.status_code == 200
+    assert t2_hi.json()["extracted_profile"]["education"] == "higher_secondary"
+
+    t3 = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "पुष्टि करें और योजनाएं खोजें",
+            "language": "hi",
+            "profile": d2["extracted_profile"],
+            "confirmed": True,
+            "history": [*history, {"role": "assistant", "content": d2["reply"]}],
+        },
+    )
+    assert t3.status_code == 200
+    d3 = t3.json()
+    assert d3["detected_language"] == "hi"
+    assert "योजनाओं की जांच की गई" in d3["reply"]
+    assert d3["recommendations"] is not None
