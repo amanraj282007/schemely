@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dashboard } from "@/components/results";
 import { useI18n } from "@/components/i18n-provider";
+import { localizeState } from "@/lib/i18n/schemes-hi";
 import { StepTransition } from "@/components/motion";
 import {
   clearSessionProfileState,
@@ -33,7 +34,7 @@ const STEP_TITLE_KEYS = [
 ] as const;
 
 export function Questionnaire({ states }: { states: string[] }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const steps = sections(states);
   const allQuestions = steps.flatMap((step) => step.questions);
   const totalSteps = steps.length + 1;
@@ -255,7 +256,9 @@ export function Questionnaire({ states }: { states: string[] }) {
                     const qLabel =
                       t.questionnaire.questions[question.key] || question.label;
                     const formatted = raw
-                      ? t.questionnaire.options[raw] || formatAnswer(raw)
+                      ? question.key === "state"
+                        ? localizeState(raw, locale) || raw
+                        : t.questionnaire.options[raw] || formatAnswer(raw)
                       : t.questionnaire.notProvided;
 
                     return (
@@ -331,8 +334,10 @@ export function Questionnaire({ states }: { states: string[] }) {
                             </option>
                             {question.options?.map((option) => (
                               <option value={option} key={option}>
-                                {t.questionnaire.options[option] ||
-                                  formatAnswer(option)}
+                                {question.key === "state"
+                                  ? localizeState(option, locale) || option
+                                  : t.questionnaire.options[option] ||
+                                    formatAnswer(option)}
                               </option>
                             ))}
                           </select>

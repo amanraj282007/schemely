@@ -1,5 +1,6 @@
 import type { TranslationDictionary } from "@/lib/i18n/types";
 import type { LocaleCode } from "@/lib/i18n/languages";
+import { localizeState } from "@/lib/i18n/schemes-hi";
 
 const VALUE_TOKEN_MAP: Record<string, string> = {
   yes: "yes",
@@ -122,16 +123,19 @@ export function localizeCheckExplanation(
         : compPhrase === "must be one of"
           ? t.results.compIn
           : t.results.compEq;
-  const expectedText = translateOptionSegment(
-    rawExpected,
-    t.questionnaire.options
-  );
+  const expectedText =
+    check.field === "state" && locale === "hi"
+      ? localizeState(rawExpected.trim(), locale) || rawExpected
+      : translateOptionSegment(rawExpected, t.questionnaire.options);
 
   if (tail.startsWith("This information") || !rawActual) {
     return `${fieldLabel} ${compKey} ${expectedText}. ${t.results.notProvidedHint}`;
   }
 
-  const actualText = translateOptionSegment(rawActual, t.questionnaire.options);
+  const actualText =
+    check.field === "state" && locale === "hi"
+      ? localizeState(rawActual.trim(), locale) || rawActual
+      : translateOptionSegment(rawActual, t.questionnaire.options);
   return `${fieldLabel} ${compKey} ${expectedText}. ${t.results.yourAnswer} ${actualText}.`;
 }
 

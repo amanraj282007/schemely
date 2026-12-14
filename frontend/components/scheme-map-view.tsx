@@ -18,6 +18,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { Category, Scheme } from "@/lib/api";
 import { CategoryIcon } from "@/components/catalog";
 import { useI18n } from "@/components/i18n-provider";
+import { localizeScheme, localizeState } from "@/lib/i18n/schemes-hi";
 import { cn } from "@/lib/utils";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
@@ -29,7 +30,7 @@ export function SchemeMapView({
   categories: Category[];
   schemes: Scheme[];
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [selectedCat, setSelectedCat] = useState<string>(
     categories[0]?.id || "agriculture"
   );
@@ -266,23 +267,26 @@ export function SchemeMapView({
                       </div>
                       {centralSchemes.length > 0 ? (
                         <div className="flex flex-col gap-2">
-                          {centralSchemes.map((s) => (
-                            <Link
-                              key={s.id}
-                              href={`/schemes/${s.id}`}
-                              className="group rounded-lg border border-light-outline-variant bg-pure-white p-3 hover:border-brand-green transition-colors flex flex-col gap-1"
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="font-title text-title-md text-forest-green group-hover:text-brand-green transition-colors">
-                                  {s.name}
+                          {centralSchemes.map((raw) => {
+                            const s = localizeScheme(raw, locale);
+                            return (
+                              <Link
+                                key={s.id}
+                                href={`/schemes/${s.id}`}
+                                className="group rounded-lg border border-light-outline-variant bg-pure-white p-3 hover:border-brand-green transition-colors flex flex-col gap-1"
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <span className="font-title text-title-md text-forest-green group-hover:text-brand-green transition-colors">
+                                    {s.name}
+                                  </span>
+                                  <ExternalLink className="w-3.5 h-3.5 text-brand-green shrink-0 mt-1" />
+                                </div>
+                                <span className="font-body text-body-sm text-light-on-surface-variant line-clamp-2">
+                                  {s.benefits}
                                 </span>
-                                <ExternalLink className="w-3.5 h-3.5 text-brand-green shrink-0 mt-1" />
-                              </div>
-                              <span className="font-body text-body-sm text-light-on-surface-variant line-clamp-2">
-                                {s.benefits}
-                              </span>
-                            </Link>
-                          ))}
+                              </Link>
+                            );
+                          })}
                         </div>
                       ) : (
                         <p className="font-body text-body-sm text-light-on-surface-variant py-3">
@@ -304,26 +308,29 @@ export function SchemeMapView({
                       </div>
                       {stateSchemes.length > 0 ? (
                         <div className="flex flex-col gap-2">
-                          {stateSchemes.map((s) => (
-                            <Link
-                              key={s.id}
-                              href={`/schemes/${s.id}`}
-                              className="group rounded-lg border border-light-outline-variant bg-pure-white p-3 hover:border-brand-green transition-colors flex flex-col gap-1"
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <span className="font-title text-title-md text-forest-green group-hover:text-brand-green transition-colors">
-                                  {s.name}
+                          {stateSchemes.map((raw) => {
+                            const s = localizeScheme(raw, locale);
+                            return (
+                              <Link
+                                key={s.id}
+                                href={`/schemes/${s.id}`}
+                                className="group rounded-lg border border-light-outline-variant bg-pure-white p-3 hover:border-brand-green transition-colors flex flex-col gap-1"
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <span className="font-title text-title-md text-forest-green group-hover:text-brand-green transition-colors">
+                                    {s.name}
+                                  </span>
+                                  <span className="inline-flex items-center gap-1 font-mono text-mono-sm px-2 py-0.5 rounded bg-saffron-container text-on-saffron-container shrink-0">
+                                    <MapPin className="w-3 h-3" />
+                                    {localizeState(s.state, locale)}
+                                  </span>
+                                </div>
+                                <span className="font-body text-body-sm text-light-on-surface-variant line-clamp-2">
+                                  {s.benefits}
                                 </span>
-                                <span className="inline-flex items-center gap-1 font-mono text-mono-sm px-2 py-0.5 rounded bg-saffron-container text-on-saffron-container shrink-0">
-                                  <MapPin className="w-3 h-3" />
-                                  {s.state}
-                                </span>
-                              </div>
-                              <span className="font-body text-body-sm text-light-on-surface-variant line-clamp-2">
-                                {s.benefits}
-                              </span>
-                            </Link>
-                          ))}
+                              </Link>
+                            );
+                          })}
                         </div>
                       ) : (
                         <p className="font-body text-body-sm text-light-on-surface-variant py-3">

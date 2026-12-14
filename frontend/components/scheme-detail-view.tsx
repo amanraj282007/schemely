@@ -14,11 +14,18 @@ import { CategoryIcon } from "@/components/catalog";
 import { useI18n } from "@/components/i18n-provider";
 import { FadeIn } from "@/components/motion";
 import { formatRuleValue, getOperatorPhrase } from "@/lib/format-rule";
+import {
+  localizeDocumentName,
+  localizeScheme,
+  localizeState,
+} from "@/lib/i18n/schemes-hi";
 import { cn } from "@/lib/utils";
 
 export function SchemeDetailView({ scheme }: { scheme: Detail }) {
-  const { t } = useI18n();
-  const locationLabel = scheme.state || t.explorer.centralGovt;
+  const { t, locale } = useI18n();
+  const locScheme = localizeScheme(scheme, locale);
+  const localizedState = localizeState(scheme.state, locale);
+  const locationLabel = localizedState || t.explorer.centralGovt;
   const primarySource = scheme.sources[0];
   const categoryLabel =
     t.categories[scheme.category.id] || scheme.category.name;
@@ -62,11 +69,11 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                 </div>
 
                 <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-forest-green text-balance">
-                  {scheme.name}
+                  {locScheme.name}
                 </h1>
 
                 <p className="font-body text-body-lg text-light-on-surface-variant text-pretty">
-                  {scheme.description}
+                  {locScheme.description}
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-md border-t border-light-surface-container">
@@ -75,7 +82,7 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                       {t.detail.implementingBody}
                     </span>
                     <span className="font-title text-title-md text-forest-green">
-                      {scheme.department}
+                      {locScheme.department}
                     </span>
                   </div>
                   <div className="flex flex-col gap-gutter-xs">
@@ -83,7 +90,7 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                       {t.detail.keyBenefits}
                     </span>
                     <span className="font-title text-title-md text-forest-green">
-                      {scheme.benefits}
+                      {locScheme.benefits}
                     </span>
                   </div>
                   <div className="flex flex-col gap-gutter-xs">
@@ -91,8 +98,8 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                       {t.detail.geographicScope}
                     </span>
                     <span className="font-title text-title-md text-forest-green">
-                      {scheme.state
-                        ? `${scheme.state} ${t.detail.stateScopeSuffix}`
+                      {localizedState
+                        ? `${localizedState} ${t.detail.stateScopeSuffix}`
                         : t.detail.allIndia}
                     </span>
                   </div>
@@ -124,7 +131,9 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                             field.replaceAll("_", " ")}{" "}
                           {getOperatorPhrase(operator, t.results)}{" "}
                           <strong className="font-label text-forest-green">
-                            {formatRuleValue(field, value, t.questionnaire.options)}
+                            {field === "state" && typeof value === "string"
+                              ? localizeState(value, locale) || value
+                              : formatRuleValue(field, value, t.questionnaire.options)}
                           </strong>
                           .
                         </span>
@@ -149,7 +158,7 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                     01
                   </span>
                   <p className="font-body text-body-md text-light-on-surface text-pretty">
-                    {scheme.application_process}
+                    {locScheme.application_process}
                   </p>
                 </div>
                 <div className="flex items-start gap-gutter-md">
@@ -264,7 +273,7 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                         className="w-4 h-4 text-brand-green shrink-0 mt-1"
                         aria-hidden="true"
                       />
-                      <span>{doc.name}</span>
+                      <span>{localizeDocumentName(doc.name, locale)}</span>
                     </li>
                   ))}
                 </ul>

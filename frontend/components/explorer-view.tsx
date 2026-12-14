@@ -10,6 +10,7 @@ import { SchemeCard } from "@/components/catalog";
 import { EmptyState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/components/i18n-provider";
+import { localizeState } from "@/lib/i18n/schemes-hi";
 import { StaggerGrid, StaggerItem } from "@/components/motion";
 import { cn } from "@/lib/utils";
 
@@ -270,7 +271,7 @@ export function ExplorerView({
                 <option value="">{t.explorer.allLocations}</option>
                 {states.map((item) => (
                   <option key={item} value={item}>
-                    {item}
+                    {localizeState(item, locale) || item}
                   </option>
                 ))}
               </select>

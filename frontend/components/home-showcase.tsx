@@ -21,6 +21,7 @@ import type { Category, Scheme } from "@/lib/api";
 import { SchemeCard } from "@/components/catalog";
 import { useI18n } from "@/components/i18n-provider";
 import { type LocaleCode } from "@/lib/i18n/languages";
+import { localizeScheme, localizeState } from "@/lib/i18n/schemes-hi";
 import { CitizenIllustration, type CitizenSceneKey } from "@/components/illustrations";
 import { cn } from "@/lib/utils";
 
@@ -347,34 +348,37 @@ export function InteractiveInspectDeck() {
 }
 
 export function SchemeMarquee({ schemes }: { schemes: Scheme[] }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   if (!schemes.length) return null;
   const display = schemes.slice(0, 14);
 
   const renderTrack = (duplicate: boolean) =>
-    display.map((scheme, idx) => (
-      <Link
-        key={`${scheme.id}-${duplicate ? "dup" : "orig"}-${idx}`}
-        href={`/schemes/${scheme.id}`}
-        tabIndex={duplicate ? -1 : undefined}
-        aria-hidden={duplicate ? true : undefined}
-        className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low hover:border-brand-green hover:bg-green-container/40 transition-colors shrink-0"
-      >
-        <span
-          className={cn(
-            "w-2 h-2 rounded-full",
-            scheme.level === "central" ? "bg-brand-green" : "bg-saffron"
-          )}
-          aria-hidden="true"
-        />
-        <span className="font-label text-label-md text-forest-green whitespace-nowrap">
-          {scheme.name}
-        </span>
-        <span className="font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap">
-          {scheme.state || t.home.marqueeCentral}
-        </span>
-      </Link>
-    ));
+    display.map((raw, idx) => {
+      const scheme = localizeScheme(raw, locale);
+      return (
+        <Link
+          key={`${scheme.id}-${duplicate ? "dup" : "orig"}-${idx}`}
+          href={`/schemes/${scheme.id}`}
+          tabIndex={duplicate ? -1 : undefined}
+          aria-hidden={duplicate ? true : undefined}
+          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low hover:border-brand-green hover:bg-green-container/40 transition-colors shrink-0"
+        >
+          <span
+            className={cn(
+              "w-2 h-2 rounded-full",
+              scheme.level === "central" ? "bg-brand-green" : "bg-saffron"
+            )}
+            aria-hidden="true"
+          />
+          <span className="font-label text-label-md text-forest-green whitespace-nowrap">
+            {scheme.name}
+          </span>
+          <span className="font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap">
+            {localizeState(scheme.state, locale) || t.home.marqueeCentral}
+          </span>
+        </Link>
+      );
+    });
 
   return (
     <div
@@ -440,20 +444,24 @@ export function ThreeShowcaseBento({
               {t.home.bento1Verified}
             </span>
           </div>
-          {sampleSchemes.map((s) => (
-            <Link
-              key={s.id}
-              href={`/schemes/${s.id}`}
-              className="flex items-center justify-between gap-2 py-1.5 px-2 rounded bg-pure-white border border-light-outline-variant/70 hover:border-brand-green transition-colors"
-            >
-              <span className="font-label text-label-md text-forest-green truncate">
-                {s.name}
-              </span>
-              <span className="font-mono text-mono-sm text-brand-green shrink-0">
-                {s.state ? s.state.slice(0, 10) : t.home.bento1Central}
-              </span>
-            </Link>
-          ))}
+          {sampleSchemes.map((raw) => {
+            const s = localizeScheme(raw, locale);
+            const stLabel = localizeState(s.state, locale);
+            return (
+              <Link
+                key={s.id}
+                href={`/schemes/${s.id}`}
+                className="flex items-center justify-between gap-2 py-1.5 px-2 rounded bg-pure-white border border-light-outline-variant/70 hover:border-brand-green transition-colors"
+              >
+                <span className="font-label text-label-md text-forest-green truncate">
+                  {s.name}
+                </span>
+                <span className="font-mono text-mono-sm text-brand-green shrink-0">
+                  {stLabel ? stLabel.slice(0, 12) : t.home.bento1Central}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </motion.div>
 

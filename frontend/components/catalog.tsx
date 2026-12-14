@@ -18,6 +18,7 @@ import {
 import { motion } from "framer-motion";
 import { type Scheme, type Status } from "@/lib/api";
 import { useI18n } from "@/components/i18n-provider";
+import { localizeScheme, localizeState } from "@/lib/i18n/schemes-hi";
 import { cn } from "@/lib/utils";
 
 const categoryIcons = {
@@ -84,8 +85,10 @@ export function SchemeCard({
   status?: Status;
   children?: React.ReactNode;
 }) {
-  const { t } = useI18n();
-  const locationLabel = scheme.state || t.explorer.centralGovt;
+  const { t, locale } = useI18n();
+  const locScheme = localizeScheme(scheme, locale);
+  const localizedState = localizeState(scheme.state, locale);
+  const locationLabel = localizedState || t.explorer.centralGovt;
   const isState = Boolean(scheme.state);
 
   const statusText =
@@ -142,18 +145,18 @@ export function SchemeCard({
               href={"/schemes/" + scheme.id}
               className="hover:text-brand-green transition-colors duration-state-change focus-visible:outline-none focus-visible:underline"
             >
-              {scheme.name}
+              {locScheme.name}
             </Link>
           </h2>
           <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-            {scheme.description}
+            {locScheme.description}
           </p>
-          {scheme.benefits && scheme.benefits !== scheme.description && (
+          {locScheme.benefits && locScheme.benefits !== locScheme.description && (
             <p className="font-body text-body-sm text-light-on-surface pt-gutter-xs">
               <strong className="font-label text-forest-green">
                 {t.detail.keyBenefits}:
               </strong>{" "}
-              {scheme.benefits}
+              {locScheme.benefits}
             </p>
           )}
         </div>

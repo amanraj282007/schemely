@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { SchemeCard } from "@/components/catalog";
 import { EmptyState } from "@/components/states";
 import { useI18n } from "@/components/i18n-provider";
+import { localizeState } from "@/lib/i18n/schemes-hi";
 import { ScoreRing, StaggerGrid, StaggerItem } from "@/components/motion";
 import { localizeCheckExplanation, summarizeChecks } from "@/lib/format-rule";
 import { cn } from "@/lib/utils";
@@ -97,7 +98,7 @@ export function Dashboard({
   const profileChips: { label: string; icon: "loc" | "work" | "pay" | "age" }[] = [];
   if (answers.state || answers.residence) {
     const loc = [
-      answers.state,
+      answers.state ? localizeState(answers.state, locale) || answers.state : "",
       answers.residence
         ? t.questionnaire.options[answers.residence] ||
           formatAnswer(answers.residence)
@@ -371,7 +372,7 @@ export function Dashboard({
                 <option value="">{t.explorer.allLocations}</option>
                 {states.map((name) => (
                   <option key={name} value={name}>
-                    {name}
+                    {localizeState(name, locale) || name}
                   </option>
                 ))}
               </select>
