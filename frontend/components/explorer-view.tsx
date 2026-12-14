@@ -385,7 +385,11 @@ export function ExplorerView({
           </div>
 
           {listing.items.length > 0 ? (
-            <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <StaggerGrid
+              key={`${currentPage}-${initialParams.category}-${initialParams.state}-${initialParams.level}-${initialParams.sort}-${initialParams.q}`}
+              immediate
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch"
+            >
               {listing.items.map((scheme) => (
                 <StaggerItem key={scheme.id} className="h-full">
                   <SchemeCard scheme={scheme} />
