@@ -34,6 +34,8 @@ export interface TranslationDictionary {
     transparencyHeading: string;
     transparencyBody: string;
     officialLink: string;
+    aboutLink: string;
+    privacyLink: string;
     bottomLeft: string;
     bottomRight: string;
   };
@@ -242,6 +244,7 @@ export interface TranslationDictionary {
     eyebrow: string;
     title: string;
     subtitle: string;
+    indicativeBanner: string;
     editAnswers: string;
     likelyTitle: string;
     likelyBadge: string;

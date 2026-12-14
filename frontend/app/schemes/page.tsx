@@ -53,7 +53,7 @@ export default async function Explorer({
   if (level) query.set("level", level);
   query.set("sort", sort);
   query.set("page", String(page));
-  query.set("page_size", "9");
+  query.set("page_size", "12");
 
   const listing = await api<Page>("/schemes?" + query.toString());
 

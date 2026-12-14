@@ -18,7 +18,7 @@ export const kn: DeepPartial<TranslationDictionary> = {
     languageLabel: "ಭಾಷೆ",
   },
   workspace: {
-    brandTagline: "ನಾಗರಿಕ ವರ್ಗೀಕರಣ · 60 ಯೋಜನೆಗಳು",
+    brandTagline: "ನಾಗರಿಕ ವರ್ಗೀಕರಣ · 72 ಯೋಜನೆಗಳು",
     platformViews: "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ವೀಕ್ಷಣೆಗಳು",
     exploreHome: "ಮುಖಪುಟ ನೋಡಿ",
     visualMap: "ದೃಶ್ಯ ಯೋಜನೆ ನಕ್ಷೆ",
@@ -29,7 +29,7 @@ export const kn: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "ನೋಡಿದ ವಲಯಗಳು",
     platformCrumb: "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್",
     homeCrumb: "ಎಲ್ಲಾ 10 ವರ್ಗಗಳನ್ನು ನೋಡಿ",
-    searchPlaceholder: "60 ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ (PM-KISAN, ಆಯುಷ್ಮಾನ್, ವಿದ್ಯಾರ್ಥಿವೇತನ)...",
+    searchPlaceholder: "72 ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ (PM-KISAN, ಆಯುಷ್ಮಾನ್, ವಿದ್ಯಾರ್ಥಿವೇತನ)...",
     voiceAiShort: "ವಾಯ್ಸ್ AI",
   },
   home: {
@@ -94,7 +94,7 @@ export const kn: DeepPartial<TranslationDictionary> = {
     bento1Title: "ನಿಖರ ನಿಯಮಗಳು, ಊಹೆಯಲ್ಲ",
     bento1Desc: "ಪ್ರತಿ ಯೋಜನೆಯೂ ವಯಸ್ಸು, ಆದಾಯ, ರಾಜ್ಯ ಮತ್ತು ವರ್ಗ ನಿಯಮಗಳಿಂದ ಪರಿಶೀಲಿಸಲ್ಪಡುತ್ತದೆ.",
     bento1Dir: "ಯೋಜನೆ ಪಟ್ಟಿ",
-    bento1Verified: "ದೃಢೀಕರಿಸಲಾಗಿದೆ",
+    bento1Verified: "ಕ್ಯಾಟಲಾಗ್ ನಿಯಮಗಳು",
     bento1Central: "ಕೇಂದ್ರ",
     bento2Eyebrow: "02 · 360° ದೃಷ್ಟಿಕೋನ",
     bento2Title: "ಎಲ್ಲಾ 10 ವಲಯಗಳನ್ನು ದೃಶ್ಯವಾಗಿ ನೋಡಿ",

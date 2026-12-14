@@ -49,6 +49,19 @@ export function ExplorerView({
   const [listening, setListening] = useState(false);
   const [voiceNote, setVoiceNote] = useState("");
   const recRef = useRef<BrowserSpeechRecognition | null>(null);
+  const filterFormRef = useRef<HTMLFormElement | null>(null);
+
+  function submitLiveFilters() {
+    if (!filterFormRef.current) return;
+    const fd = new FormData(filterFormRef.current);
+    const sp = new URLSearchParams();
+    for (const key of ["q", "category", "state", "level", "sort"] as const) {
+      const val = String(fd.get(key) || "").trim();
+      if (val && !(key === "sort" && val === "featured")) sp.set(key, val);
+    }
+    const qs = sp.toString();
+    router.push(qs ? `/schemes?${qs}` : "/schemes");
+  }
 
   const pages = Math.max(1, Math.ceil(listing.total / listing.page_size));
   const currentPage = Math.min(initialParams.page, pages);
@@ -173,6 +186,7 @@ export function ExplorerView({
 
           {/* Search & Filter Toolbar */}
           <form
+            ref={filterFormRef}
             action="/schemes"
             className="bg-light-surface-container-low rounded-lg border border-light-outline-variant p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-gutter-md items-end"
           >
@@ -212,6 +226,7 @@ export function ExplorerView({
                 id="explorer-category"
                 name="category"
                 defaultValue={initialParams.category}
+                onChange={submitLiveFilters}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">
@@ -236,6 +251,7 @@ export function ExplorerView({
                 id="explorer-state"
                 name="state"
                 defaultValue={initialParams.state}
+                onChange={submitLiveFilters}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">{t.explorer.allLocations}</option>
@@ -258,6 +274,7 @@ export function ExplorerView({
                 id="explorer-level"
                 name="level"
                 defaultValue={initialParams.level}
+                onChange={submitLiveFilters}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">{t.explorer.allLevels}</option>
@@ -277,6 +294,7 @@ export function ExplorerView({
                 id="explorer-sort"
                 name="sort"
                 defaultValue={initialParams.sort}
+                onChange={submitLiveFilters}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="featured">{t.explorer.sortFeatured}</option>

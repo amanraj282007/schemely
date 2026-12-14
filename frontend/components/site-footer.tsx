@@ -74,15 +74,29 @@ export function SiteFooter() {
             <p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
               {t.footer.transparencyBody}
             </p>
-            <a
-              href="https://www.myscheme.gov.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-gutter-xs font-label text-label-md text-brand-green hover:text-forest-green w-fit transition-colors duration-state-change"
-            >
-              <span>{t.footer.officialLink}</span>
-              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <a
+                href="https://www.myscheme.gov.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-gutter-xs font-label text-label-md text-brand-green hover:text-forest-green w-fit transition-colors duration-state-change"
+              >
+                <span>{t.footer.officialLink}</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+              <Link
+                href="/about"
+                className="font-label text-label-md text-forest-green hover:text-brand-green transition-colors"
+              >
+                {t.footer.aboutLink}
+              </Link>
+              <Link
+                href="/privacy"
+                className="font-label text-label-md text-forest-green hover:text-brand-green transition-colors"
+              >
+                {t.footer.privacyLink}
+              </Link>
+            </div>
           </div>
         </div>
       </div>

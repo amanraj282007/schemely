@@ -17,7 +17,7 @@ export const en: TranslationDictionary = {
     skipToContent: "Skip to content",
   },
   workspace: {
-    brandTagline: "CITIZEN TAXONOMY · 60 SCHEMES",
+    brandTagline: "CITIZEN TAXONOMY · 72 SCHEMES",
     platformViews: "PLATFORM VIEWS",
     exploreHome: "Explore Home",
     visualMap: "Visual Scheme Map",
@@ -28,7 +28,7 @@ export const en: TranslationDictionary = {
     sectorsExplored: "Sectors Explored",
     platformCrumb: "Platform",
     homeCrumb: "Explore All 10 Categories",
-    searchPlaceholder: "Search 60 schemes (PM-KISAN, Ayushman, Scholarship)...",
+    searchPlaceholder: "Search 72 schemes (PM-KISAN, Ayushman, Scholarship)...",
     voiceAiShort: "Voice AI",
   },
   footer: {
@@ -39,6 +39,8 @@ export const en: TranslationDictionary = {
     transparencyBody:
       "Always confirm current eligibility criteria, deadlines, and application steps on official government portals before applying.",
     officialLink: "Official myScheme Portal",
+    aboutLink: "About & Methodology",
+    privacyLink: "Privacy & Voice Policy",
     bottomLeft: "",
     bottomRight: "",
   },
@@ -77,10 +79,10 @@ export const en: TranslationDictionary = {
     howEyebrow: "Simple Process",
     howTitle: "How Schemely works",
     howSubtitle:
-      "Go from uncertainty to an organized, personalized list of government programmes in three transparent steps.",
-    step1Title: "Speak or answer five questions",
+      "Go from uncertainty to an organized, personalized list of government programmes in four transparent steps.",
+    step1Title: "Pick a sector or speak naturally",
     step1Body:
-      "Share basic details such as your state, age, occupation, and household context—by voice or form, without entering sensitive ID numbers.",
+      "Share basic details such as your state, age, and occupation in your preferred language without entering sensitive IDs.",
     step2Title: "See tailored recommendations",
     step2Body:
       "Review central and state schemes matched to your profile, with plain-language explanations of every rule you meet or need to confirm.",
@@ -143,11 +145,11 @@ export const en: TranslationDictionary = {
     ],
     marqueeCentral: "Central",
     bento1Eyebrow: "01 · CORE ENGINE",
-    bento1Title: "Real rules, zero guesswork",
+    bento1Title: "Structured rules, zero guesswork",
     bento1Desc:
       "Every programme is checked against deterministic age, income, state, and category thresholds.",
     bento1Dir: "SCHEME DIRECTORY",
-    bento1Verified: "VERIFIED",
+    bento1Verified: "CATALOG RULES",
     bento1Central: "CENTRAL",
     bento2Eyebrow: "02 · 360° PERSPECTIVE",
     bento2Title: "Explore all 10 sectors visually",
@@ -198,8 +200,8 @@ export const en: TranslationDictionary = {
         a: "No. Schemely is 100% session-based and privacy-first. Your age, state, income, and household details are checked in real time without storing identity documents or personal voice recordings.",
       },
       {
-        q: "How does Schemely determine if I am Likely Eligible or Possibly Eligible?",
-        a: "Every programme in our catalog encodes structured rules (for example: age range, annual household income cap, state residence, student or farmer criteria). Every condition evaluates transparently as Met, Missing, or Unmet.",
+        q: "How does Schemely determine Likely Eligible vs More Info Needed?",
+        a: "Every programme in our catalog encodes structured rules (for example: age range, annual household income cap, state residence, student or farmer criteria). Matches with all criteria confirmed show as Likely Eligible; missing criteria show as More Info Needed.",
       },
       {
         q: "Can I use Hindi or regional Indian languages by voice?",
@@ -213,7 +215,7 @@ export const en: TranslationDictionary = {
     watermarkLeft:
       "Schemely — Citizen Welfare Taxonomy & Explainable Eligibility Engine",
     watermarkRightPrefix: "10 Categories · 11 Languages ·",
-    watermarkRightSuffix: "Verified Catalog Schemes",
+    watermarkRightSuffix: "Catalog Schemes",
   },
   categories: {
     agriculture: "Agriculture & Farmers",
@@ -289,7 +291,7 @@ export const en: TranslationDictionary = {
     verifyHeading: "Verify on the official portal",
     verifyNote:
       "Schemely does not collect applications directly. Always confirm final eligibility and submit through official government channels.",
-    lastVerified: "Last verified",
+    lastVerified: "Catalog reviewed",
     pendingVerification: "Pending verification",
     openPortal: "Open application portal",
     visitReference: "Visit official reference",
@@ -363,6 +365,7 @@ export const en: TranslationDictionary = {
       female: "Female",
       male: "Male",
       non_binary: "Non-binary",
+      prefer_not_to_say: "Prefer not to say",
       other: "Other",
       rural: "Rural",
       urban: "Urban",
@@ -399,6 +402,8 @@ export const en: TranslationDictionary = {
     title: "Your scheme matches",
     subtitle:
       "Illustrative results based on your answers. Confirm final eligibility with the responsible department.",
+    indicativeBanner:
+      "Indicative guidance only — matching uses summarized catalog rules and is not an official government sanction. Always confirm final criteria on the responsible portal.",
     editAnswers: "Edit answers",
     likelyTitle: "Likely eligible",
     likelyBadge: "All rules met",

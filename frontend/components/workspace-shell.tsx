@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
@@ -15,42 +14,23 @@ import { useI18n } from "@/components/i18n-provider";
 import { cn } from "@/lib/utils";
 
 const SIDEBAR_CATEGORIES = [
-  { id: "agriculture", code: "A", count: 9 },
+  { id: "agriculture", code: "A", count: 11 },
   { id: "disability", code: "B", count: 4 },
-  { id: "education", code: "C", count: 11 },
+  { id: "education", code: "C", count: 13 },
   { id: "employment", code: "D", count: 5 },
   { id: "business", code: "E", count: 6 },
-  { id: "finance", code: "F", count: 4 },
-  { id: "health", code: "G", count: 5 },
-  { id: "housing", code: "H", count: 3 },
+  { id: "finance", code: "F", count: 5 },
+  { id: "health", code: "G", count: 7 },
+  { id: "housing", code: "H", count: 4 },
   { id: "senior", code: "I", count: 4 },
-  { id: "women", code: "J", count: 9 },
+  { id: "women", code: "J", count: 13 },
 ];
-
-const VISITED_KEY = "schemely_explored_sectors";
 
 export function WorkspaceSidebar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { t } = useI18n();
   const activeCat = searchParams.get("category") || "";
-  const [visited, setVisited] = useState<string[]>([]);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(VISITED_KEY);
-      const parsed: string[] = saved ? JSON.parse(saved) : [];
-      if (activeCat && !parsed.includes(activeCat)) {
-        const next = [...parsed, activeCat];
-        window.localStorage.setItem(VISITED_KEY, JSON.stringify(next));
-        setVisited(next);
-      } else {
-        setVisited(parsed);
-      }
-    } catch {
-      // Ignore storage failures
-    }
-  }, [activeCat]);
 
   const views = [
     {
@@ -82,9 +62,6 @@ export function WorkspaceSidebar() {
       badge: "AI",
     },
   ];
-
-  const exploredCount = visited.length;
-  const pct = Math.min(100, Math.round((exploredCount / 10) * 100));
 
   return (
     <aside
@@ -202,22 +179,14 @@ export function WorkspaceSidebar() {
         </div>
       </div>
 
-      {/* Bottom Explored Progress */}
-      <div className="p-3 border-t border-light-surface-container bg-light-surface-container-low/60 flex flex-col gap-1.5">
-        <div className="flex items-center justify-between font-mono text-[11px] text-light-on-surface-variant">
-          <span>{t.workspace.sectorsExplored}</span>
-          <span className="text-forest-green font-semibold tabular-nums">
-            {exploredCount} / 10
-          </span>
-        </div>
-        <div className="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${pct}%` }}
-            transition={{ duration: 0.4 }}
-            className="h-full rounded-full bg-brand-green"
-          />
-        </div>
+      {/* Bottom Trust & Privacy Links */}
+      <div className="p-3 border-t border-light-surface-container bg-light-surface-container-low/60 flex items-center justify-between gap-2 font-mono text-[11px] text-light-on-surface-variant">
+        <Link href="/about" className="hover:text-forest-green transition-colors">
+          {t.footer.aboutLink}
+        </Link>
+        <Link href="/privacy" className="hover:text-forest-green transition-colors">
+          {t.footer.privacyLink}
+        </Link>
       </div>
     </aside>
   );

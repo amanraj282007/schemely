@@ -21,7 +21,7 @@ export const hi: DeepPartial<TranslationDictionary> = {
     skipToContent: "मुख्य सामग्री पर जाएं",
   },
   workspace: {
-    brandTagline: "नागरिक वर्गीकरण · 60 योजनाएं",
+    brandTagline: "नागरिक वर्गीकरण · 72 योजनाएं",
     platformViews: "प्लेटफ़ॉर्म दृश्य",
     exploreHome: "होम एक्सप्लोर करें",
     visualMap: "विज़ुअल योजना मानचित्र",
@@ -32,7 +32,7 @@ export const hi: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "देखे गए क्षेत्र",
     platformCrumb: "प्लेटफ़ॉर्म",
     homeCrumb: "सभी 10 श्रेणियाँ देखें",
-    searchPlaceholder: "60 योजनाएं खोजें (PM-KISAN, आयुष्मान, छात्रवृत्ति)...",
+    searchPlaceholder: "72 योजनाएं खोजें (PM-KISAN, आयुष्मान, छात्रवृत्ति)...",
     voiceAiShort: "वॉयस AI",
   },
   footer: {
@@ -43,6 +43,8 @@ export const hi: DeepPartial<TranslationDictionary> = {
     transparencyBody:
       "आवेदन करने से पहले आधिकारिक सरकारी पोर्टल पर पात्रता नियम, अंतिम तिथि और आवेदन प्रक्रिया की पुष्टि अवश्य करें।",
     officialLink: "आधिकारिक myScheme पोर्टल",
+    aboutLink: "परिचय एवं कार्यप्रणाली",
+    privacyLink: "गोपनीयता एवं डेटा नीति",
   },
   home: {
     eyebrow: "भारतीय नागरिक योजना खोज",
@@ -75,8 +77,8 @@ export const hi: DeepPartial<TranslationDictionary> = {
     catSubtitle: "केंद्रीय मंत्रालयों और राज्य विभागों की कल्याण योजनाएं देखने के लिए एक क्षेत्र चुनें।",
     howEyebrow: "सरल प्रक्रिया",
     howTitle: "Schemely कैसे काम करता है",
-    howSubtitle: "तीन पारदर्शी चरणों में अपनी पात्रता के अनुसार सरकारी योजनाओं की सूची प्राप्त करें।",
-    step1Title: "बोलें या पाँच प्रश्नों के उत्तर दें",
+    howSubtitle: "चार पारदर्शी चरणों में अपनी पात्रता के अनुसार सरकारी योजनाओं की सूची प्राप्त करें।",
+    step1Title: "कोई क्षेत्र चुनें या बोलकर बताएं",
     step1Body: "बिना संवेदनशील आईडी नंबर दिए अपने राज्य, उम्र, व्यवसाय और परिवार से जुड़ी बुनियादी जानकारी साझा करें।",
     step2Title: "व्यक्तिगत सुझाव देखें",
     step2Body: "अपनी प्रोफ़ाइल से मेल खाने वाली केंद्र व राज्य की योजनाएं और हर नियम की सरल व्याख्या देखें।",
@@ -140,7 +142,7 @@ export const hi: DeepPartial<TranslationDictionary> = {
     bento1Title: "सटीक नियम, बिना अनुमान",
     bento1Desc: "हर योजना उम्र, आय, राज्य और श्रेणी के वास्तविक मानदंडों पर जांची जाती है।",
     bento1Dir: "योजना निर्देशिका",
-    bento1Verified: "सत्यापित",
+    bento1Verified: "कैटलॉग नियम",
     bento1Central: "केंद्रीय",
     bento2Eyebrow: "02 · 360° दृष्टिकोण",
     bento2Title: "सभी 10 क्षेत्रों को विज़ुअल देखें",
@@ -187,8 +189,8 @@ export const hi: DeepPartial<TranslationDictionary> = {
         a: "नहीं। Schemely पूरी तरह सत्र-आधारित और गोपनीयता-प्रथम है। आपकी उम्र, राज्य, आय और विवरण बिना किसी पहचान दस्तावेज़ को सहेजे तुरंत जांचे जाते हैं।",
       },
       {
-        q: "Schemely कैसे तय करता है कि मैं किस योजना के लिए पात्र हूँ?",
-        a: "कैटलॉग की प्रत्येक योजना में उम्र, पारिवारिक आय, राज्य, छात्र या किसान जैसे स्पष्ट नियम हैं। हर शर्त को पूर्ण, शेष या अपूर्ण के रूप में दिखाया जाता है।",
+        q: "Schemely कैसे तय करता है कि मैं संभावित रूप से पात्र हूँ या अधिक जानकारी आवश्यक है?",
+        a: "कैटलॉग की प्रत्येक योजना में उम्र, पारिवारिक आय, राज्य, छात्र या किसान जैसे स्पष्ट नियम हैं। सभी शर्तें पूर्ण होने पर संभावित पात्र और कोई जानकारी शेष होने पर अधिक जानकारी आवश्यक दिखता है।",
       },
       {
         q: "क्या मैं हिंदी या क्षेत्रीय भारतीय भाषाओं में बोलकर उपयोग कर सकता हूँ?",
@@ -201,7 +203,7 @@ export const hi: DeepPartial<TranslationDictionary> = {
     ],
     watermarkLeft: "Schemely — नागरिक कल्याण वर्गीकरण एवं पारदर्शी पात्रता इंजन",
     watermarkRightPrefix: "10 श्रेणियाँ · 11 भाषाएं ·",
-    watermarkRightSuffix: "सत्यापित कैटलॉग योजनाएं",
+    watermarkRightSuffix: "कैटलॉग योजनाएं",
   },
   categories: {
     agriculture: "कृषि एवं किसान",
@@ -268,7 +270,7 @@ export const hi: DeepPartial<TranslationDictionary> = {
     officialRefs: "आधिकारिक संदर्भ",
     verifyHeading: "आधिकारिक पोर्टल पर पुष्टि करें",
     verifyNote: "Schemely सीधे आवेदन स्वीकार नहीं करता। अंतिम पात्रता की पुष्टि आधिकारिक सरकारी पोर्टल पर करें।",
-    lastVerified: "अंतिम सत्यापन",
+    lastVerified: "कैटलॉग समीक्षा तिथि",
     pendingVerification: "सत्यापन लंबित",
     openPortal: "आवेदन पोर्टल खोलें",
     visitReference: "आधिकारिक संदर्भ देखें",
@@ -337,6 +339,7 @@ export const hi: DeepPartial<TranslationDictionary> = {
       female: "महिला",
       male: "पुरुष",
       non_binary: "नॉन-बाइनरी",
+      prefer_not_to_say: "नहीं बताना चाहते",
       other: "अन्य",
       rural: "ग्रामीण",
       urban: "शहरी",
@@ -368,6 +371,8 @@ export const hi: DeepPartial<TranslationDictionary> = {
     eyebrow: "व्यक्तिगत सुझाव",
     title: "आपके लिए उपयुक्त योजनाएं",
     subtitle: "आपके उत्तरों पर आधारित परिणाम। अंतिम पुष्टि संबंधित विभाग से करें।",
+    indicativeBanner:
+      "केवल सांकेतिक मार्गदर्शन — यह जांच संक्षिप्त कैटलॉग नियमों पर आधारित है और आधिकारिक स्वीकृति नहीं है। अंतिम पात्रता की पुष्टि संबंधित सरकारी पोर्टल पर करें।",
     editAnswers: "उत्तर बदलें",
     likelyTitle: "संभावित रूप से पात्र",
     likelyBadge: "सभी नियम पूरे",

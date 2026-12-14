@@ -7,11 +7,11 @@ export function sections(states: string[]): { title: string; questions: Question
   return [
     { title: "Personal details", questions: [
       { key: "age", label: "Age in years", type: "number", min: 0, max: 120, required: true },
-      select("gender", "Gender", ["female", "male", "non_binary", "other"], undefined, true),
+      select("gender", "Gender", ["female", "male", "non_binary", "prefer_not_to_say", "other"], undefined, true),
       select("state", "State or union territory", states, undefined, true),
       { key: "district", label: "District", type: "text", required: false },
       select("residence", "Residence", ["rural", "urban"], undefined, true),
-      select("occupation", "Occupation", ["farmer", "student", "business", "worker", "homemaker", "retired", "other"], undefined, true),
+      select("occupation", "Occupation", ["farmer", "student", "business", "worker", "homemaker", "retired", "unemployed", "other"], undefined, true),
     ] },
     { title: "Economic details", questions: [
       { key: "income", label: "Annual household income (INR)", type: "number", min: 0, max: 1000000000, required: true },

@@ -20,7 +20,7 @@ export const te: DeepPartial<TranslationDictionary> = {
     closeMenu: "మెనూ మూసివేయండి",
   },
   workspace: {
-    brandTagline: "పౌర వర్గీకరణ · 60 పథకాలు",
+    brandTagline: "పౌర వర్గీకరణ · 72 పథకాలు",
     platformViews: "ప్లాట్‌ఫారమ్ వీక్షణలు",
     exploreHome: "హోమ్ అన్వేషించండి",
     visualMap: "విజువల్ స్కీమ్ మ్యాప్",
@@ -31,7 +31,7 @@ export const te: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "చూసిన రంగాలు",
     platformCrumb: "ప్లాట్‌ఫారమ్",
     homeCrumb: "అన్ని 10 వర్గాలు చూడండి",
-    searchPlaceholder: "60 పథకాలను వెతకండి (PM-KISAN, ఆయుష్మాన్, స్కాలర్‌షిప్)...",
+    searchPlaceholder: "72 పథకాలను వెతకండి (PM-KISAN, ఆయుష్మాన్, స్కాలర్‌షిప్)...",
     voiceAiShort: "వాయిస్ AI",
   },
   footer: {
@@ -124,7 +124,7 @@ export const te: DeepPartial<TranslationDictionary> = {
     bento1Title: "ఖచ్చితమైన నియమాలు, అంచనా లేదు",
     bento1Desc: "ప్రతి పథకం వయసు, ఆదాయం, రాష్ట్రం మరియు వర్గ నియమాల ప్రకారం తనిఖీ అవుతుంది.",
     bento1Dir: "పథక డైరెక్టరీ",
-    bento1Verified: "ధృవీకరించబడింది",
+    bento1Verified: "కేటలాగ్ నియమాలు",
     bento1Central: "కేంద్రం",
     bento2Eyebrow: "02 · 360° దృక్కోణం",
     bento2Title: "అన్ని 10 రంగాలను దృశ్యమానంగా చూడండి",

@@ -87,7 +87,7 @@ export function HomeView({
                   {t.home.liveTag}
                 </span>
                 <span className="font-mono text-mono-sm text-forest-green">
-                  {totalSchemes || 60} {t.home.schemesUpper} · {categories.length || 10} {t.home.sectorsUpper} · 11 {t.home.languagesUpper}
+                  {totalSchemes || 72} {t.home.schemesUpper} · {categories.length || 10} {t.home.sectorsUpper} · 11 {t.home.languagesUpper}
                 </span>
               </div>
             </HeroEntrance>
@@ -101,7 +101,7 @@ export function HomeView({
             {/* Cycling Action Strip inspired by CompassMap */}
             <HeroEntrance delay={0.1}>
               <div className="flex flex-wrap items-center gap-2 font-headline text-title-md md:text-title-lg text-forest-green">
-                <span>{t.home.stopGuessing}</span>
+                <span>{t.home.stopGuessing}</span>{" "}
                 <CyclingAccentWord words={t.home.cyclingWords} />
               </div>
             </HeroEntrance>

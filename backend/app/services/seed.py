@@ -124,11 +124,38 @@ SCHEME_DOCS = {
     "pm-jay": [
         "PM-JAY / SECC family eligibility ID or Ration Card",
         "Government identity proof of patient at empanelled hospital",
+        "Pre-authorisation & Arogya Mitra verification at hospital helpdesk",
     ],
     "udid-card": [
         "Disability assessment certificate from notified Medical Authority",
         "Identity & address proof + recent passport photograph",
     ],
+}
+SCHEME_PROCESS = {
+    "pm-kisan": "Visit pmkisan.gov.in (Farmers Corner → New Farmer Registration), verify Aadhaar + mobile OTP, submit land Khata/Khatauni details, and complete mandatory e-KYC (PM-KISAN excludes institutional landholders and income-tax payers).",
+    "pm-jay": "Check family eligibility at beneficiary.nha.gov.in using mobile/ration card/SECC ID, visit any empanelled public or private hospital's Arogya Mitra desk with photo ID, and obtain cashless pre-authorisation before treatment.",
+    "pmay-g": "Confirm SECC 2011 / Awaas+ household priority status at your Gram Panchayat or pmayg.nic.in, submit Aadhaar-linked bank details and job card, and receive instalments across plinth, lintel, and roof geo-tagged stages.",
+    "pmay-u": "Apply online at pmaymis.gov.in or your Urban Local Body (ULB) ward office under BLC/AHP/ISS vertical with non-pucca/income proof and Aadhaar KYC.",
+    "csss": "Register on scholarships.gov.in (NSP OTR), verify Class 12 board top-20 percentile merit & college admission details, upload annual family income certificate, and await institute + state nodal verification.",
+    "pm-vidyalaxmi": "Obtain admission to a listed Quality Higher Education Institution (QHEI), apply through the unified pmvidyalaxmi.co.in portal across participating banks, and upload family income proof if claiming 3 percent interest subvention.",
+    "nats": "Register on nats.education.gov.in as a student after graduation or diploma, complete institutional verification, and apply to posted industrial/public apprenticeship vacancies for monthly DBT stipend.",
+    "mudra": "Prepare a simple micro-enterprise project estimate, apply at udyamimitra.in or a scheduled commercial bank / NBFC branch under Shishu (up to ₹50k), Kishore, or Tarun categories with no collateral.",
+    "sukanya": "Open a Sukanya Samriddhi Account for a girl child below age 10 at any India Post office or authorised bank branch with the girl's birth certificate and parent/guardian KYC + minimum ₹250 initial deposit.",
+    "pm-surya-ghar": "Register with your electricity consumer number on pmsuryaghar.gov.in, apply for DISCOM feasibility approval, install rooftop solar through an empanelled vendor, and claim DBT subsidy post net-meter inspection.",
+    "udid-card": "Submit online registration at swavlambancard.gov.in with identity proof and medical records, schedule assessment at your district government hospital medical board, and download your digital UDID card.",
+}
+
+CATEGORY_PROCESS = {
+    "agriculture": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
+    "education": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
+    "health": "Verify household eligibility on the official health portal using Ration/SECC ID, and present valid photo ID at an empanelled hospital helpdesk for cashless or reimbursement coverage.",
+    "women": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
+    "employment": "Register on the designated skill or employment portal with educational/trade certificates and Aadhaar KYC to enrol in verified training batches or paid placements.",
+    "business": "Prepare a basic enterprise plan (or Udyam registration) and submit via the official credit portal or participating public sector bank / CSC centre.",
+    "housing": "Submit household income and housing status verification through your Gram Panchayat, Municipal Body, or designated housing portal for geo-tagged stage release.",
+    "senior": "Submit age proof (60+/70+/80+) and income/pension declaration at your local Panchayat, Municipality, Bank, or Post Office branch along with KYC.",
+    "disability": "Upload your UDID card / medical disability certificate and household income proof on the official empowerment portal or district social welfare office.",
+    "finance": "Visit your bank branch, Business Correspondent (Bank Mitra), or Post Office with Aadhaar/KYC and nominee details to activate micro-insurance or savings enrolment.",
 }
 DEFAULT_SEED = Path(__file__).resolve().parents[3] / "database" / "seed_data" / "catalog.tsv"
 
@@ -174,9 +201,8 @@ def seed(db: Session, path: Path = DEFAULT_SEED):
             scheme.level = "state" if state else "central"
             scheme.featured = featured == "1"
             scheme.demo = True
-            scheme.application_process = (
-                "Open the official reference and locate the current scheme guidance. "
-                "Confirm the application window, required documents and submission channel with the responsible department."
+            scheme.application_process = SCHEME_PROCESS.get(
+                scheme_id, CATEGORY_PROCESS[category]
             )
             expressions = ([f"state={state}"] if state else []) + rules.split(";")
             replace_changed(scheme, "rules", Rule, [rule_record(expression) for expression in expressions])
@@ -185,7 +211,7 @@ def seed(db: Session, path: Path = DEFAULT_SEED):
             replace_changed(scheme, "sources", Source, [{
                 "url": url,
                 "application_url": url,
-                "verification_status": "Official government portal reference",
+                "verification_status": "Official portal reference · Catalog rule summary",
                 "last_verified": LAST_VERIFIED_DATE,
             }])
     db.flush()

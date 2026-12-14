@@ -435,6 +435,7 @@ def extract_profile_from_text(text: str) -> tuple[dict[str, Any], str | None]:
         extracted["occupation"] = "retired"
         extracted["employment"] = "retired"
     elif any(w in lower for w in ("unemployed", "jobless", "looking for job", "बेरोजगार")):
+        extracted["occupation"] = "unemployed"
         extracted["employment"] = "unemployed"
     elif any(w in lower for w in ("worker", "artisan", "craftsman", "mazdoor", "labour", "मजदूर", "కార్మికుడు")):
         extracted["occupation"] = "worker"

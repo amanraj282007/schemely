@@ -18,7 +18,7 @@ export const mr: DeepPartial<TranslationDictionary> = {
     languageLabel: "भाषा",
   },
   workspace: {
-    brandTagline: "नागरिक वर्गीकरण · 60 योजना",
+    brandTagline: "नागरिक वर्गीकरण · 72 योजना",
     platformViews: "प्लॅटफॉर्म दृश्ये",
     exploreHome: "होम पहा",
     visualMap: "व्हिज्युअल योजना नकाशा",
@@ -29,7 +29,7 @@ export const mr: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "पाहिलेली क्षेत्रे",
     platformCrumb: "प्लॅटफॉर्म",
     homeCrumb: "सर्व 10 श्रेण्या पहा",
-    searchPlaceholder: "60 योजना शोधा (PM-KISAN, आयुष्मान, शिष्यवृत्ती)...",
+    searchPlaceholder: "72 योजना शोधा (PM-KISAN, आयुष्मान, शिष्यवृत्ती)...",
     voiceAiShort: "व्हॉइस AI",
   },
   home: {
@@ -94,7 +94,7 @@ export const mr: DeepPartial<TranslationDictionary> = {
     bento1Title: "अचूक नियम, अंदाज नाही",
     bento1Desc: "प्रत्येक योजना वय, उत्पन्न, राज्य आणि श्रेणीच्या अटींवर तपासली जाते.",
     bento1Dir: "योजना निर्देशिका",
-    bento1Verified: "सत्यापित",
+    bento1Verified: "कॅटलॉग नियम",
     bento1Central: "केंद्र",
     bento2Eyebrow: "02 · 360° दृष्टीकोन",
     bento2Title: "सर्व 10 क्षेत्रे नकाशावर पहा",

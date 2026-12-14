@@ -26,10 +26,10 @@ import { cn } from "@/lib/utils";
 
 const CATEGORY_LETTERS: Record<string, string> = {
   agriculture: "A",
-  business: "B",
-  disability: "C",
-  education: "D",
-  employment: "E",
+  disability: "B",
+  education: "C",
+  employment: "D",
+  business: "E",
   finance: "F",
   health: "G",
   housing: "H",
@@ -350,7 +350,31 @@ export function SchemeMarquee({ schemes }: { schemes: Scheme[] }) {
   const { t } = useI18n();
   if (!schemes.length) return null;
   const display = schemes.slice(0, 14);
-  const doubled = [...display, ...display];
+
+  const renderTrack = (duplicate: boolean) =>
+    display.map((scheme, idx) => (
+      <Link
+        key={`${scheme.id}-${duplicate ? "dup" : "orig"}-${idx}`}
+        href={`/schemes/${scheme.id}`}
+        tabIndex={duplicate ? -1 : undefined}
+        aria-hidden={duplicate ? true : undefined}
+        className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low hover:border-brand-green hover:bg-green-container/40 transition-colors shrink-0"
+      >
+        <span
+          className={cn(
+            "w-2 h-2 rounded-full",
+            scheme.level === "central" ? "bg-brand-green" : "bg-saffron"
+          )}
+          aria-hidden="true"
+        />
+        <span className="font-label text-label-md text-forest-green whitespace-nowrap">
+          {scheme.name}
+        </span>
+        <span className="font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap">
+          {scheme.state || t.home.marqueeCentral}
+        </span>
+      </Link>
+    ));
 
   return (
     <div
@@ -358,27 +382,10 @@ export function SchemeMarquee({ schemes }: { schemes: Scheme[] }) {
       aria-label="Popular government welfare schemes ticker"
     >
       <div className="animate-marquee flex items-center gap-4">
-        {doubled.map((scheme, idx) => (
-          <Link
-            key={`${scheme.id}-${idx}`}
-            href={`/schemes/${scheme.id}`}
-            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low hover:border-brand-green hover:bg-green-container/40 transition-colors shrink-0"
-          >
-            <span
-              className={cn(
-                "w-2 h-2 rounded-full",
-                scheme.level === "central" ? "bg-brand-green" : "bg-saffron"
-              )}
-              aria-hidden="true"
-            />
-            <span className="font-label text-label-md text-forest-green whitespace-nowrap">
-              {scheme.name}
-            </span>
-            <span className="font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap">
-              {scheme.state || t.home.marqueeCentral}
-            </span>
-          </Link>
-        ))}
+        {renderTrack(false)}
+        <div aria-hidden="true" className="contents">
+          {renderTrack(true)}
+        </div>
       </div>
     </div>
   );
@@ -393,12 +400,17 @@ export function ThreeShowcaseBento({
   const { locale, setLocale, t } = useI18n();
   const sampleSchemes = schemes.slice(0, 3);
   const chips: { code: LocaleCode; word: string; sub: string }[] = [
+    { code: "en", word: "English • Schemes", sub: "English" },
     { code: "hi", word: "हिन्दी • किसान", sub: "Hindi" },
     { code: "te", word: "తెలుగు • రైతు", sub: "Telugu" },
-    { code: "ta", word: "தமிழ் • கல்வி", sub: "Tamil" },
     { code: "kn", word: "ಕನ್ನಡ • ಆರೋಗ್ಯ", sub: "Kannada" },
     { code: "mr", word: "मराठी • महिला", sub: "Marathi" },
+    { code: "ta", word: "தமிழ் • கல்வி", sub: "Tamil" },
     { code: "bn", word: "বাংলা • প্রকল্প", sub: "Bengali" },
+    { code: "ml", word: "മലയാളം • ഭവനം", sub: "Malayalam" },
+    { code: "gu", word: "ગુજરાતી • શિક્ષણ", sub: "Gujarati" },
+    { code: "pa", word: "ਪੰਜਾਬੀ • ਭਲਾਈ", sub: "Punjabi" },
+    { code: "or", word: "ଓଡ଼ିଆ • କୃଷି", sub: "Odia" },
   ];
 
   return (
@@ -579,7 +591,7 @@ export function FourStepStageShowcase({
       badge: t.home.stageBadges[1],
       title: t.home.step2EngineTitle,
       body: t.home.step2EngineBody,
-      stageTitle: `${t.home.stageTitles[1]} (${totalSchemes || 60})`,
+      stageTitle: `${t.home.stageTitles[1]} (${totalSchemes || 72})`,
       stageDesc: t.home.stageDescs[1],
       href: "/profile",
       cta: t.home.ctaPrimary,
@@ -942,7 +954,7 @@ export function WatermarkFooterBand({ totalSchemes }: { totalSchemes: number }) 
           {t.home.watermarkLeft}
         </span>
         <span className="font-mono text-mono-sm text-light-on-surface-variant">
-          {t.home.watermarkRightPrefix} {totalSchemes || 60} {t.home.watermarkRightSuffix}
+          {t.home.watermarkRightPrefix} {totalSchemes || 72} {t.home.watermarkRightSuffix}
         </span>
       </div>
       <div

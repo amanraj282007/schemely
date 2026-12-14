@@ -18,7 +18,7 @@ export const pa: DeepPartial<TranslationDictionary> = {
     languageLabel: "ਭਾਸ਼ਾ",
   },
   workspace: {
-    brandTagline: "ਨਾਗਰਿਕ ਵਰਗੀਕਰਨ · 60 ਸਕੀਮਾਂ",
+    brandTagline: "ਨਾਗਰਿਕ ਵਰਗੀਕਰਨ · 72 ਸਕੀਮਾਂ",
     platformViews: "ਪਲੇਟਫਾਰਮ ਦ੍ਰਿਸ਼",
     exploreHome: "ਹੋਮ ਦੇਖੋ",
     visualMap: "ਵਿਜ਼ੂਅਲ ਸਕੀਮ ਨਕਸ਼ਾ",
@@ -29,7 +29,7 @@ export const pa: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "ਦੇਖੇ ਗਏ ਖੇਤਰ",
     platformCrumb: "ਪਲੇਟਫਾਰਮ",
     homeCrumb: "ਸਾਰੀਆਂ 10 ਸ਼੍ਰੇਣੀਆਂ ਦੇਖੋ",
-    searchPlaceholder: "60 ਸਕੀਮਾਂ ਖੋਜੋ (PM-KISAN, ਆਯੁਸ਼ਮਾਨ, ਵਜ਼ੀਫ਼ਾ)...",
+    searchPlaceholder: "72 ਸਕੀਮਾਂ ਖੋਜੋ (PM-KISAN, ਆਯੁਸ਼ਮਾਨ, ਵਜ਼ੀਫ਼ਾ)...",
     voiceAiShort: "ਵੌਇਸ AI",
   },
   home: {
@@ -94,7 +94,7 @@ export const pa: DeepPartial<TranslationDictionary> = {
     bento1Title: "ਅਸਲੀ ਨਿਯਮ, ਕੋਈ ਅੰਦਾਜ਼ਾ ਨਹੀਂ",
     bento1Desc: "ਹਰ ਸਕੀਮ ਉਮਰ, ਆਮਦਨ, ਰਾਜ ਅਤੇ ਸ਼੍ਰੇਣੀ ਦੀਆਂ ਸ਼ਰਤਾਂ 'ਤੇ ਪਰਖੀ ਜਾਂਦੀ ਹੈ।",
     bento1Dir: "ਸਕੀਮ ਡਾਇਰੈਕਟਰੀ",
-    bento1Verified: "ਪ੍ਰਮਾਣਿਤ",
+    bento1Verified: "ਕੈਟਾਲਾਗ ਨਿਯਮ",
     bento1Central: "ਕੇਂਦਰ",
     bento2Eyebrow: "02 · 360° ਦ੍ਰਿਸ਼ਟੀਕੋਣ",
     bento2Title: "ਸਾਰੇ 10 ਖੇਤਰ ਵਿਜ਼ੂਅਲ ਦੇਖੋ",

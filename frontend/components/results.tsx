@@ -148,6 +148,13 @@ export function Dashboard({
               <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
                 {t.results.subtitle}
               </p>
+              <div
+                role="note"
+                className="mt-1 inline-flex items-start gap-2 rounded-lg border border-saffron/50 bg-saffron-container/45 px-gutter-md py-gutter-sm font-body text-body-sm text-forest-green"
+              >
+                <CircleHelp className="w-4 h-4 text-on-saffron-container shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{t.results.indicativeBanner}</span>
+              </div>
             </div>
 
             <Button

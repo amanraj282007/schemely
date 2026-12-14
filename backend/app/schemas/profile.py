@@ -9,11 +9,11 @@ class Profile(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     age: Annotated[int, Field(ge=0, le=120)] | None = None
-    gender: Literal["female", "male", "non_binary", "other"] | None = None
+    gender: Literal["female", "male", "non_binary", "prefer_not_to_say", "other"] | None = None
     state: str | None = None
     district: Annotated[str, Field(max_length=100)] | None = None
     residence: Literal["rural", "urban"] | None = None
-    occupation: Literal["farmer", "student", "business", "worker", "homemaker", "retired", "other"] | None = None
+    occupation: Literal["farmer", "student", "business", "worker", "homemaker", "retired", "unemployed", "other"] | None = None
     income: Annotated[int, Field(ge=0, le=1_000_000_000)] | None = None
     employment: Literal["employed", "self_employed", "unemployed", "retired", "not_seeking"] | None = None
     bpl: bool | None = None

@@ -18,7 +18,7 @@ export const orDict: DeepPartial<TranslationDictionary> = {
     languageLabel: "ଭାଷା",
   },
   workspace: {
-    brandTagline: "ନାଗରିକ ବର୍ଗୀକରଣ · 60 ଯୋଜନା",
+    brandTagline: "ନାଗରିକ ବର୍ଗୀକରଣ · 72 ଯୋଜନା",
     platformViews: "ପ୍ଲାଟଫର୍ମ ଦୃଶ୍ୟ",
     exploreHome: "ହୋମ୍ ଦେଖନ୍ତୁ",
     visualMap: "ଭିଜୁଆଲ୍ ଯୋଜନା ମାନଚିତ୍ର",
@@ -29,7 +29,7 @@ export const orDict: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "ଦେଖିଥିବା କ୍ଷେତ୍ର",
     platformCrumb: "ପ୍ଲାଟଫର୍ମ",
     homeCrumb: "ସମସ୍ତ 10 ବର୍ଗ ଦେଖନ୍ତୁ",
-    searchPlaceholder: "60 ଯୋଜନା ଖୋଜନ୍ତୁ (PM-KISAN, ଆୟୁଷ୍ମାନ, ବୃତ୍ତି)...",
+    searchPlaceholder: "72 ଯୋଜନା ଖୋଜନ୍ତୁ (PM-KISAN, ଆୟୁଷ୍ମାନ, ବୃତ୍ତି)...",
     voiceAiShort: "ଭଏସ୍ AI",
   },
   home: {
@@ -94,7 +94,7 @@ export const orDict: DeepPartial<TranslationDictionary> = {
     bento1Title: "ସଠିକ୍ ନିୟମ, ଅନୁମାନ ନୁହେଁ",
     bento1Desc: "ପ୍ରତ୍ୟେକ ଯୋଜନା ବୟସ, ଆୟ, ରାଜ୍ୟ ଓ ବର୍ଗ ନିୟମରେ ଯାଞ୍ଚ ହୁଏ।",
     bento1Dir: "ଯୋଜନା ତାଲିକା",
-    bento1Verified: "ଯାଞ୍ଚିତ",
+    bento1Verified: "କ୍ୟାଟାଲଗ୍ ନିୟମ",
     bento1Central: "କେନ୍ଦ୍ର",
     bento2Eyebrow: "02 · 360° ଦୃଷ୍ଟିକୋଣ",
     bento2Title: "ସମସ୍ତ 10 କ୍ଷେତ୍ର ଭିଜୁଆଲ୍ ଦେଖନ୍ତୁ",

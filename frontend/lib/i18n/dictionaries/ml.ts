@@ -18,7 +18,7 @@ export const ml: DeepPartial<TranslationDictionary> = {
     languageLabel: "ഭാഷ",
   },
   workspace: {
-    brandTagline: "പൗര വർഗ്ഗീകരണം · 60 പദ്ധതികൾ",
+    brandTagline: "പൗര വർഗ്ഗീകരണം · 72 പദ്ധതികൾ",
     platformViews: "പ്ലാറ്റ്‌ഫോം കാഴ്ചകൾ",
     exploreHome: "ഹോം കാണുക",
     visualMap: "വിഷ്വൽ പദ്ധതി മാപ്പ്",
@@ -29,7 +29,7 @@ export const ml: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "കണ്ട മേഖലകൾ",
     platformCrumb: "പ്ലാറ്റ്‌ഫോം",
     homeCrumb: "എല്ലാ 10 വിഭാഗങ്ങളും കാണുക",
-    searchPlaceholder: "60 പദ്ധതികൾ തിരയുക (PM-KISAN, ആയുഷ്മാൻ, സ്കോളർഷിപ്പ്)...",
+    searchPlaceholder: "72 പദ്ധതികൾ തിരയുക (PM-KISAN, ആയുഷ്മാൻ, സ്കോളർഷിപ്പ്)...",
     voiceAiShort: "വോയ്‌സ് AI",
   },
   home: {
@@ -94,7 +94,7 @@ export const ml: DeepPartial<TranslationDictionary> = {
     bento1Title: "കൃത്യമായ നിയമങ്ങൾ, ഊഹമല്ല",
     bento1Desc: "ഓരോ പദ്ധതിയും പ്രായം, വരുമാനം, സംസ്ഥാനം, വിഭാഗം എന്നിവ അനുസരിച്ച് പരിശോധിക്കുന്നു.",
     bento1Dir: "പദ്ധതി പട്ടിക",
-    bento1Verified: "സ്ഥിരീകരിച്ചത്",
+    bento1Verified: "കാറ്റലോഗ് നിയമങ്ങൾ",
     bento1Central: "കേന്ദ്രം",
     bento2Eyebrow: "02 · 360° കാഴ്ച",
     bento2Title: "എല്ലാ 10 മേഖലകളും ദൃശ്യമായി കാണൂ",

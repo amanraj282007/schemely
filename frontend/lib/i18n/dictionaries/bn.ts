@@ -18,7 +18,7 @@ export const bn: DeepPartial<TranslationDictionary> = {
     languageLabel: "ভাষা",
   },
   workspace: {
-    brandTagline: "নাগরিক শ্রেণিবিন্যাস · 60টি প্রকল্প",
+    brandTagline: "নাগরিক শ্রেণিবিন্যাস · 72টি প্রকল্প",
     platformViews: "প্ল্যাটফর্ম ভিউ",
     exploreHome: "হোম দেখুন",
     visualMap: "ভিজ্যুয়াল স্কিম ম্যাপ",
@@ -94,7 +94,7 @@ export const bn: DeepPartial<TranslationDictionary> = {
     bento1Title: "সঠিক নিয়ম, অনুমান নয়",
     bento1Desc: "প্রতিটি প্রকল্প বয়স, আয়, রাজ্য ও শ্রেণির নির্দিষ্ট নিয়মে যাচাই হয়।",
     bento1Dir: "প্রকল্প তালিকা",
-    bento1Verified: "যাচাইকৃত",
+    bento1Verified: "ক্যাটালগ নিয়ম",
     bento1Central: "কেন্দ্র",
     bento2Eyebrow: "02 · 360° দৃষ্টিকোণ",
     bento2Title: "সব 10টি খাত ভিজ্যুয়ালি দেখুন",
