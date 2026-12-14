@@ -62,6 +62,8 @@ def schemes(
     order = [Scheme.name.desc() if sort == "name_desc" else Scheme.name, Scheme.id]
     if sort == "featured":
         order.insert(0, Scheme.featured.desc())
+    if state:
+        order.insert(0, Scheme.state.is_(None))
     total = db.scalar(select(func.count()).select_from(Scheme).where(*filters))
     query = select(Scheme).where(*filters).order_by(*order).offset((page - 1) * page_size).limit(page_size)
     return {"items": db.scalars(query).all(), "total": total, "page": page, "page_size": page_size}
