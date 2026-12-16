@@ -9,7 +9,7 @@ export function SiteFooter() {
   const { t } = useI18n();
 
   return (
-    <footer className="bg-pure-white border-t border-light-outline-variant pt-section-sm pb-24">
+    <footer className="bg-pure-white/90 backdrop-blur-sm border-t border-light-outline-variant pt-section-sm pb-24 transition-colors">
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl">
           <div className="md:col-span-5 flex flex-col gap-gutter-md">

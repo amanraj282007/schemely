@@ -94,7 +94,7 @@ export function HeroCarousel3D({
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative bg-pure-white rounded-xl border border-light-outline-variant p-gutter-md md:p-gutter-lg shadow-sm overflow-hidden"
+      className="relative bg-pure-white/90 backdrop-blur-md rounded-2xl border border-light-outline-variant p-gutter-md md:p-gutter-lg shadow-md overflow-hidden"
     >
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-gutter-sm border-b border-light-surface-container">
@@ -423,7 +423,7 @@ export function ThreeShowcaseBento({
       <motion.div
         whileHover={{ y: -3 }}
         transition={{ duration: 0.18 }}
-        className="bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md"
+        className="bg-pure-white/95 backdrop-blur-sm rounded-2xl border border-light-outline-variant p-gutter-lg shadow-sm hover:shadow-md flex flex-col justify-between gap-gutter-md"
       >
         <div className="flex flex-col gap-1">
           <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
@@ -469,7 +469,7 @@ export function ThreeShowcaseBento({
       <motion.div
         whileHover={{ y: -3 }}
         transition={{ duration: 0.18 }}
-        className="bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md"
+        className="bg-pure-white/95 backdrop-blur-sm rounded-2xl border border-light-outline-variant p-gutter-lg shadow-sm hover:shadow-md flex flex-col justify-between gap-gutter-md"
       >
         <div className="flex flex-col gap-1">
           <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
@@ -520,7 +520,7 @@ export function ThreeShowcaseBento({
       <motion.div
         whileHover={{ y: -3 }}
         transition={{ duration: 0.18 }}
-        className="bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md"
+        className="bg-pure-white/95 backdrop-blur-sm rounded-2xl border border-light-outline-variant p-gutter-lg shadow-sm hover:shadow-md flex flex-col justify-between gap-gutter-md"
       >
         <div className="flex flex-col gap-1">
           <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
@@ -677,7 +677,7 @@ export function FourStepStageShowcase({
       </div>
 
       {/* Synced Right Stage */}
-      <div className="lg:col-span-7 bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-sm flex flex-col justify-between gap-gutter-lg min-h-72">
+      <div className="lg:col-span-7 bg-pure-white/95 backdrop-blur-md rounded-2xl border border-light-outline-variant p-gutter-lg md:p-gutter-xl shadow-lg flex flex-col justify-between gap-gutter-lg min-h-72">
         <AnimatePresence mode="wait">
           <motion.div
             key={current.num}
@@ -967,7 +967,7 @@ export function WatermarkFooterBand({ totalSchemes }: { totalSchemes: number }) 
       </div>
       <div
         aria-hidden="true"
-        className="text-center font-display font-bold tracking-tight text-forest-green/[0.06] leading-none"
+        className="text-center font-display font-bold tracking-tight text-forest-green/[0.06] dark:text-[#ECF4EF]/[0.06] leading-none"
         style={{ fontSize: "clamp(4.5rem, 15vw, 13rem)" }}
       >
         Schemely

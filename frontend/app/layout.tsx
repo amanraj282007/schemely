@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Alata, Instrument_Sans, Red_Hat_Mono } from "next/font/google";
+import { Alata, Fraunces, Instrument_Sans, Red_Hat_Mono } from "next/font/google";
+import { ThemeProvider } from "@/components/theme-provider";
 import { I18nProvider } from "@/components/i18n-provider";
 import { MotionProvider } from "@/components/motion";
 import { WorkspaceSidebar } from "@/components/workspace-shell";
@@ -8,6 +9,13 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FloatingAssistantButton } from "@/components/floating-assistant";
 import "./globals.css";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
 
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
@@ -45,9 +53,15 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${instrumentSans.variable} ${alata.variable} ${redHatMono.variable}`}
+      suppressHydrationWarning
+      className={`${fraunces.variable} ${instrumentSans.variable} ${alata.variable} ${redHatMono.variable}`}
     >
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('schemely_theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}})();`,
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -59,24 +73,26 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-editorial-grid text-light-on-surface font-body antialiased selection:bg-green-container selection:text-on-green-container">
-        <I18nProvider>
-          <MotionProvider>
-            <div className="min-h-screen flex">
-              <Suspense fallback={<div className="hidden lg:block w-64 shrink-0 border-r border-light-outline-variant bg-pure-white" />}>
-                <WorkspaceSidebar />
-              </Suspense>
-              <div className="flex-1 min-w-0 flex flex-col">
-                <SiteHeader />
-                <main id="main" className="flex-1 min-w-0">
-                  {children}
-                </main>
-                <SiteFooter />
+      <body className="bg-editorial-grid text-light-on-surface font-body antialiased selection:bg-green-container selection:text-on-green-container transition-colors duration-200">
+        <ThemeProvider>
+          <I18nProvider>
+            <MotionProvider>
+              <div className="min-h-screen flex">
+                <Suspense fallback={null}>
+                  <WorkspaceSidebar />
+                </Suspense>
+                <div className="flex-1 min-w-0 flex flex-col">
+                  <SiteHeader />
+                  <main id="main" className="flex-1 min-w-0">
+                    {children}
+                  </main>
+                  <SiteFooter />
+                </div>
+                <FloatingAssistantButton />
               </div>
-              <FloatingAssistantButton />
-            </div>
-          </MotionProvider>
-        </I18nProvider>
+            </MotionProvider>
+          </I18nProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

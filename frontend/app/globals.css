@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-forest-green: #123C32;
   --color-brand-green: #237A57;
@@ -63,7 +65,7 @@
   --spacing-section-lg: 80px;
   --spacing-page-margin: 24px;
 
-  --font-display: var(--font-instrument-sans), "Instrument Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", sans-serif;
+  --font-display: var(--font-fraunces), "Fraunces", var(--font-instrument-sans), "Instrument Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", Georgia, serif;
   --font-headline: var(--font-instrument-sans), "Instrument Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", sans-serif;
   --font-title: var(--font-instrument-sans), "Instrument Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", sans-serif;
   --font-body: var(--font-alata), "Alata", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Bengali", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", sans-serif;
@@ -165,6 +167,95 @@
   }
 }
 
+/* Deep-botanical dark mode (KhetSetu-inspired emerald obsidian + warm saffron) */
+html.dark {
+  color-scheme: dark;
+}
+
+:where(html.dark, .dark-section) {
+  --color-light-background: #08150f;
+  --color-light-on-background: #ecf4ef;
+  --color-light-surface: #08150f;
+  --color-light-surface-dim: #050f0a;
+  --color-light-surface-bright: #122b1e;
+  --color-light-surface-container-lowest: #10261b;
+  --color-light-surface-container-low: #0d1f17;
+  --color-light-surface-container: #142f22;
+  --color-light-surface-container-high: #193a2b;
+  --color-light-surface-container-highest: #1f4735;
+  --color-light-on-surface: #ecf4ef;
+  --color-light-surface-variant: #193829;
+  --color-light-on-surface-variant: #a5c0b2;
+  --color-light-outline: #5e8170;
+  --color-light-outline-variant: rgba(142, 196, 158, 0.24);
+  --color-light-primary: #23835d;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #153e2e;
+  --color-light-on-primary-container: #a7f3d0;
+  --color-light-secondary: #5ad19b;
+  --color-light-secondary-container: #143d2d;
+  --color-light-on-secondary-container: #a7f3d0;
+  --color-green-container: #153e2e;
+  --color-on-green-container: #a7f3d0;
+  --color-saffron-container: #38280d;
+  --color-on-saffron-container: #fde68a;
+  --color-light-error: #f87171;
+  --color-light-error-container: #451619;
+  --color-light-on-error-container: #fecaca;
+  --color-light-inverse-surface: #e8f5ee;
+  --color-light-inverse-on-surface: #0b1c14;
+  --color-light-inverse-primary: #a7f3d0;
+  --color-warm-ivory: #08150f;
+  --color-dark-text: #ecf4ef;
+  --color-forest-green: #164d3c;
+  --color-brand-green: #22845e;
+}
+
+:where(html.dark, .dark-section) .bg-pure-white {
+  background-color: #10261b;
+}
+
+:where(html.dark, .dark-section) .bg-pure-white\/95,
+:where(html.dark, .dark-section) .bg-pure-white\/90,
+:where(html.dark, .dark-section) .bg-pure-white\/85,
+:where(html.dark, .dark-section) .bg-pure-white\/80 {
+  background-color: rgba(16, 38, 27, 0.88);
+}
+
+:where(html.dark, .dark-section) .text-forest-green {
+  color: #edf7f2;
+}
+
+:where(html.dark, .dark-section) .hover\:text-forest-green:hover {
+  color: #ffffff;
+}
+
+:where(html.dark, .dark-section) .text-brand-green {
+  color: #6ee7b7;
+}
+
+:where(html.dark, .dark-section) .hover\:text-brand-green:hover {
+  color: #a7f3d0;
+}
+
+:where(html.dark, .dark-section) .border-forest-green {
+  border-color: rgba(142, 196, 158, 0.5);
+}
+
+:where(html.dark, .dark-section) .border-brand-green {
+  border-color: #34d399;
+}
+
+:where(html.dark, .dark-section) .border-light-surface-container {
+  border-color: rgba(142, 196, 158, 0.16);
+}
+
+:where(html.dark, .dark-section) select,
+:where(html.dark, .dark-section) option {
+  background-color: #10261b;
+  color: #ecf4ef;
+}
+
 .skip-link {
   position: fixed;
   top: 8px;
@@ -200,6 +291,15 @@
     radial-gradient(rgba(18, 60, 50, 0.08) 1px, transparent 1px),
     linear-gradient(to right, rgba(18, 60, 50, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(18, 60, 50, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px, 48px 48px, 48px 48px;
+}
+
+html.dark .bg-editorial-grid {
+  background-color: #08150f;
+  background-image:
+    radial-gradient(rgba(142, 196, 158, 0.09) 1px, transparent 1px),
+    linear-gradient(to right, rgba(142, 196, 158, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(142, 196, 158, 0.035) 1px, transparent 1px);
   background-size: 24px 24px, 48px 48px, 48px 48px;
 }
 

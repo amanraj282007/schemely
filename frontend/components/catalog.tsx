@@ -107,7 +107,7 @@ export function SchemeCard({
     <motion.article
       whileHover={{ y: -2 }}
       transition={{ duration: 0.15 }}
-      className="h-full bg-pure-white rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm hover:border-brand-green transition-colors duration-state-change"
+      className="h-full bg-pure-white/95 backdrop-blur-sm rounded-2xl border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md shadow-sm hover:shadow-lg hover:border-brand-green transition-all duration-state-change"
     >
       <div className="flex flex-col gap-gutter-md">
         <header className="flex items-center justify-between gap-gutter-sm flex-wrap">

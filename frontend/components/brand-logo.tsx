@@ -13,7 +13,7 @@ export function BrandLogo({ size = 36 }: { size?: 32 | 36 }) {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0"
+        className="shrink-0 rounded-[10px] dark:ring-1 dark:ring-[#8EC49E]/35"
       >
         <rect width="36" height="36" rx="10" fill="#123C32" />
         <circle cx="18" cy="18" r="9" stroke="#F4F1E8" strokeWidth="1.75" />

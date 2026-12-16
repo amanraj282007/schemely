@@ -32,6 +32,10 @@ export function WorkspaceSidebar() {
   const { t } = useI18n();
   const activeCat = searchParams.get("category") || "";
 
+  if (pathname === "/") {
+    return null;
+  }
+
   const views = [
     {
       href: "/",

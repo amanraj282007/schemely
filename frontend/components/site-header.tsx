@@ -7,6 +7,7 @@ import { Menu, Mic, Network, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSelector } from "@/components/language-selector";
+import { ThemeToggle } from "@/components/theme-provider";
 import { useI18n } from "@/components/i18n-provider";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ export function SiteHeader() {
     setMenuOpen(false);
   }, [pathname]);
 
+  const isHome = pathname === "/";
   const isExplorer = pathname.startsWith("/schemes");
   const isAssistant = pathname.startsWith("/assistant");
   const isMap = pathname.startsWith("/map");
@@ -47,19 +49,21 @@ export function SiteHeader() {
         {t.nav.skipToContent}
       </a>
 
-      {/* Top Workspace Bar */}
-      <header className="sticky top-0 z-20 bg-pure-white/95 backdrop-blur-sm border-b border-light-outline-variant">
-        <div className="px-gutter-md md:px-gutter-xl h-16 md:h-[68px] flex items-center justify-between gap-gutter-md">
-          {/* Mobile Brand + Desktop Breadcrumb */}
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="lg:hidden">
+      {/* Top Frosted Glass Navbar */}
+      <header className="sticky top-0 z-30 bg-pure-white/85 dark:bg-[#0B1C14]/85 backdrop-blur-xl border-b border-light-outline-variant transition-colors">
+        <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl h-16 md:h-[70px] flex items-center justify-between gap-gutter-md">
+          {/* Brand Logo (always on Home/mobile) + Desktop Subpage Breadcrumb */}
+          <div className="flex items-center gap-4 min-w-0">
+            <div className={isHome ? "block" : "lg:hidden"}>
               <BrandLogo size={32} />
             </div>
-            <div className="hidden lg:flex items-center gap-2 font-mono text-mono-sm text-light-on-surface-variant truncate">
-              <span className="text-forest-green font-semibold">{t.workspace.platformCrumb}</span>
-              <span>/</span>
-              <span className="text-brand-green truncate">{breadcrumb}</span>
-            </div>
+            {!isHome && (
+              <div className="hidden lg:flex items-center gap-2 font-mono text-mono-sm text-light-on-surface-variant truncate">
+                <span className="text-forest-green font-semibold">{t.workspace.platformCrumb}</span>
+                <span>/</span>
+                <span className="text-brand-green truncate">{breadcrumb}</span>
+              </div>
+            )}
           </div>
 
           {/* Center Quick Search Bar (Desktop/Tablet) */}
@@ -91,6 +95,23 @@ export function SiteHeader() {
             >
               {t.nav.exploreSchemes}
             </Link>
+
+            {isHome && (
+              <Link
+                href="/map"
+                className={cn(
+                  "hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-label text-label-md transition-colors",
+                  isMap
+                    ? "bg-green-container text-on-green-container"
+                    : "text-forest-green hover:bg-light-surface-container-low"
+                )}
+              >
+                <Network className="w-3.5 h-3.5 text-brand-green" aria-hidden="true" />
+                <span>{t.workspace.visualMap}</span>
+              </Link>
+            )}
+
+            <ThemeToggle />
 
             <LanguageSelector />
 
