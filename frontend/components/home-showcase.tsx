@@ -60,9 +60,8 @@ export function HeroCarousel3D({
 }) {
   const { t } = useI18n();
   const reduced = useReducedMotion();
-  const items = categories.slice(0, 8);
+  const items = categories.slice(0, 10);
   const count = items.length || 1;
-  const stepAngle = 360 / count;
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -117,21 +116,40 @@ export function HeroCarousel3D({
         </div>
       </div>
 
-      {/* True 3D Carousel Stage — Landscape Citizen Pass Cards */}
+      {/* True 3D Perspective Fan — All 10 Citizen Pass Cards without Edge Intersection */}
       <div
-        className="relative h-56 sm:h-64 flex items-center justify-center select-none my-gutter-sm"
-        style={{ perspective: "1200px" }}
+        className="relative h-56 sm:h-60 flex items-center justify-center select-none my-gutter-sm overflow-hidden"
+        style={{ perspective: "1100px" }}
       >
         <div
-          className="relative w-56 h-44 sm:w-64 sm:h-48 transition-transform duration-700 ease-out"
-          style={{
-            transformStyle: "preserve-3d",
-            transform: `translateZ(-230px) rotateY(${activeIndex === 0 ? 0 : -activeIndex * stepAngle}deg)`,
-          }}
+          className="relative w-56 h-44 sm:w-64 sm:h-48"
+          style={{ transformStyle: "preserve-3d" }}
         >
           {items.map((cat, idx) => {
-            const angle = idx * stepAngle;
-            const isActive = idx === activeIndex;
+            let offset = idx - (activeIndex % count);
+            if (offset > count / 2) offset -= count;
+            if (offset < -count / 2) offset += count;
+
+            const absOff = Math.abs(offset);
+            const isActive = offset === 0;
+            const translateX =
+              offset === 0
+                ? 0
+                : offset === 1
+                  ? 138
+                  : offset === -1
+                    ? -138
+                    : offset * 105;
+            const translateZ =
+              absOff === 0 ? 0 : absOff === 1 ? -90 : absOff === 2 ? -170 : -240;
+            const rotateY =
+              offset === 0 ? 0 : offset === 1 ? -22 : offset === -1 ? 22 : -offset * 16;
+            const scale =
+              absOff === 0 ? 1 : absOff === 1 ? 0.86 : absOff === 2 ? 0.72 : 0.58;
+            const opacity =
+              absOff === 0 ? 1 : absOff === 1 ? 0.92 : absOff === 2 ? 0.42 : 0;
+            const zIndex = absOff === 0 ? 30 : absOff === 1 ? 20 : absOff === 2 ? 10 : 0;
+
             const letter = CATEGORY_LETTERS[cat.id] || String.fromCharCode(65 + idx);
             const catCount = countsByCategory[cat.id] || 0;
             const scene = CATEGORY_SCENES[cat.id] || "support";
@@ -141,6 +159,8 @@ export function HeroCarousel3D({
               <Link
                 key={cat.id}
                 href={`/schemes?category=${encodeURIComponent(cat.id)}`}
+                tabIndex={absOff > 2 ? -1 : undefined}
+                aria-hidden={absOff > 2 ? true : undefined}
                 onClick={(e) => {
                   if (!isActive) {
                     e.preventDefault();
@@ -148,14 +168,18 @@ export function HeroCarousel3D({
                   }
                 }}
                 style={{
-                  transform: `rotateY(${angle}deg) translateZ(230px)`,
-                  backfaceVisibility: "hidden",
+                  transform: `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+                  opacity,
+                  zIndex,
+                  pointerEvents: absOff > 2 ? "none" : "auto",
+                  transition:
+                    "transform 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease",
                 }}
                 className={cn(
-                  "absolute inset-0 rounded-2xl p-4 flex flex-col justify-between border-2 transition-all duration-300 shadow-md overflow-hidden",
+                  "absolute inset-0 rounded-2xl p-4 flex flex-col justify-between border-2 shadow-md overflow-hidden",
                   isActive
                     ? "bg-gradient-to-br from-[#123C32] via-[#194E40] to-[#0D2B23] text-pure-white border-saffron shadow-xl ring-2 ring-saffron/30"
-                    : "bg-pure-white/95 text-forest-green border-light-outline-variant hover:border-brand-green opacity-95"
+                    : "bg-pure-white/95 text-forest-green border-light-outline-variant hover:border-brand-green"
                 )}
               >
                 {/* Top Pill Header */}

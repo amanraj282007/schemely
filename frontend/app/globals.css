@@ -172,7 +172,8 @@ html.dark {
   color-scheme: dark;
 }
 
-:where(html.dark, .dark-section) {
+html.dark,
+.dark-section {
   --color-light-background: #08150f;
   --color-light-on-background: #ecf4ef;
   --color-light-surface: #08150f;
@@ -209,6 +210,11 @@ html.dark {
   --color-dark-text: #ecf4ef;
   --color-forest-green: #164d3c;
   --color-brand-green: #22845e;
+}
+
+html.dark body {
+  background-color: #08150f;
+  color: #ecf4ef;
 }
 
 :where(html.dark, .dark-section) .bg-pure-white {
