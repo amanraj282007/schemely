@@ -117,16 +117,16 @@ export function HeroCarousel3D({
         </div>
       </div>
 
-      {/* True 3D Carousel Stage */}
+      {/* True 3D Carousel Stage — Landscape Citizen Pass Cards */}
       <div
-        className="relative h-64 sm:h-72 flex items-center justify-center select-none my-gutter-sm"
-        style={{ perspective: "1100px" }}
+        className="relative h-56 sm:h-64 flex items-center justify-center select-none my-gutter-sm"
+        style={{ perspective: "1200px" }}
       >
         <div
-          className="relative w-44 h-52 sm:w-48 sm:h-56 transition-transform duration-700 ease-out"
+          className="relative w-56 h-44 sm:w-64 sm:h-48 transition-transform duration-700 ease-out"
           style={{
             transformStyle: "preserve-3d",
-            transform: `translateZ(-215px) rotateY(${activeIndex === 0 ? 0 : -activeIndex * stepAngle}deg)`,
+            transform: `translateZ(-230px) rotateY(${activeIndex === 0 ? 0 : -activeIndex * stepAngle}deg)`,
           }}
         >
           {items.map((cat, idx) => {
@@ -148,54 +148,82 @@ export function HeroCarousel3D({
                   }
                 }}
                 style={{
-                  transform: `rotateY(${angle}deg) translateZ(215px)`,
+                  transform: `rotateY(${angle}deg) translateZ(230px)`,
                   backfaceVisibility: "hidden",
                 }}
                 className={cn(
-                  "absolute inset-0 rounded-xl p-4 flex flex-col justify-between border transition-all duration-300 shadow-md",
+                  "absolute inset-0 rounded-2xl p-4 flex flex-col justify-between border-2 transition-all duration-300 shadow-md overflow-hidden",
                   isActive
-                    ? "bg-forest-green text-pure-white border-saffron/70 shadow-xl ring-2 ring-saffron/30"
-                    : "bg-light-surface-container-low text-forest-green border-light-outline-variant/90 hover:border-brand-green opacity-95"
+                    ? "bg-gradient-to-br from-[#123C32] via-[#194E40] to-[#0D2B23] text-pure-white border-saffron shadow-xl ring-2 ring-saffron/30"
+                    : "bg-pure-white/95 text-forest-green border-light-outline-variant hover:border-brand-green opacity-95"
                 )}
               >
+                {/* Top Pill Header */}
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className={cn(
-                      "px-2 py-0.5 rounded font-mono text-mono-sm font-semibold",
+                      "px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold tracking-wide",
                       isActive
-                        ? "bg-saffron text-light-on-tertiary"
+                        ? "bg-saffron text-[#0B1C14]"
                         : "bg-green-container text-on-green-container"
                     )}
                   >
-                    {letter} · {catCount}
+                    {letter} · {catCount} {t.explorer.schemesWord}
                   </span>
-                  <CitizenIllustration scene={scene} className="w-10 h-10" />
-                </div>
-
-                <div className="flex flex-col gap-1">
                   <span
                     className={cn(
-                      "font-label text-label-sm uppercase tracking-wider",
-                      isActive ? "text-saffron" : "text-brand-green"
+                      "w-2.5 h-2.5 rounded-full",
+                      isActive ? "bg-[#6EE7B7]" : "bg-light-outline-variant"
                     )}
-                  >
-                    {t.home.catEyebrow}
-                  </span>
-                  <span className="font-headline text-title-md leading-snug line-clamp-2">
-                    {label}
-                  </span>
+                    aria-hidden="true"
+                  />
                 </div>
 
-                <div
-                  className={cn(
-                    "inline-flex items-center gap-1 font-label text-label-sm pt-2 border-t",
-                    isActive
-                      ? "border-pure-white/15 text-saffron"
-                      : "border-light-outline-variant/60 text-brand-green"
-                  )}
-                >
-                  <span>{t.explorer.schemeDetails}</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                {/* Landscape Illustrated Medallion + Editorial Title */}
+                <div className="flex items-center gap-3.5 my-1">
+                  <div
+                    className={cn(
+                      "p-1.5 rounded-2xl shrink-0",
+                      isActive
+                        ? "bg-pure-white/15 ring-1 ring-saffron/50"
+                        : "bg-light-surface-container-low border border-light-outline-variant"
+                    )}
+                  >
+                    <CitizenIllustration scene={scene} className="w-12 h-12" />
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span
+                      className={cn(
+                        "font-display font-bold text-title-md leading-snug line-clamp-2",
+                        isActive ? "text-pure-white" : "text-forest-green"
+                      )}
+                    >
+                      {label}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Bottom Action Pill */}
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label text-label-sm transition-colors",
+                      isActive
+                        ? "bg-pure-white/15 text-[#FDE68A]"
+                        : "bg-light-surface-container text-brand-green"
+                    )}
+                  >
+                    <span>{t.home.exploreWord}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </span>
+                  <span
+                    className={cn(
+                      "font-mono text-[10px] uppercase tracking-wider",
+                      isActive ? "text-[#A7F3D0]" : "text-light-on-surface-variant"
+                    )}
+                  >
+                    Schemely
+                  </span>
                 </div>
               </Link>
             );
@@ -221,7 +249,7 @@ export function HeroCarousel3D({
         </button>
       </div>
 
-      {/* Bottom Active Strip */}
+      {/* Bottom Active Strip + Clickable Dots */}
       <div className="pt-gutter-sm border-t border-light-surface-container flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-mono text-mono-sm px-2 py-0.5 rounded bg-green-container text-on-green-container font-semibold shrink-0">
@@ -234,13 +262,34 @@ export function HeroCarousel3D({
             ({activeSchemeCount})
           </span>
         </div>
-        <Link
-          href={`/schemes?category=${encodeURIComponent(activeCategory.id)}`}
-          className="inline-flex items-center gap-1 font-label text-label-md text-brand-green hover:text-forest-green shrink-0"
-        >
-          <span>{t.home.exploreWord}</span>
-          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-        </Link>
+
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-1" role="tablist" aria-label="Sector slides">
+            {items.map((cat, idx) => (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeIndex}
+                aria-label={t.categories[cat.id] || cat.name}
+                onClick={() => setActiveIndex(idx)}
+                className={cn(
+                  "h-1.5 rounded-full transition-all cursor-pointer",
+                  idx === activeIndex
+                    ? "w-5 bg-forest-green dark:bg-saffron"
+                    : "w-1.5 bg-light-outline-variant hover:bg-brand-green"
+                )}
+              />
+            ))}
+          </div>
+          <Link
+            href={`/schemes?category=${encodeURIComponent(activeCategory.id)}`}
+            className="inline-flex items-center gap-1 font-label text-label-md text-brand-green hover:text-forest-green shrink-0"
+          >
+            <span>{t.home.exploreWord}</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -480,49 +529,39 @@ export function SchemeFilmstripReel({ schemes }: { schemes: Scheme[] }) {
           href={`/schemes/${s.id}`}
           tabIndex={duplicate ? -1 : undefined}
           aria-hidden={duplicate ? true : undefined}
-          className="group relative w-64 sm:w-72 shrink-0 rounded-xl border-2 border-[#8EC49E]/35 hover:border-[#E8B75A] bg-gradient-to-br overflow-hidden p-3.5 transition-all duration-200 hover:-translate-y-1 shadow-lg"
+          className="group relative w-64 sm:w-72 shrink-0 rounded-2xl border-2 border-saffron/45 hover:border-saffron bg-pure-white/15 p-2 transition-all duration-200 hover:-translate-y-1 shadow-md"
         >
-          <div
-            className={cn(
-              "rounded-lg bg-gradient-to-br p-3 flex flex-col gap-2.5 h-full border border-white/10",
-              theme.backdrop
-            )}
-          >
+          <div className="rounded-xl bg-pure-white p-3.5 flex flex-col gap-2.5 h-full border border-light-outline-variant shadow-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] tracking-widest text-[#E8B75A] uppercase">
-                FILM · {frameNo}
+              <span className="font-mono text-[11px] font-bold tracking-wider px-2 py-0.5 rounded bg-saffron-container text-on-saffron-container uppercase">
+                #{frameNo}
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-white/10 font-mono text-[10px] text-[#ECF4EF] truncate max-w-[140px]">
+              <span className="px-2.5 py-0.5 rounded-full bg-green-container text-on-green-container font-mono text-[10px] font-semibold truncate max-w-[148px]">
                 {t.categories[s.category.id] || s.category.name}
               </span>
             </div>
 
-            {/* Illustrated Scheme Frame Visual */}
-            <div className="relative h-24 rounded-lg bg-[#08150F]/45 border border-white/10 flex items-center justify-between px-3 overflow-hidden">
+            {/* Illustrated Scheme Picture Frame */}
+            <div className="relative h-24 rounded-xl bg-light-surface-container-low border border-light-outline-variant/80 flex items-center justify-between px-3 overflow-hidden">
               <div
                 aria-hidden="true"
-                className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#E8B75A]/15 blur-xl group-hover:scale-125 transition-transform duration-300"
+                className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-saffron-container/60 blur-xl group-hover:scale-125 transition-transform duration-300"
               />
               <CitizenIllustration
                 scene={theme.scene}
-                className="w-16 h-16 shrink-0 drop-shadow-md group-hover:scale-105 transition-transform duration-200"
+                className="w-16 h-16 shrink-0 drop-shadow-sm group-hover:scale-105 transition-transform duration-200"
               />
               <div className="flex flex-col items-end text-right min-w-0 pl-2">
-                <span
-                  className={cn(
-                    "font-mono text-[10px] uppercase tracking-wider",
-                    theme.accent
-                  )}
-                >
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-brand-green">
                   {localizeState(s.state, locale) || t.explorer.centralGovt}
                 </span>
-                <span className="font-title text-sm font-bold text-[#FFFFFF] line-clamp-2 leading-snug mt-0.5">
+                <span className="font-display font-bold text-sm text-forest-green line-clamp-2 leading-snug mt-0.5">
                   {s.name}
                 </span>
               </div>
             </div>
 
-            <p className="font-body text-xs text-[#CBE2D6] line-clamp-2 leading-relaxed">
+            <p className="font-body text-xs text-light-on-surface-variant line-clamp-2 leading-relaxed">
               {s.description}
             </p>
           </div>
@@ -533,12 +572,12 @@ export function SchemeFilmstripReel({ schemes }: { schemes: Scheme[] }) {
   return (
     <section
       aria-label="Continuous government scheme reel"
-      className="filmstrip-wrapper relative overflow-hidden bg-[#09120E] border-y-4 border-[#1A3529] py-2.5 select-none shadow-inner"
+      className="filmstrip-wrapper relative overflow-hidden bg-forest-green dark:bg-[#0B1C14] border-y-4 border-saffron/70 dark:border-[#8EC49E]/30 py-3 select-none shadow-md"
     >
       {/* Top 35mm Cinema Sprocket Holes */}
       <div
         aria-hidden="true"
-        className="filmstrip-sprockets h-3.5 w-full mb-2.5 opacity-90"
+        className="filmstrip-sprockets h-3.5 w-full mb-3 opacity-95"
       />
 
       {/* Rolling Movie Frames */}
@@ -554,7 +593,7 @@ export function SchemeFilmstripReel({ schemes }: { schemes: Scheme[] }) {
       {/* Bottom 35mm Cinema Sprocket Holes */}
       <div
         aria-hidden="true"
-        className="filmstrip-sprockets h-3.5 w-full mt-2.5 opacity-90"
+        className="filmstrip-sprockets h-3.5 w-full mt-3 opacity-95"
       />
     </section>
   );

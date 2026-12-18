@@ -358,7 +358,16 @@ html.dark .bg-editorial-grid {
   background-image: repeating-linear-gradient(
     to right,
     transparent 0 12px,
-    rgba(244, 241, 232, 0.86) 12px 26px,
+    rgba(244, 241, 232, 0.92) 12px 26px,
+    transparent 26px 40px
+  );
+}
+
+:where(html.dark, .dark-section) .filmstrip-sprockets {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0 12px,
+    rgba(232, 183, 90, 0.55) 12px 26px,
     transparent 26px 40px
   );
 }
