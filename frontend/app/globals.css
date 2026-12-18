@@ -215,6 +215,10 @@ html.dark {
   background-color: #10261b;
 }
 
+:where(html.dark, .dark-section) .hover\:bg-pure-white:hover {
+  background-color: #163727;
+}
+
 :where(html.dark, .dark-section) .bg-pure-white\/95,
 :where(html.dark, .dark-section) .bg-pure-white\/90,
 :where(html.dark, .dark-section) .bg-pure-white\/85,
@@ -340,8 +344,28 @@ html.dark .bg-editorial-grid {
   animation: orbit-spin 16s linear infinite reverse;
 }
 
+.animate-filmstrip {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 44s linear infinite;
+}
+
+.filmstrip-wrapper:hover .animate-filmstrip {
+  animation-play-state: paused;
+}
+
+.filmstrip-sprockets {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0 12px,
+    rgba(244, 241, 232, 0.86) 12px 26px,
+    transparent 26px 40px
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
+  .animate-filmstrip,
   .animate-orbit-slow,
   .animate-orbit-reverse {
     animation: none !important;

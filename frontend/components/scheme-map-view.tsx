@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -35,6 +35,14 @@ export function SchemeMapView({
     categories[0]?.id || "agriculture"
   );
   const [zoom, setZoom] = useState<number>(100);
+  const branchRef = useRef<HTMLElement>(null);
+
+  function selectSectorNode(catId: string) {
+    setSelectedCat(catId);
+    window.setTimeout(() => {
+      branchRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 60);
+  }
 
   const grouped = useMemo(() => {
     const map: Record<string, Scheme[]> = {};
@@ -179,7 +187,7 @@ export function SchemeMapView({
                         type="button"
                         whileHover={{ y: -2 }}
                         whileTap={{ scale: 0.98 }}
-                        onClick={() => setSelectedCat(cat.id)}
+                        onClick={() => selectSectorNode(cat.id)}
                         className={cn(
                           "rounded-xl border p-3 text-left flex flex-col gap-2 cursor-pointer transition-all",
                           isSelected
@@ -223,6 +231,7 @@ export function SchemeMapView({
             <AnimatePresence mode="wait">
               {activeCategory && (
                 <motion.section
+                  ref={branchRef}
                   key={activeCategory.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}

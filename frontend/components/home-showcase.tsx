@@ -395,6 +395,171 @@ export function SchemeMarquee({ schemes }: { schemes: Scheme[] }) {
   );
 }
 
+const FILMSTRIP_FRAME_THEMES: Record<
+  string,
+  { scene: CitizenSceneKey; accent: string; backdrop: string }
+> = {
+  agriculture: {
+    scene: "farmer",
+    accent: "text-[#A7F3D0]",
+    backdrop: "from-[#143D2E] via-[#1B5740] to-[#0B1C14]",
+  },
+  health: {
+    scene: "household",
+    accent: "text-[#FDE68A]",
+    backdrop: "from-[#173628] via-[#22503B] to-[#0D2118]",
+  },
+  education: {
+    scene: "student",
+    accent: "text-[#FDE68A]",
+    backdrop: "from-[#35260C] via-[#4A3612] to-[#1A1307]",
+  },
+  women: {
+    scene: "women",
+    accent: "text-[#FDE68A]",
+    backdrop: "from-[#1A3B2E] via-[#255442] to-[#0D1E17]",
+  },
+  business: {
+    scene: "business",
+    accent: "text-[#FDE68A]",
+    backdrop: "from-[#2D220D] via-[#443312] to-[#161107]",
+  },
+  housing: {
+    scene: "household",
+    accent: "text-[#A7F3D0]",
+    backdrop: "from-[#133629] via-[#1D4E3B] to-[#0A1D15]",
+  },
+  senior: {
+    scene: "senior",
+    accent: "text-[#FDE68A]",
+    backdrop: "from-[#1C382B] via-[#294D3C] to-[#0E1E16]",
+  },
+  disability: {
+    scene: "support",
+    accent: "text-[#A7F3D0]",
+    backdrop: "from-[#15392C] via-[#1E4F3D] to-[#0B1F17]",
+  },
+  employment: {
+    scene: "business",
+    accent: "text-[#A7F3D0]",
+    backdrop: "from-[#143628] via-[#1D4C38] to-[#0B1C14]",
+  },
+  finance: {
+    scene: "support",
+    accent: "text-[#FDE68A]",
+    backdrop: "from-[#2B220E] via-[#3F3114] to-[#161108]",
+  },
+};
+
+export function SchemeFilmstripReel({ schemes }: { schemes: Scheme[] }) {
+  const { locale, t } = useI18n();
+  if (!schemes.length) return null;
+
+  // Pick 10 visually varied scheme frames across categories for the cinema reel
+  const picked: Scheme[] = [];
+  const seenCats = new Set<string>();
+  for (const s of schemes) {
+    if (!seenCats.has(s.category.id)) {
+      picked.push(s);
+      seenCats.add(s.category.id);
+    }
+    if (picked.length >= 10) break;
+  }
+  const frames = picked.length >= 6 ? picked : schemes.slice(0, 10);
+
+  const renderReel = (duplicate: boolean) =>
+    frames.map((raw, idx) => {
+      const s = localizeScheme(raw, locale);
+      const theme =
+        FILMSTRIP_FRAME_THEMES[s.category.id] ||
+        FILMSTRIP_FRAME_THEMES.agriculture;
+      const frameNo = String(idx + 1).padStart(2, "0");
+      return (
+        <Link
+          key={`${s.id}-${duplicate ? "dup" : "orig"}-${idx}`}
+          href={`/schemes/${s.id}`}
+          tabIndex={duplicate ? -1 : undefined}
+          aria-hidden={duplicate ? true : undefined}
+          className="group relative w-64 sm:w-72 shrink-0 rounded-xl border-2 border-[#8EC49E]/35 hover:border-[#E8B75A] bg-gradient-to-br overflow-hidden p-3.5 transition-all duration-200 hover:-translate-y-1 shadow-lg"
+        >
+          <div
+            className={cn(
+              "rounded-lg bg-gradient-to-br p-3 flex flex-col gap-2.5 h-full border border-white/10",
+              theme.backdrop
+            )}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] tracking-widest text-[#E8B75A] uppercase">
+                FILM · {frameNo}
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-white/10 font-mono text-[10px] text-[#ECF4EF] truncate max-w-[140px]">
+                {t.categories[s.category.id] || s.category.name}
+              </span>
+            </div>
+
+            {/* Illustrated Scheme Frame Visual */}
+            <div className="relative h-24 rounded-lg bg-[#08150F]/45 border border-white/10 flex items-center justify-between px-3 overflow-hidden">
+              <div
+                aria-hidden="true"
+                className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-[#E8B75A]/15 blur-xl group-hover:scale-125 transition-transform duration-300"
+              />
+              <CitizenIllustration
+                scene={theme.scene}
+                className="w-16 h-16 shrink-0 drop-shadow-md group-hover:scale-105 transition-transform duration-200"
+              />
+              <div className="flex flex-col items-end text-right min-w-0 pl-2">
+                <span
+                  className={cn(
+                    "font-mono text-[10px] uppercase tracking-wider",
+                    theme.accent
+                  )}
+                >
+                  {localizeState(s.state, locale) || t.explorer.centralGovt}
+                </span>
+                <span className="font-title text-sm font-bold text-[#FFFFFF] line-clamp-2 leading-snug mt-0.5">
+                  {s.name}
+                </span>
+              </div>
+            </div>
+
+            <p className="font-body text-xs text-[#CBE2D6] line-clamp-2 leading-relaxed">
+              {s.description}
+            </p>
+          </div>
+        </Link>
+      );
+    });
+
+  return (
+    <section
+      aria-label="Continuous government scheme reel"
+      className="filmstrip-wrapper relative overflow-hidden bg-[#09120E] border-y-4 border-[#1A3529] py-2.5 select-none shadow-inner"
+    >
+      {/* Top 35mm Cinema Sprocket Holes */}
+      <div
+        aria-hidden="true"
+        className="filmstrip-sprockets h-3.5 w-full mb-2.5 opacity-90"
+      />
+
+      {/* Rolling Movie Frames */}
+      <div className="overflow-hidden">
+        <div className="animate-filmstrip flex items-stretch gap-4 px-2">
+          {renderReel(false)}
+          <div aria-hidden="true" className="contents">
+            {renderReel(true)}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom 35mm Cinema Sprocket Holes */}
+      <div
+        aria-hidden="true"
+        className="filmstrip-sprockets h-3.5 w-full mt-2.5 opacity-90"
+      />
+    </section>
+  );
+}
+
 export function ThreeShowcaseBento({
   schemes,
 }: {
@@ -649,16 +814,16 @@ export function FourStepStageShowcase({
               className={cn(
                 "text-left rounded-xl border p-gutter-md flex items-start gap-gutter-md cursor-pointer transition-all",
                 active
-                  ? "bg-pure-white border-forest-green shadow-md ring-1 ring-forest-green/15"
-                  : "bg-light-surface-container-low/80 border-light-outline-variant hover:border-brand-green hover:bg-pure-white"
+                  ? "bg-[#153E2F] border-[#E8B75A] shadow-lg ring-2 ring-[#E8B75A]/35"
+                  : "bg-[#0D1F17]/90 border-[#8EC49E]/25 hover:border-[#6EE7B7]/60 hover:bg-[#133224]"
               )}
             >
               <span
                 className={cn(
                   "w-8 h-8 rounded-md flex items-center justify-center font-mono text-mono-sm font-bold shrink-0",
                   active
-                    ? "bg-saffron text-light-on-tertiary"
-                    : "bg-pure-white border border-light-outline-variant text-forest-green"
+                    ? "bg-saffron text-[#0B1C14]"
+                    : "bg-[#142F22] border border-[#8EC49E]/30 text-[#ECF4EF]"
                 )}
               >
                 {item.num}

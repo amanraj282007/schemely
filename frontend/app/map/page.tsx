@@ -1,6 +1,11 @@
 export const dynamic = "force-dynamic";
 
 import { api, type Category, type Page } from "@/lib/api";
+import {
+  FALLBACK_CATEGORIES,
+  FALLBACK_SCHEMES,
+  toSchemeSummary,
+} from "@/lib/catalog-fallback";
 import { SchemeMapView } from "@/components/scheme-map-view";
 
 export const metadata = {
@@ -17,8 +22,12 @@ export default async function SchemeMapPage() {
 
   return (
     <SchemeMapView
-      categories={categories ?? []}
-      schemes={allSchemes?.items ?? []}
+      categories={categories?.length ? categories : FALLBACK_CATEGORIES}
+      schemes={
+        allSchemes?.items?.length
+          ? allSchemes.items
+          : FALLBACK_SCHEMES.map(toSchemeSummary)
+      }
     />
   );
 }

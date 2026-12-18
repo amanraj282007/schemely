@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Lock, Mic } from "lucide-react";
 import { motion } from "framer-motion";
-import { api, type Results } from "@/lib/api";
+import { api, ApiError, type Results } from "@/lib/api";
+import { evaluateFallbackEligibility } from "@/lib/catalog-fallback";
 import {
   type Answers,
   formatAnswer,
@@ -104,9 +105,16 @@ export function Questionnaire({ states }: { states: string[] }) {
       saveSessionResults(data);
       setResults(data);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : t.states.errorDesc
-      );
+      if (!(err instanceof ApiError) || err.status >= 500) {
+        const fallbackData = evaluateFallbackEligibility(
+          payload(allQuestions, answers)
+        );
+        saveSessionAnswers(answers);
+        saveSessionResults(fallbackData);
+        setResults(fallbackData);
+      } else {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
     }

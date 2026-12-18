@@ -1,6 +1,12 @@
 export const dynamic = "force-dynamic";
 
 import { api, type Category, type Page } from "@/lib/api";
+import {
+  FALLBACK_CATEGORIES,
+  FALLBACK_SCHEMES,
+  FALLBACK_STATES,
+  getFallbackListing,
+} from "@/lib/catalog-fallback";
 import { ExplorerView } from "@/components/explorer-view";
 
 export const metadata = {
@@ -35,11 +41,15 @@ export default async function Explorer({
     Math.max(1, Number.parseInt(read("page"), 10) || 1)
   );
 
-  const [categories, states, fullCatalog] = await Promise.all([
-    api<Category[]>("/categories"),
-    api<string[]>("/states"),
-    api<Page>("/schemes?page_size=1"),
+  const [apiCategories, apiStates, apiCatalog] = await Promise.all([
+    api<Category[]>("/categories").catch(() => null),
+    api<string[]>("/states").catch(() => null),
+    api<Page>("/schemes?page_size=1").catch(() => null),
   ]);
+
+  const categories = apiCategories?.length ? apiCategories : FALLBACK_CATEGORIES;
+  const states = apiStates?.length ? apiStates : FALLBACK_STATES;
+  const totalCatalog = apiCatalog?.total ?? FALLBACK_SCHEMES.length;
 
   const validCategory = categories.some((x) => x.id === category)
     ? category
@@ -55,14 +65,27 @@ export default async function Explorer({
   query.set("page", String(page));
   query.set("page_size", "12");
 
-  const listing = await api<Page>("/schemes?" + query.toString());
+  const apiListing = await api<Page>("/schemes?" + query.toString()).catch(
+    () => null
+  );
+  const listing =
+    apiListing ??
+    getFallbackListing({
+      q,
+      category: validCategory,
+      state: validState,
+      level,
+      sort,
+      page,
+      page_size: 12,
+    });
 
   return (
     <ExplorerView
       categories={categories}
       states={states}
       listing={listing}
-      totalCatalog={fullCatalog.total}
+      totalCatalog={totalCatalog}
       initialParams={{
         q,
         category: validCategory,

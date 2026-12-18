@@ -27,6 +27,7 @@ import {
   HeroCarousel3D,
   HomeCategoryExplorer,
   InteractiveInspectDeck,
+  SchemeFilmstripReel,
   SchemeMarquee,
   ThreeShowcaseBento,
   WatermarkFooterBand,
@@ -62,19 +63,27 @@ export function HomeView({
 
   return (
     <>
-      {/* Hero Section with Animated Cycling Pill + 3D Rotating Category Carousel */}
+      {/* Hero Section with Striking Spotlight Opening + 3D Rotating Category Carousel */}
       <section className="relative overflow-hidden py-section-sm md:py-20">
         <motion.div
           aria-hidden="true"
-          animate={{ scale: [1, 1.08, 1], opacity: [0.3, 0.48, 0.3] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-green-container blur-3xl"
+          initial={{ scale: 0.65, opacity: 0 }}
+          animate={{ scale: [1, 1.08, 1], opacity: [0.35, 0.52, 0.35] }}
+          transition={{
+            scale: { duration: 9, repeat: Infinity, ease: "easeInOut" },
+            opacity: { duration: 1.1, ease: "easeOut" },
+          }}
+          className="pointer-events-none absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-green-container blur-3xl"
         />
         <motion.div
           aria-hidden="true"
-          animate={{ scale: [1, 1.1, 1], opacity: [0.25, 0.42, 0.25] }}
-          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-          className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-saffron-container blur-3xl"
+          initial={{ scale: 0.65, opacity: 0 }}
+          animate={{ scale: [1, 1.1, 1], opacity: [0.28, 0.45, 0.28] }}
+          transition={{
+            scale: { duration: 11, repeat: Infinity, ease: "easeInOut" },
+            opacity: { duration: 1.2, ease: "easeOut" },
+          }}
+          className="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-saffron-container blur-3xl"
         />
 
         <div className="relative max-w-7xl mx-auto px-gutter-md md:px-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
@@ -203,6 +212,9 @@ export function HomeView({
           </HeroEntrance>
         </div>
       </section>
+
+      {/* Vintage Cinema Filmstrip Reel — Continuous Government Scheme Picture Frames */}
+      <SchemeFilmstripReel schemes={catalogSchemes} />
 
       {/* Why Zero Guesswork + 4 Interactive Inspect Cards */}
       <section className="py-gutter-xl border-t border-light-outline-variant bg-light-surface-container-low/80">
