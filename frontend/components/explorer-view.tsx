@@ -402,7 +402,7 @@ export function ExplorerView({
                 role="note"
                 className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant"
               >
-                {t.explorer.stateCentralOnlyNote.replace(
+                {t.explorer.stateCentralOnlyNote.replaceAll(
                   "{state}",
                   localizeState(initialParams.state, locale) ||
                     initialParams.state

@@ -48,7 +48,7 @@ export default function PrivacyPage() {
               </div>
               <ul className="list-disc pl-5 flex flex-col gap-1 font-body text-body-sm text-light-on-surface-variant">
                 <li>
-                  <strong>Cloud Speech-to-Text (`/service/voice/transcribe` &amp; `/service/voice/converse`):</strong> Audio clips uploaded via microphone capture are forwarded only for immediate request processing and are never written to Schemely&apos;s database. If the backend server has third-party AI credentials configured (Gemini, Groq, or Sarvam AI), audio clips or transcripts may be processed by that configured provider under its API terms.
+                  <strong>Cloud Speech-to-Text (<code>/service/voice/transcribe</code> &amp; <code>/service/voice/converse</code>):</strong> Audio clips uploaded via microphone capture are forwarded only for immediate request processing and are never written to Schemely&apos;s database. If the backend server has third-party AI credentials configured (Gemini, Groq, or Sarvam AI), audio clips or transcripts may be processed by that configured provider under its API terms.
                 </li>
                 <li>
                   <strong>Offline Whisper AI &amp; Browser Mic:</strong> Offline Whisper runs WebAssembly speech-to-text inside your browser (<code>onnx-community/whisper-base</code>) without uploading audio; Browser Mic uses your browser&apos;s native <code>SpeechRecognition</code> provider.
