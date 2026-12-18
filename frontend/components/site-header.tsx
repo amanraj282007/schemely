@@ -35,7 +35,11 @@ export function SiteHeader() {
         ? t.nav.voiceAssistant
         : pathname.startsWith("/profile")
           ? t.workspace.eligibility5Step
-          : t.workspace.homeCrumb;
+          : pathname.startsWith("/about")
+            ? t.footer.aboutLink
+            : pathname.startsWith("/privacy")
+              ? t.footer.privacyLink
+              : t.workspace.homeCrumb;
 
   function handleQuickSearch(e: FormEvent) {
     e.preventDefault();

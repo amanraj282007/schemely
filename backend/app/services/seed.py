@@ -130,6 +130,63 @@ SCHEME_DOCS = {
         "Disability assessment certificate from notified Medical Authority",
         "Identity & address proof + recent passport photograph",
     ],
+    "pmuy": [
+        "Adult woman's Aadhaar card & proof of address (household must not hold an active LPG connection)",
+        "BPL / SECC-2011 / Antyodaya / PMAY-G / SC-ST household category proof or ration card",
+        "Active bank passbook for LPG subsidy DBT transfer",
+    ],
+    "mgnrega": [
+        "Adult rural household residence proof & photograph for Gram Panchayat Job Card application",
+        "Aadhaar-linked bank or Post Office passbook for wage DBT",
+    ],
+    "sbm-g": [
+        "Rural household identity proof & non-functional/absent toilet self-declaration",
+        "Bank passbook for ₹12,000 IHHL stage incentive transfer",
+    ],
+    "mudra": [
+        "Micro-enterprise business plan / Udyam registration certificate",
+        "Applicant KYC (Aadhaar/PAN/Voter ID) & last 6 months bank statement",
+    ],
+    "pm-vishwakarma": [
+        "Aadhaar + mobile verification & traditional artisan trade self-declaration",
+        "Active bank passbook & Ration Card for family verification",
+    ],
+    "svanidhi": [
+        "Certificate of Vending (CoV) or Letter of Recommendation from Town Vending Committee / ULB",
+        "Aadhaar-linked active mobile & savings bank account",
+    ],
+    "ignoaps": [
+        "Age proof confirming 60+ years & BPL household certificate",
+        "Domicile proof & bank/Post Office passbook for NSAP monthly pension DBT",
+    ],
+    "pmfby": [
+        "Land ownership (RoR/Khata) or valid tenant/sharecropper cultivation agreement",
+        "Sowing certificate, Aadhaar & bank passbook for crop insurance enrolment",
+    ],
+    "pmjdy": [
+        "Officially Valid Document (Aadhaar, Voter ID, Driving Licence, PAN, or MGNREGA Job Card)",
+        "Recent passport photograph for zero-balance BSBD account & RuPay card",
+    ],
+    "subhadra-odisha": [
+        "NFSA / SFSS Ration Card or income proof (<= ₹2.5 Lakh) & Odisha residence",
+        "Single-holder Aadhaar-enabled (NPCI DBT-seeded) bank account & e-KYC",
+    ],
+    "mahtari-vandan-cg": [
+        "Chhattisgarh domicile proof & marriage/widowhood certificate (age 21+)",
+        "Aadhaar-seeded individual bank passbook & non-taxpayer declaration",
+    ],
+    "ladki-bahin": [
+        "Maharashtra domicile certificate / ration card (15+ years residence) & age proof (21–65)",
+        "Family income certificate (<= ₹2.5 Lakh) & Aadhaar-linked bank passbook",
+    ],
+    "kanya-sumangala-up": [
+        "Birth certificate / school or degree admission proof & Uttar Pradesh domicile",
+        "Family income certificate (<= ₹3 Lakh) & girl/mother bank passbook",
+    ],
+    "kcc": [
+        "Cultivable land record (Khata/7-12/RoR) & crop sowing area details",
+        "Farmer KYC identity & bank passbook at cooperative/regional rural/commercial bank",
+    ],
 }
 SCHEME_PROCESS = {
     "pm-kisan": "Visit pmkisan.gov.in (Farmers Corner → New Farmer Registration), verify Aadhaar + mobile OTP, submit land Khata/Khatauni details, and complete mandatory e-KYC (PM-KISAN excludes institutional landholders and income-tax payers).",
@@ -143,6 +200,23 @@ SCHEME_PROCESS = {
     "sukanya": "Open a Sukanya Samriddhi Account for a girl child below age 10 at any India Post office or authorised bank branch with the girl's birth certificate and parent/guardian KYC + minimum ₹250 initial deposit.",
     "pm-surya-ghar": "Register with your electricity consumer number on pmsuryaghar.gov.in, apply for DISCOM feasibility approval, install rooftop solar through an empanelled vendor, and claim DBT subsidy post net-meter inspection.",
     "udid-card": "Submit online registration at swavlambancard.gov.in with identity proof and medical records, schedule assessment at your district government hospital medical board, and download your digital UDID card.",
+    "pmuy": "Apply online at pmuy.gov.in or at your nearest LPG distributor (Indane, Bharatgas, HP Gas) with e-KYC, BPL/deprived category proof, and a bank passbook to receive a deposit-free LPG connection and first refill.",
+    "mgnrega": "Apply at your local Gram Panchayat for a MGNREGA Job Card with adult household details and bank passbook, then submit a dated demand for unskilled work to receive guaranteed wage employment within 15 days.",
+    "sbm-g": "Register at sbm.gov.in (Citizen Registration → IHHL) or through your Gram Panchayat with rural residence and bank details; incentives are released after geo-tagged verification of toilet construction.",
+    "pm-vishwakarma": "Visit pmvishwakarma.gov.in via a Common Service Centre (CSC) with Aadhaar biometric e-KYC, select one of 18 eligible artisan trades, complete basic skill verification, and access ₹15,000 toolkit voucher plus collateral-free credit.",
+    "svanidhi": "Apply at pmsvanidhi.mohua.gov.in or an Urban Local Body (ULB) / CSC with mobile OTP and Certificate of Vending (CoV) or ULB recommendation letter for progressive ₹10k–₹50k working-capital tranches.",
+    "pmfby": "Enrol before seasonal Kharif/Rabi cut-off dates via pmfby.gov.in, your bank branch (for KCC crop loan holders), or a CSC with land/tenancy records and sowing certificate.",
+    "ignoaps": "Submit BPL family card, age 60+ proof, and Aadhaar-linked bank/Post Office details to your Gram Panchayat or Municipal Social Welfare officer under NSAP.",
+    "pmjdy": "Visit any public/private bank branch or Bank Mitra (Business Correspondent) outlet with Aadhaar/OVD and zero initial deposit to open a Jan Dhan BSBD account with free RuPay debit card.",
+    "subhadra-odisha": "Submit your e-KYC application on subhadra.odisha.gov.in or nearest Mo Seba Kendra / Anganwadi centre with NPCI-seeded Aadhaar bank account for ₹5,000 half-yearly DBT instalments.",
+    "mahtari-vandan-cg": "Apply through mahtarivandan.cgstate.gov.in or nearest Anganwadi/Ward office in Chhattisgarh with marriage/widowhood proof, Aadhaar, and DBT-linked individual bank account.",
+    "ladki-bahin": "Apply via Narishakti Doot app or ladakibahin.maharashtra.gov.in with domicile proof, <= ₹2.5 Lakh income verification, and single Aadhaar-seeded bank passbook.",
+    "kanya-sumangala-up": "Register at mksy.up.gov.in under the relevant stage (birth, immunization, Class 1/6/9 admission, or degree/diploma entry) with UP domicile and <= ₹3 Lakh family income proof.",
+    "mssc": "Visit any India Post office or authorized public/private sector bank branch with KYC documents and form to deposit ₹1,000 to ₹2,00,000 for 2 years at 7.5% p.a. compounded quarterly.",
+    "ddu-gky": "Register at kaushalpanjee.nic.in or contact your district rural skill training partner (PIA) with rural residence & age 15–35 proof for free residential training and placement.",
+    "naps": "Create a candidate profile on apprenticeshipindia.gov.in, complete Aadhaar e-KYC, upload academic/ITI marksheets, and apply directly to registered industry apprenticeship openings.",
+    "pmfme": "Submit an individual micro food enterprise or SHG upgradation proposal on pmfme.mofpi.gov.in for District Resource Person (DRP) handholding and 35% credit-linked capital subsidy.",
+    "kcc": "Apply via your cooperative/commercial/rural bank branch or CSC with landholding record and crop plan for subsidized Kisan Credit Card working-capital limit.",
 }
 
 CATEGORY_PROCESS = {
@@ -200,7 +274,7 @@ def seed(db: Session, path: Path = DEFAULT_SEED):
             scheme.state = state or None
             scheme.level = "state" if state else "central"
             scheme.featured = featured == "1"
-            scheme.demo = True
+            scheme.demo = False
             scheme.application_process = SCHEME_PROCESS.get(
                 scheme_id, CATEGORY_PROCESS[category]
             )
@@ -211,7 +285,7 @@ def seed(db: Session, path: Path = DEFAULT_SEED):
             replace_changed(scheme, "sources", Source, [{
                 "url": url,
                 "application_url": url,
-                "verification_status": "Official portal reference · Catalog rule summary",
+                "verification_status": "Official portal reference · Indicative summary (verify on portal)",
                 "last_verified": LAST_VERIFIED_DATE,
             }])
     db.flush()

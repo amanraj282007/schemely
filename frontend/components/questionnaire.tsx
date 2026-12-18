@@ -48,6 +48,7 @@ export function Questionnaire({ states }: { states: string[] }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<Results | null>(null);
+  const [offlineFallback, setOfflineFallback] = useState(false);
   const [focusStep, setFocusStep] = useState(false);
 
   useEffect(() => {
@@ -101,6 +102,7 @@ export function Questionnaire({ states }: { states: string[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload(allQuestions, answers)),
       });
+      setOfflineFallback(false);
       saveSessionAnswers(answers);
       saveSessionResults(data);
       setResults(data);
@@ -109,6 +111,7 @@ export function Questionnaire({ states }: { states: string[] }) {
         const fallbackData = evaluateFallbackEligibility(
           payload(allQuestions, answers)
         );
+        setOfflineFallback(true);
         saveSessionAnswers(answers);
         saveSessionResults(fallbackData);
         setResults(fallbackData);
@@ -126,7 +129,9 @@ export function Questionnaire({ states }: { states: string[] }) {
         results={results}
         states={states}
         answers={answers}
+        offlineFallback={offlineFallback}
         edit={() => {
+          setOfflineFallback(false);
           saveSessionResults(null);
           setResults(null);
         }}

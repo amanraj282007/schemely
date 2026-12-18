@@ -18,7 +18,7 @@ export const ml: DeepPartial<TranslationDictionary> = {
     languageLabel: "ഭാഷ",
   },
   workspace: {
-    brandTagline: "പൗര വർഗ്ഗീകരണം · 72 പദ്ധതികൾ",
+    brandTagline: "പൗര വർഗ്ഗീകരണം · എല്ലാ മേഖലകളും",
     platformViews: "പ്ലാറ്റ്‌ഫോം കാഴ്ചകൾ",
     exploreHome: "ഹോം കാണുക",
     visualMap: "വിഷ്വൽ പദ്ധതി മാപ്പ്",
@@ -29,7 +29,7 @@ export const ml: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "കണ്ട മേഖലകൾ",
     platformCrumb: "പ്ലാറ്റ്‌ഫോം",
     homeCrumb: "എല്ലാ 10 വിഭാഗങ്ങളും കാണുക",
-    searchPlaceholder: "72 പദ്ധതികൾ തിരയുക (PM-KISAN, ആയുഷ്മാൻ, സ്കോളർഷിപ്പ്)...",
+    searchPlaceholder: "പദ്ധതികൾ തിരയുക (PM-KISAN, ആയുഷ്മാൻ, സ്കോളർഷിപ്പ്)...",
     voiceAiShort: "വോയ്‌സ് AI",
   },
   home: {

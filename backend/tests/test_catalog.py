@@ -36,7 +36,7 @@ def matches(client, profile):
     assert response.status_code == 200, response.text
     assert response.headers["cache-control"] == "no-store"
     data = response.json()
-    assert sum(data["counts"].values()) == 100
+    assert sum(data["counts"].values()) == 108
     return {item["scheme"]["id"]: item for item in data["items"]}
 
 
@@ -47,7 +47,7 @@ def test_idempotent_seed(db_engine):
         before = snapshot()
         seed(db)
         assert snapshot() == before
-        assert db.scalar(select(func.count()).select_from(Scheme)) == 100
+        assert db.scalar(select(func.count()).select_from(Scheme)) == 108
 
 
 def test_endpoints(client):
@@ -55,7 +55,7 @@ def test_endpoints(client):
     assert len(client.get("/api/categories").json()) == 10
     assert len(client.get("/api/states").json()) == 36
     detail = client.get("/api/schemes/pm-kisan").json()
-    assert detail["demo"] and detail["rules"] and len(detail["documents"]) >= 2
+    assert detail["demo"] is False and detail["rules"] and len(detail["documents"]) >= 2
     assert detail["sources"][0]["url"] == "https://pmkisan.gov.in/"
     assert detail["sources"][0]["application_url"] == "https://pmkisan.gov.in/"
     assert client.get("/api/schemes/missing").status_code == 404
@@ -71,7 +71,9 @@ def test_search_filters_pagination_and_sort(client):
     assert client.get("/api/schemes", params={"q": "%"}).json()["total"] == 0
     first = client.get("/api/schemes?page_size=2&sort=name_desc").json()
     second = client.get("/api/schemes?page_size=2&page=2&sort=name_desc").json()
-    assert first["total"] == 100 and len(first["items"]) == 2
+    assert first["total"] == 108 and len(first["items"]) == 2
+    hindi_kisan = client.get("/api/schemes", params={"q": "किसान"}).json()
+    assert hindi_kisan["total"] >= 5
     assert first["items"][-1]["name"] > second["items"][0]["name"]
     assert client.get("/api/schemes?page=0").status_code == 422
 

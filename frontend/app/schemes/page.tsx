@@ -86,6 +86,7 @@ export default async function Explorer({
       states={states}
       listing={listing}
       totalCatalog={totalCatalog}
+      usingFallback={!apiListing}
       initialParams={{
         q,
         category: validCategory,

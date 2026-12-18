@@ -827,7 +827,7 @@ export function FourStepStageShowcase({
       badge: t.home.stageBadges[1],
       title: t.home.step2EngineTitle,
       body: t.home.step2EngineBody,
-      stageTitle: `${t.home.stageTitles[1]} (${totalSchemes || 72})`,
+      stageTitle: `${t.home.stageTitles[1]} (${totalSchemes || 108})`,
       stageDesc: t.home.stageDescs[1],
       href: "/profile",
       cta: t.home.ctaPrimary,
@@ -1190,7 +1190,7 @@ export function WatermarkFooterBand({ totalSchemes }: { totalSchemes: number }) 
           {t.home.watermarkLeft}
         </span>
         <span className="font-mono text-mono-sm text-light-on-surface-variant">
-          {t.home.watermarkRightPrefix} {totalSchemes || 72} {t.home.watermarkRightSuffix}
+          {t.home.watermarkRightPrefix} {totalSchemes || 108} {t.home.watermarkRightSuffix}
         </span>
       </div>
       <div

@@ -48,10 +48,10 @@ export default function PrivacyPage() {
               </div>
               <ul className="list-disc pl-5 flex flex-col gap-1 font-body text-body-sm text-light-on-surface-variant">
                 <li>
-                  <strong>Offline Whisper AI mode:</strong> Runs WebAssembly speech-to-text inside your browser after downloading open weights (<code>onnx-community/whisper-base</code>); microphone audio stays on your device.
+                  <strong>Cloud Speech-to-Text (`/service/voice/transcribe` &amp; `/service/voice/converse`):</strong> Audio clips uploaded via microphone capture are forwarded only for immediate request processing and are never written to Schemely&apos;s database. If the backend server has third-party AI credentials configured (Gemini, Groq, or Sarvam AI), audio clips or transcripts may be processed by that configured provider under its API terms.
                 </li>
                 <li>
-                  <strong>Browser Mic mode:</strong> Uses your web browser&apos;s built-in <code>SpeechRecognition</code> provider (which may route audio through your browser vendor&apos;s speech service).
+                  <strong>Offline Whisper AI &amp; Browser Mic:</strong> Offline Whisper runs WebAssembly speech-to-text inside your browser (<code>onnx-community/whisper-base</code>) without uploading audio; Browser Mic uses your browser&apos;s native <code>SpeechRecognition</code> provider.
                 </li>
                 <li>
                   <strong>Assistant text parsing:</strong> Uses deterministic on-server pattern extraction first. If a free-form query contains unrecognized phrasing and an optional LLM provider key is configured on the API server, text-only extraction may invoke that configured API without storing logs.

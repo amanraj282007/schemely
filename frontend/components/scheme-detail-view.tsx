@@ -221,20 +221,23 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                     </a>
                   )}
 
-                  <a
-                    href={source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(
-                      "inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md font-label text-label-lg transition-colors duration-state-change",
-                      source.application_url
-                        ? "bg-pure-white/10 text-pure-white border border-pure-white/25 hover:bg-pure-white/20"
-                        : "bg-saffron text-light-on-tertiary hover:bg-saffron-container"
-                    )}
-                  >
-                    <span>{t.detail.visitReference}</span>
-                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                  </a>
+                  {(!source.application_url ||
+                    source.application_url !== source.url) && (
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={cn(
+                        "inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-md font-label text-label-lg transition-colors duration-state-change",
+                        source.application_url
+                          ? "bg-pure-white/10 text-pure-white border border-pure-white/25 hover:bg-pure-white/20"
+                          : "bg-saffron text-light-on-tertiary hover:bg-saffron-container"
+                      )}
+                    >
+                      <span>{t.detail.visitReference}</span>
+                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               ))}
 

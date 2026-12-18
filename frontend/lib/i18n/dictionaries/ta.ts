@@ -18,7 +18,7 @@ export const ta: DeepPartial<TranslationDictionary> = {
     languageLabel: "மொழி",
   },
   workspace: {
-    brandTagline: "குடிமக்கள் வகைப்பாடு · 72 திட்டங்கள்",
+    brandTagline: "குடிமக்கள் வகைப்பாடு · அனைத்துத் துறைகள்",
     platformViews: "தளப் பார்வைகள்",
     exploreHome: "முகப்பைப் பார்க்க",
     visualMap: "காட்சி திட்ட வரைபடம்",
@@ -29,7 +29,7 @@ export const ta: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "பார்த்த துறைகள்",
     platformCrumb: "தளம்",
     homeCrumb: "அனைத்து 10 வகைகளையும் காண்க",
-    searchPlaceholder: "72 திட்டங்களைத் தேடுங்கள் (PM-KISAN, ஆயுஷ்மான், உதவித்தொகை)...",
+    searchPlaceholder: "திட்டங்களைத் தேடுங்கள் (PM-KISAN, ஆயுஷ்மான், உதவித்தொகை)...",
     voiceAiShort: "குரல் AI",
   },
   home: {

@@ -3,7 +3,7 @@ import type { TranslationDictionary } from "@/lib/i18n/types";
 export const en: TranslationDictionary = {
   banner: {
     notice:
-      "Demo Application — Scheme information and eligibility assessments are illustrative. Verify details through official government sources before applying.",
+      "Indicative Screening — Scheme eligibility assessments use summarized rules. Always confirm official guidelines before applying.",
   },
   nav: {
     categories: "Categories",
@@ -17,7 +17,7 @@ export const en: TranslationDictionary = {
     skipToContent: "Skip to content",
   },
   workspace: {
-    brandTagline: "CITIZEN TAXONOMY · 72 SCHEMES",
+    brandTagline: "CITIZEN TAXONOMY · ALL SECTORS",
     platformViews: "PLATFORM VIEWS",
     exploreHome: "Explore Home",
     visualMap: "Visual Scheme Map",
@@ -28,7 +28,7 @@ export const en: TranslationDictionary = {
     sectorsExplored: "Sectors Explored",
     platformCrumb: "Platform",
     homeCrumb: "Explore All 10 Categories",
-    searchPlaceholder: "Search 72 schemes (PM-KISAN, Ayushman, Scholarship)...",
+    searchPlaceholder: "Search schemes (PM-KISAN, Ayushman, Scholarship)...",
     voiceAiShort: "Voice AI",
   },
   footer: {
@@ -269,16 +269,20 @@ export const en: TranslationDictionary = {
     schemeDetails: "Scheme details",
     featuredTag: "Featured",
     centralGovt: "Central Government",
+    offlineBanner:
+      "Live backend temporarily unreachable — showing built-in catalog snapshot.",
+    stateCentralOnlyNote:
+      "No {state}-specific state schemes matched your filters — showing Central (All-India) schemes available in {state}.",
   },
   detail: {
     backToExplorer: "Back to Scheme Explorer",
-    demoRecord: "Demo record",
+    demoRecord: "Catalog summary",
     implementingBody: "Implementing Body",
     keyBenefits: "Key Benefits",
     geographicScope: "Geographic Scope",
     allIndia: "All India (Central)",
     stateScopeSuffix: "State",
-    criteriaHeading: "Illustrative eligibility criteria",
+    criteriaHeading: "Summarized eligibility criteria",
     criteriaNote:
       "The Schemely matching engine evaluates these catalog rules. Confirm official guidelines before applying.",
     noRules:
@@ -291,7 +295,7 @@ export const en: TranslationDictionary = {
     verifyHeading: "Verify on the official portal",
     verifyNote:
       "Schemely does not collect applications directly. Always confirm final eligibility and submit through official government channels.",
-    lastVerified: "Catalog reviewed",
+    lastVerified: "Summary updated",
     pendingVerification: "Pending verification",
     openPortal: "Open application portal",
     visitReference: "Visit official reference",
@@ -404,9 +408,11 @@ export const en: TranslationDictionary = {
       "Illustrative results based on your answers. Confirm final eligibility with the responsible department.",
     indicativeBanner:
       "Indicative guidance only — matching uses summarized catalog rules and is not an official government sanction. Always confirm final criteria on the responsible portal.",
+    offlineBanner:
+      "Evaluated using built-in offline rules because the live backend was temporarily unreachable. Re-check when online for latest updates.",
     editAnswers: "Edit answers",
-    likelyTitle: "Likely eligible",
-    likelyBadge: "All rules met",
+    likelyTitle: "Key criteria matched",
+    likelyBadge: "Criteria met",
     possibleTitle: "More info needed",
     possibleBadge: "Possible",
     ineligibleTitle: "Not eligible",
@@ -422,7 +428,7 @@ export const en: TranslationDictionary = {
     missing: "Missing.",
     schemeWord: "Scheme",
     schemesWord: "Schemes",
-    statusLikely: "Likely Eligible",
+    statusLikely: "Key Criteria Matched (Verify on Portal)",
     statusPossible: "Possibly Eligible / More Information Needed",
     statusIneligible: "Not Eligible Based on Provided Information",
     emptyTitle: "No schemes match these filters",
@@ -473,8 +479,8 @@ export const en: TranslationDictionary = {
     clearProfile: "Start Over",
     continueForm: "Open 5-Step Questionnaire",
     consentNote:
-      "Nothing is evaluated until you confirm. No Aadhaar, PAN, or voice recordings are stored.",
-    privacyBadge: "Zero audio storage · Stateless privacy",
+      "Nothing is evaluated until you confirm. Audio is never saved in Schemely's database (cloud speech APIs process audio only if configured on server).",
+    privacyBadge: "No DB audio storage · Session-only",
     providerSarvam: "Sarvam AI Voice Active",
     providerFallback: "Text & Browser Speech Mode",
     missingFieldsLabel: "Still helpful to confirm:",

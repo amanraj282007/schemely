@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
+from app.api.routes import SEARCH_SYNONYMS
 from app.core.states import STATES
 from app.services.seed import CATALOG, CATEGORY_PROCESS, LAST_VERIFIED_DATE, SCHEME_DOCS, SCHEME_PROCESS, rule_record
 
@@ -52,6 +53,8 @@ export const FALLBACK_CATEGORIES: Category[] = {json.dumps(categories, ensure_as
 
 export const FALLBACK_STATES: string[] = {json.dumps(STATES, ensure_ascii=False, indent=2)};
 
+const FALLBACK_SEARCH_SYNONYMS: Record<string, string[]> = {json.dumps({k: list(v) for k, v in SEARCH_SYNONYMS.items()}, ensure_ascii=False)};
+
 export const FALLBACK_SCHEMES: Detail[] = {json.dumps(schemes, ensure_ascii=False, indent=2)};
 
 export function toSchemeSummary(detail: Detail): Scheme {{
@@ -72,15 +75,17 @@ export function getFallbackListing(params: {{
   let filtered = FALLBACK_SCHEMES.slice();
   const q = (params.q || "").trim().toLowerCase();
   if (q) {{
-    const words = q.split(/\\s+/).filter(Boolean);
-    filtered = filtered.filter((s) =>
-      words.every((w) =>
-        [s.name, s.description, s.benefits, s.department, s.category.id]
-          .join(" ")
-          .toLowerCase()
-          .includes(w)
-      )
-    );
+    const rawWords = (params.q || "").trim().split(/\\s+/).filter(Boolean);
+    filtered = filtered.filter((s) => {{
+      const haystack = [s.name, s.description, s.benefits, s.department, s.category.id]
+        .join(" ")
+        .toLowerCase();
+      return rawWords.every((rw) => {{
+        const w = rw.toLowerCase();
+        const terms = FALLBACK_SEARCH_SYNONYMS[rw] || FALLBACK_SEARCH_SYNONYMS[w] || [w];
+        return terms.some((term) => haystack.includes(term));
+      }});
+    }});
   }}
   if (params.category) {{
     filtered = filtered.filter((s) => s.category.id === params.category);

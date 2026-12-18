@@ -39,13 +39,15 @@ async def _enforce_rate_limit(request: Request) -> None:
 
 
 @voice_router.get("/capabilities")
-def voice_capabilities(request: Request):
-    provider = get_voice_provider(request.headers.get("x-gemini-key"))
+def voice_capabilities():
+    provider = get_voice_provider()
     return {
         "provider": provider.name,
         "provider_configured": provider.configured,
         "tts_provider": provider.name if provider.name == "sarvam" else "edge-neural",
         "tts_configured": provider.tts_configured,
+        "audio_stored_by_schemely": False,
+        "cloud_stt_used_when_configured": provider.configured,
         "no_audio_retention": True,
         "languages": [
             {
@@ -80,7 +82,7 @@ async def transcribe_audio(
             detail="Audio clip is too large. Please keep recordings under 30 seconds (5 MB).",
         )
 
-    provider = get_voice_provider(request.headers.get("x-gemini-key"))
+    provider = get_voice_provider()
     try:
         result = await provider.transcribe(
             audio_bytes=audio_bytes,
@@ -126,7 +128,7 @@ async def transcribe_audio(
 @voice_router.post("/converse", response_model=ConverseResponse)
 async def converse(payload: ConverseRequest, request: Request, db: DB):
     await _enforce_rate_limit(request)
-    provider = get_voice_provider(request.headers.get("x-gemini-key"))
+    provider = get_voice_provider()
     return await run_conversation_turn(
         db=db,
         provider=provider,
@@ -141,7 +143,7 @@ async def converse(payload: ConverseRequest, request: Request, db: DB):
 @voice_router.post("/speak", response_model=SpeakResponse)
 async def speak(payload: SpeakRequest, request: Request):
     await _enforce_rate_limit(request)
-    provider = get_voice_provider(request.headers.get("x-gemini-key"))
+    provider = get_voice_provider()
     lang = resolve_language(payload.language)
     try:
         result = await provider.synthesize(payload.text, lang)

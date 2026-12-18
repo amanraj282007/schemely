@@ -16,14 +16,14 @@ import { cn } from "@/lib/utils";
 const SIDEBAR_CATEGORIES = [
   { id: "agriculture", code: "A", count: 14 },
   { id: "disability", code: "B", count: 6 },
-  { id: "education", code: "C", count: 17 },
-  { id: "employment", code: "D", count: 9 },
+  { id: "education", code: "C", count: 18 },
+  { id: "employment", code: "D", count: 10 },
   { id: "business", code: "E", count: 9 },
   { id: "finance", code: "F", count: 7 },
   { id: "health", code: "G", count: 9 },
   { id: "housing", code: "H", count: 6 },
   { id: "senior", code: "I", count: 5 },
-  { id: "women", code: "J", count: 18 },
+  { id: "women", code: "J", count: 24 },
 ];
 
 export function WorkspaceSidebar() {

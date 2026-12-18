@@ -190,9 +190,9 @@ test("explorer search, state filtering, pagination, 404, and mobile/tablet layou
     .getByRole("link", { name: "Explore All Schemes" })
     .click();
 
-  await expect(page.getByText("72 schemes found")).toBeVisible();
+  await expect(page.getByText(/\d+ schemes found/)).toBeVisible();
   await page.getByRole("link", { name: "Next page" }).click();
-  await expect(page.getByText("Page 2 of 6")).toBeVisible();
+  await expect(page.getByText(/Page 2 of \d+/)).toBeVisible();
 
   await page.getByRole("searchbox", { name: "Search schemes" }).fill("post matric");
   await page.getByLabel("Category").selectOption("education");

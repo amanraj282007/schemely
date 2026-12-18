@@ -22,9 +22,11 @@ async function proxy(request: Request, { params }: Context) {
   try {
     const isMultipart = path === "voice/transcribe";
     const headers: Record<string, string> = {};
-    const customGeminiKey = request.headers.get("x-gemini-key");
-    if (customGeminiKey && path.startsWith("voice/")) {
-      headers["x-gemini-key"] = customGeminiKey;
+    const forwardedFor =
+      request.headers.get("x-forwarded-for") ||
+      request.headers.get("x-real-ip");
+    if (forwardedFor) {
+      headers["x-forwarded-for"] = forwardedFor;
     }
     let body: BodyInit | undefined;
 

@@ -179,6 +179,8 @@ export interface TranslationDictionary {
     schemeDetails: string;
     featuredTag: string;
     centralGovt: string;
+    offlineBanner: string;
+    stateCentralOnlyNote: string;
   };
   detail: {
     backToExplorer: string;
@@ -245,6 +247,7 @@ export interface TranslationDictionary {
     title: string;
     subtitle: string;
     indicativeBanner: string;
+    offlineBanner: string;
     editAnswers: string;
     likelyTitle: string;
     likelyBadge: string;

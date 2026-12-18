@@ -29,12 +29,14 @@ export function ExplorerView({
   states,
   listing,
   totalCatalog,
+  usingFallback = false,
   initialParams,
 }: {
   categories: Category[];
   states: string[];
   listing: Page;
   totalCatalog: number;
+  usingFallback?: boolean;
   initialParams: {
     q: string;
     category: string;
@@ -383,6 +385,30 @@ export function ExplorerView({
               <span>{t.explorer.resetFilters}</span>
             </Link>
           </div>
+
+          {usingFallback && (
+            <div
+              role="status"
+              className="rounded-lg border border-saffron/50 bg-saffron-container/45 px-gutter-md py-gutter-sm font-body text-body-sm text-forest-green"
+            >
+              {t.explorer.offlineBanner}
+            </div>
+          )}
+
+          {initialParams.state &&
+            listing.items.length > 0 &&
+            !listing.items.some((s) => s.state === initialParams.state) && (
+              <div
+                role="note"
+                className="rounded-lg border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant"
+              >
+                {t.explorer.stateCentralOnlyNote.replace(
+                  "{state}",
+                  localizeState(initialParams.state, locale) ||
+                    initialParams.state
+                )}
+              </div>
+            )}
 
           {listing.items.length > 0 ? (
             <StaggerGrid

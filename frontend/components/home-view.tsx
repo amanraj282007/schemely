@@ -95,7 +95,7 @@ export function HomeView({
                   {t.home.liveTag}
                 </span>
                 <span className="font-mono text-mono-sm text-forest-green">
-                  {totalSchemes || 72} {t.home.schemesUpper} · {categories.length || 10} {t.home.sectorsUpper} · 11 {t.home.languagesUpper}
+                  {totalSchemes || 108} {t.home.schemesUpper} · {categories.length || 10} {t.home.sectorsUpper} · 11 {t.home.languagesUpper}
                 </span>
               </div>
             </HeroEntrance>

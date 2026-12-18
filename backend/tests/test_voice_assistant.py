@@ -165,8 +165,8 @@ def test_edge_neural_tts_and_transcribe_fallback_without_api_key(client, monkeyp
     assert tx_resp.json()["fallback_recommended"] is True
 
 
-def test_parse_helpers_and_session_gemini_key_capability(client, monkeypatch):
-    from app.services.voice_providers import normalize_audio_mime, parse_json_loose
+def test_parse_helpers_and_capabilities_privacy(client, monkeypatch):
+    from app.services.voice_providers import SlidingWindowLimiter, normalize_audio_mime, parse_json_loose
 
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
@@ -179,9 +179,16 @@ def test_parse_helpers_and_session_gemini_key_capability(client, monkeypatch):
     assert normalize_audio_mime("audio/webm;codecs=opus", "clip.webm") == "audio/webm"
     assert normalize_audio_mime("application/octet-stream", "voice.m4a") == "audio/mp4"
 
-    caps = client.get("/api/voice/capabilities", headers={"x-gemini-key": "test-session-key"}).json()
-    assert caps["provider"] == "gemini"
-    assert caps["provider_configured"] is True
+    caps = client.get("/api/voice/capabilities").json()
+    assert caps["provider"] == "edge-neural"
+    assert caps["provider_configured"] is False
+    assert caps["audio_stored_by_schemely"] is False
+    assert caps["cloud_stt_used_when_configured"] is False
+
+    limiter = SlidingWindowLimiter(max_requests=2, window_seconds=60, max_keys=2)
+    limiter._hits["stale-ip"].append(0.0)
+    limiter._prune_stale(cutoff=10.0)
+    assert "stale-ip" not in limiter._hits
 
     hindi_search = client.post(
         "/api/voice/converse",

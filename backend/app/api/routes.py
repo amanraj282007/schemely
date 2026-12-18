@@ -14,6 +14,32 @@ from app.services.eligibility import rank
 router = APIRouter(prefix="/api")
 DB = Annotated[Session, Depends(get_db)]
 
+# Expand common Hindi/Devanagari & transliterated search keywords into English/transliterated terms
+SEARCH_SYNONYMS: dict[str, tuple[str, ...]] = {
+    "किसान": ("kisan", "farmer", "farming", "agriculture", "shetkari", "rythu"),
+    "कृषि": ("agriculture", "farmer", "kisan", "krishi"),
+    "छात्रवृत्ति": ("scholarship", "student", "post-matric", "pragati"),
+    "छात्र": ("student", "scholarship", "education"),
+    "शिक्षा": ("education", "scholarship", "student", "vidya"),
+    "महिला": ("women", "woman", "mahila", "girl", "widow", "matru", "ladli", "subhadra", "lakhpati"),
+    "आवास": ("housing", "awas", "home", "gramin"),
+    "स्वास्थ्य": ("health", "ayushman", "hospital", "medical", "arogya"),
+    "पेंशन": ("pension", "senior", "old age", "vaya"),
+    "रोजगार": ("employment", "nrega", "skill", "apprenticeship", "kaushal", "career"),
+    "व्यवसाय": ("business", "enterprise", "mudra", "msme", "vendor"),
+    "व्यापार": ("business", "enterprise", "mudra", "msme"),
+    "दिव्यांग": ("disability", "disabled", "divyang", "udid"),
+    "बीमा": ("bima", "insurance", "suraksha", "jyoti", "fasal"),
+    "बैंक": ("bank", "jan dhan", "savings"),
+    "ऋण": ("loan", "credit", "mudra"),
+    "गरीब": ("bpl",),
+    "आयुष्मान": ("ayushman", "pm-jay"),
+    "मुद्रा": ("mudra",),
+    "उज्ज्वला": ("ujjwala",),
+    "गर्भवती": ("pregnant", "maternity", "matru"),
+    "कौशल": ("skill", "kaushal", "daksh"),
+}
+
 
 @router.get("/health")
 def health(db: DB):
@@ -45,10 +71,24 @@ def schemes(
 ):
     filters = []
     if q.strip():
-        for word in q.lower().split():
-            filters.append(or_(*(func.lower(column).contains(word, autoescape=True) for column in (
-                Scheme.name, Scheme.description, Scheme.benefits, Scheme.department, Scheme.category_id,
-            ))))
+        for raw_word in q.strip().split():
+            word = raw_word.lower()
+            terms = SEARCH_SYNONYMS.get(raw_word) or SEARCH_SYNONYMS.get(word) or (word,)
+            filters.append(
+                or_(
+                    *(
+                        func.lower(column).contains(term, autoescape=True)
+                        for term in terms
+                        for column in (
+                            Scheme.name,
+                            Scheme.description,
+                            Scheme.benefits,
+                            Scheme.department,
+                            Scheme.category_id,
+                        )
+                    )
+                )
+            )
     if category:
         filters.append(Scheme.category_id == category)
     if state:

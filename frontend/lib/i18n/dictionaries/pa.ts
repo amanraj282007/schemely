@@ -18,7 +18,7 @@ export const pa: DeepPartial<TranslationDictionary> = {
     languageLabel: "ਭਾਸ਼ਾ",
   },
   workspace: {
-    brandTagline: "ਨਾਗਰਿਕ ਵਰਗੀਕਰਨ · 72 ਸਕੀਮਾਂ",
+    brandTagline: "ਨਾਗਰਿਕ ਵਰਗੀਕਰਨ · ਸਾਰੇ ਖੇਤਰ",
     platformViews: "ਪਲੇਟਫਾਰਮ ਦ੍ਰਿਸ਼",
     exploreHome: "ਹੋਮ ਦੇਖੋ",
     visualMap: "ਵਿਜ਼ੂਅਲ ਸਕੀਮ ਨਕਸ਼ਾ",
@@ -29,7 +29,7 @@ export const pa: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "ਦੇਖੇ ਗਏ ਖੇਤਰ",
     platformCrumb: "ਪਲੇਟਫਾਰਮ",
     homeCrumb: "ਸਾਰੀਆਂ 10 ਸ਼੍ਰੇਣੀਆਂ ਦੇਖੋ",
-    searchPlaceholder: "72 ਸਕੀਮਾਂ ਖੋਜੋ (PM-KISAN, ਆਯੁਸ਼ਮਾਨ, ਵਜ਼ੀਫ਼ਾ)...",
+    searchPlaceholder: "ਸਕੀਮਾਂ ਖੋਜੋ (PM-KISAN, ਆਯੁਸ਼ਮਾਨ, ਵਜ਼ੀਫ਼ਾ)...",
     voiceAiShort: "ਵੌਇਸ AI",
   },
   home: {

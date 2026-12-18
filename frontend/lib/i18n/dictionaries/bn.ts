@@ -18,7 +18,7 @@ export const bn: DeepPartial<TranslationDictionary> = {
     languageLabel: "ভাষা",
   },
   workspace: {
-    brandTagline: "নাগরিক শ্রেণিবিন্যাস · 72টি প্রকল্প",
+    brandTagline: "নাগরিক শ্রেণিবিন্যাস · সকল ক্ষেত্র",
     platformViews: "প্ল্যাটফর্ম ভিউ",
     exploreHome: "হোম দেখুন",
     visualMap: "ভিজ্যুয়াল স্কিম ম্যাপ",
@@ -29,7 +29,7 @@ export const bn: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "দেখা খাতসমূহ",
     platformCrumb: "প্ল্যাটফর্ম",
     homeCrumb: "সব 10টি বিভাগ দেখুন",
-    searchPlaceholder: "60টি প্রকল্প খুঁজুন (PM-KISAN, আয়ুষ্মান, বৃত্তি)...",
+    searchPlaceholder: "প্রকল্প খুঁজুন (PM-KISAN, আয়ুষ্মান, বৃত্তি)...",
     voiceAiShort: "ভয়েস AI",
   },
   home: {

@@ -18,7 +18,7 @@ export const mr: DeepPartial<TranslationDictionary> = {
     languageLabel: "भाषा",
   },
   workspace: {
-    brandTagline: "नागरिक वर्गीकरण · 72 योजना",
+    brandTagline: "नागरिक वर्गीकरण · सर्व क्षेत्रे",
     platformViews: "प्लॅटफॉर्म दृश्ये",
     exploreHome: "होम पहा",
     visualMap: "व्हिज्युअल योजना नकाशा",
@@ -29,7 +29,7 @@ export const mr: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "पाहिलेली क्षेत्रे",
     platformCrumb: "प्लॅटफॉर्म",
     homeCrumb: "सर्व 10 श्रेण्या पहा",
-    searchPlaceholder: "72 योजना शोधा (PM-KISAN, आयुष्मान, शिष्यवृत्ती)...",
+    searchPlaceholder: "योजना शोधा (PM-KISAN, आयुष्मान, शिष्यवृत्ती)...",
     voiceAiShort: "व्हॉइस AI",
   },
   home: {

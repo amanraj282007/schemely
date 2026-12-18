@@ -16,18 +16,32 @@ from app.core.languages import LanguageSpec, resolve_language
 
 
 class SlidingWindowLimiter:
-    """In-memory per-IP sliding-window rate limiter for voice/AI endpoints."""
+    """In-memory per-IP sliding-window rate limiter with stale bucket pruning."""
 
-    def __init__(self, max_requests: int = 40, window_seconds: int = 60):
+    def __init__(self, max_requests: int = 40, window_seconds: int = 60, max_keys: int = 2048):
         self.max_requests = max_requests
         self.window_seconds = window_seconds
+        self.max_keys = max_keys
         self._hits: dict[str, deque[float]] = defaultdict(deque)
         self._lock = asyncio.Lock()
+
+    def _prune_stale(self, cutoff: float) -> None:
+        stale_keys = [
+            k for k, dq in self._hits.items()
+            if not dq or dq[-1] < cutoff
+        ]
+        for k in stale_keys:
+            del self._hits[k]
+        if len(self._hits) > self.max_keys:
+            oldest = sorted(self._hits.items(), key=lambda item: item[1][-1] if item[1] else 0.0)
+            for k, _ in oldest[: len(self._hits) - self.max_keys]:
+                del self._hits[k]
 
     async def allow(self, key: str) -> bool:
         now = time.monotonic()
         cutoff = now - self.window_seconds
         async with self._lock:
+            self._prune_stale(cutoff)
             bucket = self._hits[key]
             while bucket and bucket[0] < cutoff:
                 bucket.popleft()
@@ -634,9 +648,9 @@ class EdgeNeuralFallbackProvider(VoiceProvider):
             }
 
 
-def get_voice_provider(override_gemini_key: str | None = None) -> VoiceProvider:
+def get_voice_provider() -> VoiceProvider:
     preferred = os.getenv("VOICE_PROVIDER", "auto").strip().lower()
-    gemini_key = os.getenv("GEMINI_API_KEY", "").strip() or (override_gemini_key or "").strip()
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     groq_key = os.getenv("GROQ_API_KEY", "").strip()
     sarvam_key = os.getenv("SARVAM_API_KEY", "").strip()
 

@@ -18,7 +18,7 @@ export const kn: DeepPartial<TranslationDictionary> = {
     languageLabel: "ಭಾಷೆ",
   },
   workspace: {
-    brandTagline: "ನಾಗರಿಕ ವರ್ಗೀಕರಣ · 72 ಯೋಜನೆಗಳು",
+    brandTagline: "ನಾಗರಿಕ ವರ್ಗೀಕರಣ · ಎಲ್ಲಾ ಕ್ಷೇತ್ರಗಳು",
     platformViews: "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ವೀಕ್ಷಣೆಗಳು",
     exploreHome: "ಮುಖಪುಟ ನೋಡಿ",
     visualMap: "ದೃಶ್ಯ ಯೋಜನೆ ನಕ್ಷೆ",
@@ -29,7 +29,7 @@ export const kn: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "ನೋಡಿದ ವಲಯಗಳು",
     platformCrumb: "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್",
     homeCrumb: "ಎಲ್ಲಾ 10 ವರ್ಗಗಳನ್ನು ನೋಡಿ",
-    searchPlaceholder: "72 ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ (PM-KISAN, ಆಯುಷ್ಮಾನ್, ವಿದ್ಯಾರ್ಥಿವೇತನ)...",
+    searchPlaceholder: "ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ (PM-KISAN, ಆಯುಷ್ಮಾನ್, ವಿದ್ಯಾರ್ಥಿವೇತನ)...",
     voiceAiShort: "ವಾಯ್ಸ್ AI",
   },
   home: {

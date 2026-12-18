@@ -82,6 +82,8 @@ export const FALLBACK_STATES: string[] = [
   "West Bengal"
 ];
 
+const FALLBACK_SEARCH_SYNONYMS: Record<string, string[]> = {"किसान": ["kisan", "farmer", "farming", "agriculture", "shetkari", "rythu"], "कृषि": ["agriculture", "farmer", "kisan", "krishi"], "छात्रवृत्ति": ["scholarship", "student", "post-matric", "pragati"], "छात्र": ["student", "scholarship", "education"], "शिक्षा": ["education", "scholarship", "student", "vidya"], "महिला": ["women", "woman", "mahila", "girl", "widow", "matru", "ladli", "subhadra", "lakhpati"], "आवास": ["housing", "awas", "home", "gramin"], "स्वास्थ्य": ["health", "ayushman", "hospital", "medical", "arogya"], "पेंशन": ["pension", "senior", "old age", "vaya"], "रोजगार": ["employment", "nrega", "skill", "apprenticeship", "kaushal", "career"], "व्यवसाय": ["business", "enterprise", "mudra", "msme", "vendor"], "व्यापार": ["business", "enterprise", "mudra", "msme"], "दिव्यांग": ["disability", "disabled", "divyang", "udid"], "बीमा": ["bima", "insurance", "suraksha", "jyoti", "fasal"], "बैंक": ["bank", "jan dhan", "savings"], "ऋण": ["loan", "credit", "mudra"], "गरीब": ["bpl"], "आयुष्मान": ["ayushman", "pm-jay"], "मुद्रा": ["mudra"], "उज्ज्वला": ["ujjwala"], "गर्भवती": ["pregnant", "maternity", "matru"], "कौशल": ["skill", "kaushal", "daksh"]};
+
 export const FALLBACK_SCHEMES: Detail[] = [
   {
     "id": "pm-kisan",
@@ -342,13 +344,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Business / Udyam registration or project proposal with cost estimate"
+        "name": "Micro-enterprise business plan / Udyam registration certificate"
       },
       {
-        "name": "Identity, address proof & artisan/trade certificate (if applicable)"
-      },
-      {
-        "name": "Active business or savings bank account statement"
+        "name": "Applicant KYC (Aadhaar/PAN/Voter ID) & last 6 months bank statement"
       }
     ],
     "sources": [
@@ -708,7 +707,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Agriculture & Farmers Welfare",
     "featured": false,
     "demo": true,
-    "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
+    "application_process": "Enrol before seasonal Kharif/Rabi cut-off dates via pmfby.gov.in, your bank branch (for KCC crop loan holders), or a CSC with land/tenancy records and sowing certificate.",
     "rules": [
       {
         "field": "farmer",
@@ -723,13 +722,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Land ownership or cultivation record (RoR / Khata / 7-12 extract)"
+        "name": "Land ownership (RoR/Khata) or valid tenant/sharecropper cultivation agreement"
       },
       {
-        "name": "Bank passbook linked with mobile number for Direct Benefit Transfer"
-      },
-      {
-        "name": "Government identity & domicile proof (Aadhaar / Voter ID)"
+        "name": "Sowing certificate, Aadhaar & bank passbook for crop insurance enrolment"
       }
     ],
     "sources": [
@@ -755,7 +751,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Department of Financial Services",
     "featured": false,
     "demo": true,
-    "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
+    "application_process": "Apply via your cooperative/commercial/rural bank branch or CSC with landholding record and crop plan for subsidized Kisan Credit Card working-capital limit.",
     "rules": [
       {
         "field": "farmer",
@@ -770,13 +766,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Land ownership or cultivation record (RoR / Khata / 7-12 extract)"
+        "name": "Cultivable land record (Khata/7-12/RoR) & crop sowing area details"
       },
       {
-        "name": "Bank passbook linked with mobile number for Direct Benefit Transfer"
-      },
-      {
-        "name": "Government identity & domicile proof (Aadhaar / Voter ID)"
+        "name": "Farmer KYC identity & bank passbook at cooperative/regional rural/commercial bank"
       }
     ],
     "sources": [
@@ -1171,7 +1164,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Micro, Small and Medium Enterprises",
     "featured": false,
     "demo": true,
-    "application_process": "Prepare a basic enterprise plan (or Udyam registration) and submit via the official credit portal or participating public sector bank / CSC centre.",
+    "application_process": "Visit pmvishwakarma.gov.in via a Common Service Centre (CSC) with Aadhaar biometric e-KYC, select one of 18 eligible artisan trades, complete basic skill verification, and access ₹15,000 toolkit voucher plus collateral-free credit.",
     "rules": [
       {
         "field": "age",
@@ -1191,13 +1184,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Business / Udyam registration or project proposal with cost estimate"
+        "name": "Aadhaar + mobile verification & traditional artisan trade self-declaration"
       },
       {
-        "name": "Identity, address proof & artisan/trade certificate (if applicable)"
-      },
-      {
-        "name": "Active business or savings bank account statement"
+        "name": "Active bank passbook & Ration Card for family verification"
       }
     ],
     "sources": [
@@ -1223,7 +1213,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Housing and Urban Affairs",
     "featured": false,
     "demo": true,
-    "application_process": "Prepare a basic enterprise plan (or Udyam registration) and submit via the official credit portal or participating public sector bank / CSC centre.",
+    "application_process": "Apply at pmsvanidhi.mohua.gov.in or an Urban Local Body (ULB) / CSC with mobile OTP and Certificate of Vending (CoV) or ULB recommendation letter for progressive ₹10k–₹50k working-capital tranches.",
     "rules": [
       {
         "field": "residence",
@@ -1238,13 +1228,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Business / Udyam registration or project proposal with cost estimate"
+        "name": "Certificate of Vending (CoV) or Letter of Recommendation from Town Vending Committee / ULB"
       },
       {
-        "name": "Identity, address proof & artisan/trade certificate (if applicable)"
-      },
-      {
-        "name": "Active business or savings bank account statement"
+        "name": "Aadhaar-linked active mobile & savings bank account"
       }
     ],
     "sources": [
@@ -1270,7 +1257,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Rural Development",
     "featured": true,
     "demo": true,
-    "application_process": "Submit age proof (60+/70+/80+) and income/pension declaration at your local Panchayat, Municipality, Bank, or Post Office branch along with KYC.",
+    "application_process": "Submit BPL family card, age 60+ proof, and Aadhaar-linked bank/Post Office details to your Gram Panchayat or Municipal Social Welfare officer under NSAP.",
     "rules": [
       {
         "field": "age",
@@ -1285,13 +1272,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Age proof confirming senior citizen threshold (60+ or 80+ years)"
+        "name": "Age proof confirming 60+ years & BPL household certificate"
       },
       {
-        "name": "Income / BPL / pensioner declaration & address proof"
-      },
-      {
-        "name": "Bank / Post Office savings passbook linked for DBT"
+        "name": "Domicile proof & bank/Post Office passbook for NSAP monthly pension DBT"
       }
     ],
     "sources": [
@@ -1525,7 +1509,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Department of Financial Services",
     "featured": false,
     "demo": true,
-    "application_process": "Visit your bank branch, Business Correspondent (Bank Mitra), or Post Office with Aadhaar/KYC and nominee details to activate micro-insurance or savings enrolment.",
+    "application_process": "Visit any public/private bank branch or Bank Mitra (Business Correspondent) outlet with Aadhaar/OVD and zero initial deposit to open a Jan Dhan BSBD account with free RuPay debit card.",
     "rules": [
       {
         "field": "age",
@@ -1535,13 +1519,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "KYC identity & current residential address proof"
+        "name": "Officially Valid Document (Aadhaar, Voter ID, Driving Licence, PAN, or MGNREGA Job Card)"
       },
       {
-        "name": "Active bank / Post Office account details & nominee declaration"
-      },
-      {
-        "name": "Passport-size photograph & mobile number for SMS alerts"
+        "name": "Recent passport photograph for zero-balance BSBD account & RuPay card"
       }
     ],
     "sources": [
@@ -2452,7 +2433,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Government of Maharashtra",
     "featured": false,
     "demo": true,
-    "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
+    "application_process": "Apply via Narishakti Doot app or ladakibahin.maharashtra.gov.in with domicile proof, <= ₹2.5 Lakh income verification, and single Aadhaar-seeded bank passbook.",
     "rules": [
       {
         "field": "state",
@@ -2482,13 +2463,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Age & identity proof of woman/girl applicant and parent/guardian (if minor)"
+        "name": "Maharashtra domicile certificate / ration card (15+ years residence) & age proof (21–65)"
       },
       {
-        "name": "Household income or domicile proof & active single/joint bank passbook"
-      },
-      {
-        "name": "Birth/MCP card or SHG registration details where applicable"
+        "name": "Family income certificate (<= ₹2.5 Lakh) & Aadhaar-linked bank passbook"
       }
     ],
     "sources": [
@@ -2850,9 +2828,12 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "application_process": "Verify household eligibility on the official health portal using Ration/SECC ID, and present valid photo ID at an empanelled hospital helpdesk for cashless or reimbursement coverage.",
     "rules": [
       {
-        "field": "age",
-        "operator": "gte",
-        "value": 0
+        "field": "residence",
+        "operator": "in",
+        "value": [
+          "rural",
+          "urban"
+        ]
       }
     ],
     "documents": [
@@ -3148,7 +3129,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Government of Uttar Pradesh",
     "featured": false,
     "demo": true,
-    "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
+    "application_process": "Register at mksy.up.gov.in under the relevant stage (birth, immunization, Class 1/6/9 admission, or degree/diploma entry) with UP domicile and <= ₹3 Lakh family income proof.",
     "rules": [
       {
         "field": "state",
@@ -3173,13 +3154,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Age & identity proof of woman/girl applicant and parent/guardian (if minor)"
+        "name": "Birth certificate / school or degree admission proof & Uttar Pradesh domicile"
       },
       {
-        "name": "Household income or domicile proof & active single/joint bank passbook"
-      },
-      {
-        "name": "Birth/MCP card or SHG registration details where applicable"
+        "name": "Family income certificate (<= ₹3 Lakh) & girl/mother bank passbook"
       }
     ],
     "sources": [
@@ -3272,11 +3250,6 @@ export const FALLBACK_SCHEMES: Detail[] = [
         "field": "state",
         "operator": "eq",
         "value": "Rajasthan"
-      },
-      {
-        "field": "age",
-        "operator": "gte",
-        "value": 0
       },
       {
         "field": "income",
@@ -3982,7 +3955,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Petroleum and Natural Gas",
     "featured": false,
     "demo": true,
-    "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
+    "application_process": "Apply online at pmuy.gov.in or at your nearest LPG distributor (Indane, Bharatgas, HP Gas) with e-KYC, BPL/deprived category proof, and a bank passbook to receive a deposit-free LPG connection and first refill.",
     "rules": [
       {
         "field": "gender",
@@ -4002,13 +3975,13 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Age & identity proof of woman/girl applicant and parent/guardian (if minor)"
+        "name": "Adult woman's Aadhaar card & proof of address (household must not hold an active LPG connection)"
       },
       {
-        "name": "Household income or domicile proof & active single/joint bank passbook"
+        "name": "BPL / SECC-2011 / Antyodaya / PMAY-G / SC-ST household category proof or ration card"
       },
       {
-        "name": "Birth/MCP card or SHG registration details where applicable"
+        "name": "Active bank passbook for LPG subsidy DBT transfer"
       }
     ],
     "sources": [
@@ -4034,7 +4007,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Government of Odisha",
     "featured": false,
     "demo": true,
-    "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
+    "application_process": "Submit your e-KYC application on subhadra.odisha.gov.in or nearest Mo Seba Kendra / Anganwadi centre with NPCI-seeded Aadhaar bank account for ₹5,000 half-yearly DBT instalments.",
     "rules": [
       {
         "field": "state",
@@ -4064,13 +4037,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Age & identity proof of woman/girl applicant and parent/guardian (if minor)"
+        "name": "NFSA / SFSS Ration Card or income proof (<= ₹2.5 Lakh) & Odisha residence"
       },
       {
-        "name": "Household income or domicile proof & active single/joint bank passbook"
-      },
-      {
-        "name": "Birth/MCP card or SHG registration details where applicable"
+        "name": "Single-holder Aadhaar-enabled (NPCI DBT-seeded) bank account & e-KYC"
       }
     ],
     "sources": [
@@ -4096,7 +4066,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Government of Chhattisgarh",
     "featured": false,
     "demo": true,
-    "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
+    "application_process": "Apply through mahtarivandan.cgstate.gov.in or nearest Anganwadi/Ward office in Chhattisgarh with marriage/widowhood proof, Aadhaar, and DBT-linked individual bank account.",
     "rules": [
       {
         "field": "state",
@@ -4125,13 +4095,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Age & identity proof of woman/girl applicant and parent/guardian (if minor)"
+        "name": "Chhattisgarh domicile proof & marriage/widowhood certificate (age 21+)"
       },
       {
-        "name": "Household income or domicile proof & active single/joint bank passbook"
-      },
-      {
-        "name": "Birth/MCP card or SHG registration details where applicable"
+        "name": "Aadhaar-seeded individual bank passbook & non-taxpayer declaration"
       }
     ],
     "sources": [
@@ -4269,7 +4236,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Ministry of Finance",
     "featured": false,
     "demo": true,
-    "application_process": "Visit your bank branch, Business Correspondent (Bank Mitra), or Post Office with Aadhaar/KYC and nominee details to activate micro-insurance or savings enrolment.",
+    "application_process": "Visit any India Post office or authorized public/private sector bank branch with KYC documents and form to deposit ₹1,000 to ₹2,00,000 for 2 years at 7.5% p.a. compounded quarterly.",
     "rules": [
       {
         "field": "gender",
@@ -4358,7 +4325,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Ministry of Jal Shakti",
     "featured": false,
     "demo": true,
-    "application_process": "Submit household income and housing status verification through your Gram Panchayat, Municipal Body, or designated housing portal for geo-tagged stage release.",
+    "application_process": "Register at sbm.gov.in (Citizen Registration → IHHL) or through your Gram Panchayat with rural residence and bank details; incentives are released after geo-tagged verification of toilet construction.",
     "rules": [
       {
         "field": "residence",
@@ -4373,13 +4340,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Household income certificate & non-pucca/ownership status declaration"
+        "name": "Rural household identity proof & non-functional/absent toilet self-declaration"
       },
       {
-        "name": "Identity, residence & electricity/plot allotment details"
-      },
-      {
-        "name": "Bank passbook for subsidy disbursement"
+        "name": "Bank passbook for ₹12,000 IHHL stage incentive transfer"
       }
     ],
     "sources": [
@@ -4452,7 +4416,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Ministry of Rural Development",
     "featured": false,
     "demo": true,
-    "application_process": "Register on the designated skill or employment portal with educational/trade certificates and Aadhaar KYC to enrol in verified training batches or paid placements.",
+    "application_process": "Apply at your local Gram Panchayat for a MGNREGA Job Card with adult household details and bank passbook, then submit a dated demand for unskilled work to receive guaranteed wage employment within 15 days.",
     "rules": [
       {
         "field": "residence",
@@ -4477,13 +4441,10 @@ export const FALLBACK_SCHEMES: Detail[] = [
     ],
     "documents": [
       {
-        "name": "Highest educational qualification / marksheet or skill trade certificate"
+        "name": "Adult rural household residence proof & photograph for Gram Panchayat Job Card application"
       },
       {
-        "name": "Identity, age & state domicile proof"
-      },
-      {
-        "name": "Active savings bank account for stipend/DBT credit"
+        "name": "Aadhaar-linked bank or Post Office passbook for wage DBT"
       }
     ],
     "sources": [
@@ -4509,7 +4470,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Ministry of Rural Development",
     "featured": false,
     "demo": true,
-    "application_process": "Register on the designated skill or employment portal with educational/trade certificates and Aadhaar KYC to enrol in verified training batches or paid placements.",
+    "application_process": "Register at kaushalpanjee.nic.in or contact your district rural skill training partner (PIA) with rural residence & age 15–35 proof for free residential training and placement.",
     "rules": [
       {
         "field": "residence",
@@ -4566,7 +4527,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Skill Development and Entrepreneurship",
     "featured": false,
     "demo": true,
-    "application_process": "Register on the designated skill or employment portal with educational/trade certificates and Aadhaar KYC to enrol in verified training batches or paid placements.",
+    "application_process": "Create a candidate profile on apprenticeshipindia.gov.in, complete Aadhaar e-KYC, upload academic/ITI marksheets, and apply directly to registered industry apprenticeship openings.",
     "rules": [
       {
         "field": "age",
@@ -4684,7 +4645,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Food Processing Industries",
     "featured": false,
     "demo": true,
-    "application_process": "Prepare a basic enterprise plan (or Udyam registration) and submit via the official credit portal or participating public sector bank / CSC centre.",
+    "application_process": "Submit an individual micro food enterprise or SHG upgradation proposal on pmfme.mofpi.gov.in for District Resource Person (DRP) handholding and 35% credit-linked capital subsidy.",
     "rules": [
       {
         "field": "age",
@@ -5277,6 +5238,470 @@ export const FALLBACK_SCHEMES: Detail[] = [
         "last_verified": "2026-12-01"
       }
     ]
+  },
+  {
+    "id": "laadli-laxmi-goa",
+    "name": "Laadli Laxmi Scheme (Goa)",
+    "description": "One-time ₹1,00,000 financial assistance for resident young women in Goa at age 18 for higher education, enterprise, or marriage.",
+    "benefits": "One-time ₹1,00,000 financial assistance for resident young women in Goa at age 18 for higher education, enterprise, or marriage.",
+    "category": {
+      "id": "women",
+      "name": "Women & Child Welfare"
+    },
+    "level": "state",
+    "state": "Goa",
+    "department": "Government of Goa",
+    "featured": false,
+    "demo": true,
+    "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Goa"
+      },
+      {
+        "field": "gender",
+        "operator": "eq",
+        "value": "female"
+      },
+      {
+        "field": "age",
+        "operator": "gte",
+        "value": 18
+      },
+      {
+        "field": "income",
+        "operator": "lte",
+        "value": 300000
+      }
+    ],
+    "documents": [
+      {
+        "name": "Age & identity proof of woman/girl applicant and parent/guardian (if minor)"
+      },
+      {
+        "name": "Household income or domicile proof & active single/joint bank passbook"
+      },
+      {
+        "name": "Birth/MCP card or SHG registration details where applicable"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.goa.gov.in/",
+        "application_url": "https://www.goa.gov.in/",
+        "verification_status": "Official portal reference · Catalog rule summary",
+        "last_verified": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "griha-aadhar-goa",
+    "name": "Griha Aadhar Scheme (Goa)",
+    "description": "Monthly ₹1,500 financial support for women homemakers from low and middle-income households in Goa.",
+    "benefits": "Monthly ₹1,500 financial support for women homemakers from low and middle-income households in Goa.",
+    "category": {
+      "id": "women",
+      "name": "Women & Child Welfare"
+    },
+    "level": "state",
+    "state": "Goa",
+    "department": "Government of Goa",
+    "featured": false,
+    "demo": true,
+    "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Goa"
+      },
+      {
+        "field": "gender",
+        "operator": "eq",
+        "value": "female"
+      },
+      {
+        "field": "age",
+        "operator": "gte",
+        "value": 18
+      },
+      {
+        "field": "income",
+        "operator": "lte",
+        "value": 300000
+      }
+    ],
+    "documents": [
+      {
+        "name": "Age & identity proof of woman/girl applicant and parent/guardian (if minor)"
+      },
+      {
+        "name": "Household income or domicile proof & active single/joint bank passbook"
+      },
+      {
+        "name": "Birth/MCP card or SHG registration details where applicable"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.goa.gov.in/",
+        "application_url": "https://www.goa.gov.in/",
+        "verification_status": "Official portal reference · Catalog rule summary",
+        "last_verified": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "ladli-beti-jk",
+    "name": "Ladli Beti Social Security Deposit (J&K)",
+    "description": "₹1,000 monthly government recurring deposit for 14 years maturing for girl children born in eligible Jammu & Kashmir households.",
+    "benefits": "₹1,000 monthly government recurring deposit for 14 years maturing for girl children born in eligible Jammu & Kashmir households.",
+    "category": {
+      "id": "women",
+      "name": "Women & Child Welfare"
+    },
+    "level": "state",
+    "state": "Jammu and Kashmir",
+    "department": "Government of Jammu & Kashmir",
+    "featured": false,
+    "demo": true,
+    "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Jammu and Kashmir"
+      },
+      {
+        "field": "gender",
+        "operator": "eq",
+        "value": "female"
+      },
+      {
+        "field": "age",
+        "operator": "lte",
+        "value": 21
+      },
+      {
+        "field": "income",
+        "operator": "lte",
+        "value": 75000
+      }
+    ],
+    "documents": [
+      {
+        "name": "Age & identity proof of woman/girl applicant and parent/guardian (if minor)"
+      },
+      {
+        "name": "Household income or domicile proof & active single/joint bank passbook"
+      },
+      {
+        "name": "Birth/MCP card or SHG registration details where applicable"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://jk.gov.in/",
+        "application_url": "https://jk.gov.in/",
+        "verification_status": "Official portal reference · Catalog rule summary",
+        "last_verified": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "mumkin-jk",
+    "name": "Mumkin Livelihood Generation Scheme (J&K)",
+    "description": "Subsidized small commercial vehicle entrepreneurship support for unemployed youth aged 18–35 in Jammu & Kashmir.",
+    "benefits": "Subsidized small commercial vehicle entrepreneurship support for unemployed youth aged 18–35 in Jammu & Kashmir.",
+    "category": {
+      "id": "employment",
+      "name": "Employment"
+    },
+    "level": "state",
+    "state": "Jammu and Kashmir",
+    "department": "Government of Jammu & Kashmir",
+    "featured": false,
+    "demo": true,
+    "application_process": "Register on the designated skill or employment portal with educational/trade certificates and Aadhaar KYC to enrol in verified training batches or paid placements.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Jammu and Kashmir"
+      },
+      {
+        "field": "age",
+        "operator": "gte",
+        "value": 18
+      },
+      {
+        "field": "age",
+        "operator": "lte",
+        "value": 35
+      },
+      {
+        "field": "employment",
+        "operator": "eq",
+        "value": "unemployed"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Highest educational qualification / marksheet or skill trade certificate"
+      },
+      {
+        "name": "Identity, age & state domicile proof"
+      },
+      {
+        "name": "Active savings bank account for stipend/DBT credit"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://jk.gov.in/",
+        "application_url": "https://jk.gov.in/",
+        "verification_status": "Official portal reference · Catalog rule summary",
+        "last_verified": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "kamarajar-puducherry",
+    "name": "Perunthalaivar Kamarajar Financial Assistance (Puducherry)",
+    "description": "Higher and technical education fee and financial assistance for Puducherry students in professional degree courses.",
+    "benefits": "Higher and technical education fee and financial assistance for Puducherry students in professional degree courses.",
+    "category": {
+      "id": "education",
+      "name": "Education & Scholarships"
+    },
+    "level": "state",
+    "state": "Puducherry",
+    "department": "Government of Puducherry",
+    "featured": false,
+    "demo": true,
+    "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Puducherry"
+      },
+      {
+        "field": "student",
+        "operator": "eq",
+        "value": true
+      },
+      {
+        "field": "education",
+        "operator": "in",
+        "value": [
+          "undergraduate",
+          "postgraduate"
+        ]
+      },
+      {
+        "field": "income",
+        "operator": "lte",
+        "value": 600000
+      }
+    ],
+    "documents": [
+      {
+        "name": "Previous qualifying examination marksheet & institutional bonafide certificate"
+      },
+      {
+        "name": "Annual family income certificate issued by competent authority"
+      },
+      {
+        "name": "Student bank account details & valid government identity proof"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.py.gov.in/",
+        "application_url": "https://www.py.gov.in/",
+        "verification_status": "Official portal reference · Catalog rule summary",
+        "last_verified": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "delhi-ladli",
+    "name": "Delhi Ladli Scheme (Girl Child Empowerment)",
+    "description": "Term-deposit financial maturity grants promoting birth registration, school retention, and education for girls in Delhi.",
+    "benefits": "Term-deposit financial maturity grants promoting birth registration, school retention, and education for girls in Delhi.",
+    "category": {
+      "id": "women",
+      "name": "Women & Child Welfare"
+    },
+    "level": "state",
+    "state": "Delhi",
+    "department": "Government of NCT Delhi",
+    "featured": false,
+    "demo": true,
+    "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Delhi"
+      },
+      {
+        "field": "gender",
+        "operator": "eq",
+        "value": "female"
+      },
+      {
+        "field": "student",
+        "operator": "eq",
+        "value": true
+      },
+      {
+        "field": "age",
+        "operator": "lte",
+        "value": 18
+      },
+      {
+        "field": "income",
+        "operator": "lte",
+        "value": 100000
+      }
+    ],
+    "documents": [
+      {
+        "name": "Age & identity proof of woman/girl applicant and parent/guardian (if minor)"
+      },
+      {
+        "name": "Household income or domicile proof & active single/joint bank passbook"
+      },
+      {
+        "name": "Birth/MCP card or SHG registration details where applicable"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://wcd.delhi.gov.in/",
+        "application_url": "https://wcd.delhi.gov.in/",
+        "verification_status": "Official portal reference · Catalog rule summary",
+        "last_verified": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "nanda-gaura-uk",
+    "name": "Nanda Gaura Yojana (Uttarakhand)",
+    "description": "₹11,000 birth grant and ₹51,000 Class 12 completion grant for girl children in low-income Uttarakhand families.",
+    "benefits": "₹11,000 birth grant and ₹51,000 Class 12 completion grant for girl children in low-income Uttarakhand families.",
+    "category": {
+      "id": "women",
+      "name": "Women & Child Welfare"
+    },
+    "level": "state",
+    "state": "Uttarakhand",
+    "department": "Government of Uttarakhand",
+    "featured": false,
+    "demo": true,
+    "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Uttarakhand"
+      },
+      {
+        "field": "gender",
+        "operator": "eq",
+        "value": "female"
+      },
+      {
+        "field": "age",
+        "operator": "lte",
+        "value": 20
+      },
+      {
+        "field": "income",
+        "operator": "lte",
+        "value": 72000
+      }
+    ],
+    "documents": [
+      {
+        "name": "Age & identity proof of woman/girl applicant and parent/guardian (if minor)"
+      },
+      {
+        "name": "Household income or domicile proof & active single/joint bank passbook"
+      },
+      {
+        "name": "Birth/MCP card or SHG registration details where applicable"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://wecd.uk.gov.in/",
+        "application_url": "https://wecd.uk.gov.in/",
+        "verification_status": "Official portal reference · Catalog rule summary",
+        "last_verified": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pyari-behna-hp",
+    "name": "Indira Gandhi Pyari Behna Sukh Samman Nidhi (HP)",
+    "description": "₹1,500 monthly social empowerment assistance for eligible adult women residents aged 18–59 in Himachal Pradesh.",
+    "benefits": "₹1,500 monthly social empowerment assistance for eligible adult women residents aged 18–59 in Himachal Pradesh.",
+    "category": {
+      "id": "women",
+      "name": "Women & Child Welfare"
+    },
+    "level": "state",
+    "state": "Himachal Pradesh",
+    "department": "Government of Himachal Pradesh",
+    "featured": false,
+    "demo": true,
+    "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Himachal Pradesh"
+      },
+      {
+        "field": "gender",
+        "operator": "eq",
+        "value": "female"
+      },
+      {
+        "field": "age",
+        "operator": "gte",
+        "value": 18
+      },
+      {
+        "field": "age",
+        "operator": "lte",
+        "value": 59
+      }
+    ],
+    "documents": [
+      {
+        "name": "Age & identity proof of woman/girl applicant and parent/guardian (if minor)"
+      },
+      {
+        "name": "Household income or domicile proof & active single/joint bank passbook"
+      },
+      {
+        "name": "Birth/MCP card or SHG registration details where applicable"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://himachal.nic.in/",
+        "application_url": "https://himachal.nic.in/",
+        "verification_status": "Official portal reference · Catalog rule summary",
+        "last_verified": "2026-12-01"
+      }
+    ]
   }
 ];
 
@@ -5298,15 +5723,17 @@ export function getFallbackListing(params: {
   let filtered = FALLBACK_SCHEMES.slice();
   const q = (params.q || "").trim().toLowerCase();
   if (q) {
-    const words = q.split(/\s+/).filter(Boolean);
-    filtered = filtered.filter((s) =>
-      words.every((w) =>
-        [s.name, s.description, s.benefits, s.department, s.category.id]
-          .join(" ")
-          .toLowerCase()
-          .includes(w)
-      )
-    );
+    const rawWords = (params.q || "").trim().split(/\s+/).filter(Boolean);
+    filtered = filtered.filter((s) => {
+      const haystack = [s.name, s.description, s.benefits, s.department, s.category.id]
+        .join(" ")
+        .toLowerCase();
+      return rawWords.every((rw) => {
+        const w = rw.toLowerCase();
+        const terms = FALLBACK_SEARCH_SYNONYMS[rw] || FALLBACK_SEARCH_SYNONYMS[w] || [w];
+        return terms.some((term) => haystack.includes(term));
+      });
+    });
   }
   if (params.category) {
     filtered = filtered.filter((s) => s.category.id === params.category);

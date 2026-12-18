@@ -18,7 +18,7 @@ export const gu: DeepPartial<TranslationDictionary> = {
     languageLabel: "ભાષા",
   },
   workspace: {
-    brandTagline: "નાગરિક વર્ગીકરણ · 72 યોજનાઓ",
+    brandTagline: "નાગરિક વર્ગીકરણ · તમામ ક્ષેત્રો",
     platformViews: "પ્લેટફોર્મ દૃશ્યો",
     exploreHome: "હોમ જુઓ",
     visualMap: "વિઝ્યુઅલ યોજના નકશો",
@@ -29,7 +29,7 @@ export const gu: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "જોયેલા ક્ષેત્રો",
     platformCrumb: "પ્લેટફોર્મ",
     homeCrumb: "બધી 10 શ્રેણીઓ જુઓ",
-    searchPlaceholder: "72 યોજનાઓ શોધો (PM-KISAN, આયુષ્માન, શિષ્યવૃત્તિ)...",
+    searchPlaceholder: "યોજનાઓ શોધો (PM-KISAN, આયુષ્માન, શિષ્યવૃત્તિ)...",
     voiceAiShort: "વૉઇસ AI",
   },
   home: {

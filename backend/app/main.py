@@ -20,14 +20,14 @@ def allowed_origins() -> list[str]:
 app = FastAPI(
     title="Schemely",
     version="2.0.0",
-    description="Sample scheme catalog and illustrative eligibility matching.",
+    description="Indian government welfare scheme catalog and indicative rule-based eligibility screening.",
 )
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins(),
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "x-gemini-key"],
+    allow_headers=["Content-Type"],
 )
 app.include_router(router)
 app.include_router(voice_router)

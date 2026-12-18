@@ -20,7 +20,7 @@ export const te: DeepPartial<TranslationDictionary> = {
     closeMenu: "మెనూ మూసివేయండి",
   },
   workspace: {
-    brandTagline: "పౌర వర్గీకరణ · 72 పథకాలు",
+    brandTagline: "పౌర వర్గీకరణ · అన్ని రంగాలు",
     platformViews: "ప్లాట్‌ఫారమ్ వీక్షణలు",
     exploreHome: "హోమ్ అన్వేషించండి",
     visualMap: "విజువల్ స్కీమ్ మ్యాప్",
@@ -31,7 +31,7 @@ export const te: DeepPartial<TranslationDictionary> = {
     sectorsExplored: "చూసిన రంగాలు",
     platformCrumb: "ప్లాట్‌ఫారమ్",
     homeCrumb: "అన్ని 10 వర్గాలు చూడండి",
-    searchPlaceholder: "72 పథకాలను వెతకండి (PM-KISAN, ఆయుష్మాన్, స్కాలర్‌షిప్)...",
+    searchPlaceholder: "పథకాలను వెతకండి (PM-KISAN, ఆయుష్మాన్, స్కాలర్‌షిప్)...",
     voiceAiShort: "వాయిస్ AI",
   },
   footer: {
