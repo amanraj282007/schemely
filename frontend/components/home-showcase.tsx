@@ -509,7 +509,7 @@ export function ThreeShowcaseBento({
             <span className="font-label text-label-md text-pure-white">
               {t.home.bento2Open}
             </span>
-            <span className="font-mono text-mono-sm text-green-container">
+            <span className="font-mono text-mono-sm text-[#CEFAEB]">
               {t.home.bento2ClickNode}
             </span>
           </div>

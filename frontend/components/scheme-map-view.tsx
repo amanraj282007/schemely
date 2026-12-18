@@ -123,7 +123,7 @@ export function SchemeMapView({
                     <span className="font-headline text-title-md">
                       {t.map.taxonomyTitle}
                     </span>
-                    <span className="font-mono text-mono-sm text-green-container">
+                    <span className="font-mono text-mono-sm text-[#CEFAEB]">
                       {categories.length} {t.map.sectorsWord} · {schemes.length} {t.map.activeSchemesWord}
                     </span>
                   </div>
@@ -202,7 +202,7 @@ export function SchemeMapView({
                             className={cn(
                               "font-mono text-mono-sm",
                               isSelected
-                                ? "text-green-container"
+                                ? "text-[#CEFAEB]"
                                 : "text-light-on-surface-variant"
                             )}
                           >

@@ -353,7 +353,7 @@ export function HomeView({
       </section>
 
       {/* FAQ Accordion */}
-      <section className="py-section-sm md:py-16 bg-pure-white/70 border-t border-light-outline-variant">
+      <section className="py-section-sm md:py-16 bg-pure-white/70 dark:bg-[#0D1F17]/90 border-t border-light-outline-variant">
         <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl">
           <FaqAccordion />
         </div>
