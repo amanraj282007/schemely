@@ -103,10 +103,11 @@ def test_boundaries(client, age, income, expected):
 
 
 def test_missing_and_conflicting_conditions(client):
-    result = matches(client, {"farmer": True, "age": 17})
-    checks = result["pm-kisan"]["checks"]
-    assert result["pm-kisan"]["status"] == "ineligible"
+    result = matches(client, {"student": False, "age": 22})
+    checks = result["csss"]["checks"]
+    assert result["csss"]["status"] == "ineligible"
     assert {check["outcome"] for check in checks} == {"pass", "fail", "missing"}
+    assert matches(client, {"farmer": True})["pm-kisan"]["status"] == "possible"
     assert matches(client, {})["pm-kisan"]["status"] == "possible"
 
 

@@ -79,10 +79,14 @@ const statusClasses: Record<Status, string> = {
 export function SchemeCard({
   scheme,
   status,
+  compareSelected,
+  onToggleCompare,
   children,
 }: {
   scheme: Scheme;
   status?: Status;
+  compareSelected?: boolean;
+  onToggleCompare?: () => void;
   children?: React.ReactNode;
 }) {
   const { t, locale } = useI18n();
@@ -148,11 +152,11 @@ export function SchemeCard({
               {locScheme.name}
             </Link>
           </h2>
-          <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
+          <p className="font-body text-body-md text-light-on-surface-variant text-pretty line-clamp-3">
             {locScheme.description}
           </p>
           {locScheme.benefits && locScheme.benefits !== locScheme.description && (
-            <p className="font-body text-body-sm text-light-on-surface pt-gutter-xs">
+            <p className="font-body text-body-sm text-light-on-surface pt-gutter-xs line-clamp-2">
               <strong className="font-label text-forest-green">
                 {t.detail.keyBenefits}:
               </strong>{" "}
@@ -173,11 +177,28 @@ export function SchemeCard({
           <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
         </Link>
 
-        {scheme.featured && !status && (
-          <span className="font-mono text-mono-sm text-light-on-surface-variant">
-            {t.explorer.featuredTag}
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          {onToggleCompare && (
+            <button
+              type="button"
+              onClick={onToggleCompare}
+              aria-pressed={Boolean(compareSelected)}
+              className={cn(
+                "px-2.5 py-1 rounded-md border font-label text-label-sm transition-colors cursor-pointer",
+                compareSelected
+                  ? "bg-forest-green text-pure-white border-forest-green"
+                  : "bg-pure-white text-forest-green border-light-outline-variant hover:border-brand-green"
+              )}
+            >
+              {compareSelected ? "Added to compare" : "Compare"}
+            </button>
+          )}
+          {scheme.featured && !status && (
+            <span className="font-mono text-mono-sm text-light-on-surface-variant">
+              {t.explorer.featuredTag}
+            </span>
+          )}
+        </div>
       </footer>
     </motion.article>
   );

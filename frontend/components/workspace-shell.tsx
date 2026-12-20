@@ -12,6 +12,7 @@ import {
 import { motion } from "framer-motion";
 import { BrandLogo } from "@/components/brand-logo";
 import { useI18n } from "@/components/i18n-provider";
+import type { Stats } from "@/lib/api";
 import { FALLBACK_STATS } from "@/lib/catalog-fallback";
 import { cn } from "@/lib/utils";
 
@@ -33,16 +34,25 @@ const INITIAL_COUNTS: Record<string, number> = Object.fromEntries(
 );
 let cachedLiveCounts: Record<string, number> | null = null;
 
-export function WorkspaceSidebar() {
+export function WorkspaceSidebar({ initialStats }: { initialStats?: Stats }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { t } = useI18n();
   const activeCat = searchParams.get("category") || "";
-  const [counts, setCounts] = useState<Record<string, number>>(
-    () => cachedLiveCounts || INITIAL_COUNTS
-  );
+  const [counts, setCounts] = useState<Record<string, number>>(() => {
+    if (initialStats?.categories?.length) {
+      return Object.fromEntries(initialStats.categories.map((c) => [c.id, c.count]));
+    }
+    return cachedLiveCounts || INITIAL_COUNTS;
+  });
 
   useEffect(() => {
+    if (initialStats && initialStats.total > FALLBACK_STATS.total) {
+      const next = Object.fromEntries(initialStats.categories.map((c) => [c.id, c.count]));
+      cachedLiveCounts = next;
+      setCounts(next);
+      return;
+    }
     if (cachedLiveCounts) return;
     let active = true;
     fetch("/service/stats")

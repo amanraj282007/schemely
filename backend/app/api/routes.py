@@ -1,7 +1,7 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import case, func, or_, select, text
 from sqlalchemy.orm import Session, noload
 
 from app.core.db import get_db
@@ -93,6 +93,7 @@ def schemes(
     q: Annotated[str, Query(max_length=150)] = "",
     category: Annotated[str | None, Query(max_length=40)] = None,
     state: Annotated[str | None, Query(max_length=80)] = None,
+    include_central: bool = True,
     level: Literal["central", "state"] | None = None,
     featured: bool | None = None,
     sort: Literal["name", "name_desc", "featured"] = "name",
@@ -124,15 +125,27 @@ def schemes(
     if state:
         if state not in STATES:
             raise HTTPException(422, "Choose a valid Indian state or union territory")
-        filters.append(or_(Scheme.state == state, Scheme.state.is_(None)))
+        filters.append(
+            or_(Scheme.state == state, Scheme.state.is_(None))
+            if include_central
+            else (Scheme.state == state)
+        )
     if level:
         filters.append(Scheme.level == level)
     if featured is not None:
         filters.append(Scheme.featured == featured)
-    order = [Scheme.name.desc() if sort == "name_desc" else Scheme.name, Scheme.id]
+    alpha_first = case(
+        (func.lower(func.substr(Scheme.name, 1, 1)).between("a", "z"), 0),
+        else_=1,
+    )
+    order = (
+        [Scheme.name.desc(), Scheme.id]
+        if sort == "name_desc"
+        else [alpha_first, func.lower(Scheme.name), Scheme.id]
+    )
     if sort == "featured":
         order.insert(0, Scheme.featured.desc())
-    if state:
+    if state and include_central:
         order.insert(0, Scheme.state.is_(None))
     total = db.scalar(select(func.count()).select_from(Scheme).where(*filters))
     query = select(Scheme).where(*filters).order_by(*order).offset((page - 1) * page_size).limit(page_size)

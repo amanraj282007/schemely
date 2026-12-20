@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   ExternalLink,
   FileText,
+  Printer,
+  Share2,
   ShieldCheck,
 } from "lucide-react";
 import type { Detail } from "@/lib/api";
@@ -194,6 +196,13 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                 {t.detail.verifyNote}
               </p>
 
+              <div
+                role="note"
+                className="rounded-md bg-pure-white/10 border border-saffron/45 px-3 py-2 font-body text-xs text-pure-white"
+              >
+                Not an official government website. <strong>Never pay anyone to apply</strong> — applications on official <code>.gov.in</code> portals are free.
+              </div>
+
               {scheme.sources.map((source) => (
                 <div
                   key={source.url}
@@ -254,6 +263,35 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                 <span>{t.detail.checkMyProfile}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
+
+              <div className="pt-2 border-t border-pure-white/15 grid grid-cols-2 gap-2 no-print">
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(`${locScheme.name} — ${locScheme.benefits}\nhttps://schemely-six.vercel.app/schemes/${scheme.id}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-pure-white/10 hover:bg-pure-white/20 text-pure-white font-label text-label-sm transition-colors"
+                >
+                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>WhatsApp Share</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-pure-white/10 hover:bg-pure-white/20 text-pure-white font-label text-label-sm transition-colors cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Save / Print PDF</span>
+                </button>
+              </div>
+
+              <a
+                href={`https://github.com/amanraj282007/schemely/issues/new?title=${encodeURIComponent(`Scheme correction: ${scheme.id}`)}&body=${encodeURIComponent(`Scheme URL: https://schemely-six.vercel.app/schemes/${scheme.id}\nWhat needs correction:`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-center font-body text-xs text-light-inverse-primary/85 hover:text-saffron underline underline-offset-2 no-print"
+              >
+                Report wrong info or broken link
+              </a>
             </div>
 
             <div className="bg-pure-white rounded-lg border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md shadow-sm">

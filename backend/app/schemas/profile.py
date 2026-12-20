@@ -9,7 +9,7 @@ class Profile(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     age: Annotated[int, Field(ge=0, le=120)] | None = None
-    gender: Literal["female", "male", "non_binary", "prefer_not_to_say", "other"] | None = None
+    gender: Literal["female", "male", "transgender", "non_binary", "prefer_not_to_say", "other"] | None = None
     state: str | None = None
     district: Annotated[str, Field(max_length=100)] | None = None
     residence: Literal["rural", "urban"] | None = None

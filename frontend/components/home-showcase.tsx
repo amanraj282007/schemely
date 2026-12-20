@@ -1187,21 +1187,18 @@ export function FaqAccordion() {
                   aria-hidden="true"
                 />
               </button>
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className="overflow-hidden"
-                  >
-                    <p className="px-gutter-lg pb-gutter-md font-body text-body-md text-light-on-surface-variant border-t border-light-surface-container pt-gutter-sm">
-                      {item.a}
-                    </p>
-                  </motion.div>
+              <div
+                className={cn(
+                  "grid transition-[grid-template-rows,opacity] duration-200",
+                  isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                 )}
-              </AnimatePresence>
+              >
+                <div className="overflow-hidden">
+                  <p className="px-gutter-lg pb-gutter-md font-body text-body-md text-light-on-surface-variant border-t border-light-surface-container pt-gutter-sm">
+                    {item.a}
+                  </p>
+                </div>
+              </div>
             </div>
           );
         })}

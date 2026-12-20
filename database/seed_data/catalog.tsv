@@ -1,4 +1,4 @@
-pm-kisan|PM-KISAN · Pradhan Mantri Kisan Samman Nidhi|agriculture|Agriculture & Farmers Welfare|Direct income support for landholding farmer families (₹6,000/year; excludes institutional landholders and income-tax payers).|farmer=true;age>=18;landholding>=0.01|https://pmkisan.gov.in/||1
+pm-kisan|PM-KISAN · Pradhan Mantri Kisan Samman Nidhi|agriculture|Ministry of Agriculture & Farmers Welfare|Direct income support for landholding farmer families (₹6,000/year; excludes institutional landholders, constitutional post holders, and income-tax payers).|farmer=true;landholding>=0.01|https://pmkisan.gov.in/||1
 pm-jay|Ayushman Bharat PM-JAY|health|National Health Authority|₹5 Lakh annual hospital care cover for SECC/BPL/deprived families (seventy+ citizens covered under Vaya Vandana).|bpl=true|https://nha.gov.in/PM-JAY||1
 pmay-g|Pradhan Mantri Awas Yojana – Gramin|housing|Rural Development|Support for constructing a pucca rural home.|residence=rural;bpl=true|https://pmayg.nic.in/
 pmay-u|Pradhan Mantri Awas Yojana – Urban|housing|Housing and Urban Affairs|Affordable housing assistance in urban areas.|residence=urban;income<=300000|https://pmay-urban.gov.in/

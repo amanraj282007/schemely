@@ -12,19 +12,25 @@ import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type ThemeMode = "light" | "dark";
+export type TextScale = "md" | "lg";
 
 const STORAGE_KEY = "schemely_theme";
+const TEXT_SCALE_KEY = "schemely_text_scale";
 
 interface ThemeContextValue {
   theme: ThemeMode;
   setTheme: (next: ThemeMode) => void;
   toggleTheme: () => void;
+  textScale: TextScale;
+  toggleTextScale: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
   theme: "light",
   setTheme: () => {},
   toggleTheme: () => {},
+  textScale: "md",
+  toggleTextScale: () => {},
 });
 
 function applyTheme(mode: ThemeMode) {
@@ -38,8 +44,19 @@ function applyTheme(mode: ThemeMode) {
   root.style.colorScheme = mode;
 }
 
+function applyTextScale(scale: TextScale) {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  if (scale === "lg") {
+    root.classList.add("text-scale-lg");
+  } else {
+    root.classList.remove("text-scale-lg");
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>("light");
+  const [textScale, setTextScaleState] = useState<TextScale>("md");
 
   useEffect(() => {
     try {
@@ -53,6 +70,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       ) {
         setThemeState("dark");
         applyTheme("dark");
+      }
+      const savedScale = window.localStorage.getItem(TEXT_SCALE_KEY);
+      if (savedScale === "lg" || savedScale === "md") {
+        setTextScaleState(savedScale);
+        applyTextScale(savedScale);
       }
     } catch {
       // Ignore storage access failures
@@ -82,9 +104,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const toggleTextScale = useCallback(() => {
+    setTextScaleState((prev) => {
+      const next: TextScale = prev === "lg" ? "md" : "lg";
+      applyTextScale(next);
+      try {
+        window.localStorage.setItem(TEXT_SCALE_KEY, next);
+      } catch {
+        // Ignore storage failures
+      }
+      return next;
+    });
+  }, []);
+
   const value = useMemo(
-    () => ({ theme, setTheme, toggleTheme }),
-    [theme, setTheme, toggleTheme]
+    () => ({ theme, setTheme, toggleTheme, textScale, toggleTextScale }),
+    [theme, setTheme, toggleTheme, textScale, toggleTextScale]
   );
 
   return (
@@ -118,6 +153,31 @@ export function ThemeToggle({ className }: { className?: string }) {
       ) : (
         <Moon className="w-4 h-4 text-forest-green" aria-hidden="true" />
       )}
+    </button>
+  );
+}
+
+export function TextScaleToggle({ className }: { className?: string }) {
+  const { textScale, toggleTextScale } = useTheme();
+  const isLarge = textScale === "lg";
+
+  return (
+    <button
+      id="text-scale-toggle"
+      type="button"
+      onClick={toggleTextScale}
+      aria-label={isLarge ? "Use standard text size" : "Increase text size"}
+      aria-pressed={isLarge}
+      title={isLarge ? "Standard text" : "Larger text"}
+      className={cn(
+        "inline-flex items-center justify-center px-2 h-9 rounded-lg border font-mono text-xs font-bold transition-colors duration-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green",
+        isLarge
+          ? "border-brand-green bg-green-container text-on-green-container"
+          : "border-light-outline-variant bg-pure-white text-forest-green hover:border-brand-green hover:bg-light-surface-container-low",
+        className
+      )}
+    >
+      A+
     </button>
   );
 }

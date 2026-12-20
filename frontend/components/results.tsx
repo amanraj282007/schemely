@@ -8,6 +8,7 @@ import {
   CircleHelp,
   IndianRupee,
   MapPin,
+  Printer,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -169,15 +170,26 @@ export function Dashboard({
               )}
             </div>
 
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={edit}
-              className="w-fit"
-            >
-              <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
-              <span>{t.results.editAnswers}</span>
-            </Button>
+            <div className="flex flex-wrap items-center gap-2 no-print">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => window.print()}
+                className="w-fit"
+              >
+                <Printer className="w-4 h-4" aria-hidden="true" />
+                <span>Print / Save PDF</span>
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={edit}
+                className="w-fit"
+              >
+                <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+                <span>{t.results.editAnswers}</span>
+              </Button>
+            </div>
           </div>
 
           {profileChips.length > 0 && (

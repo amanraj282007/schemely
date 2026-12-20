@@ -19,6 +19,7 @@ import type { Category, Scheme } from "@/lib/api";
 import { CategoryIcon } from "@/components/catalog";
 import { useI18n } from "@/components/i18n-provider";
 import { localizeScheme, localizeState } from "@/lib/i18n/schemes-hi";
+import { FALLBACK_STATES } from "@/lib/catalog-fallback";
 import { cn } from "@/lib/utils";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
@@ -378,35 +379,38 @@ export function SchemeMapView({
                 </p>
               </div>
 
-              <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-3 flex flex-col gap-2">
-                <div className="flex items-center justify-between font-body text-body-sm">
-                  <span className="text-light-on-surface-variant">{t.map.totalSchemesLabel}</span>
-                  <span className="font-mono font-semibold text-forest-green">
-                    {activeSchemes.length}
-                  </span>
+                  <div className="flex items-center justify-between font-body text-body-sm">
+                    <span className="text-light-on-surface-variant">{t.map.totalSchemesLabel}</span>
+                    <span className="font-mono font-semibold text-forest-green tabular-nums">
+                      {(categoryCounts?.[activeCategory.id] ?? activeSchemes.length).toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between font-body text-body-sm">
+                    <span className="text-light-on-surface-variant">{t.map.centralLevelLabel}</span>
+                    <span className="font-mono font-semibold text-brand-green tabular-nums">
+                      {centralSchemes.length}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between font-body text-body-sm">
+                    <span className="text-light-on-surface-variant">{t.map.stateLevelLabel}</span>
+                    <span className="font-mono font-semibold text-on-saffron-container tabular-nums">
+                      {stateSchemes.length}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between font-body text-body-sm">
-                  <span className="text-light-on-surface-variant">{t.map.centralLevelLabel}</span>
-                  <span className="font-mono font-semibold text-brand-green">
-                    {centralSchemes.length}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between font-body text-body-sm">
-                  <span className="text-light-on-surface-variant">{t.map.stateLevelLabel}</span>
-                  <span className="font-mono font-semibold text-on-saffron-container">
-                    {stateSchemes.length}
-                  </span>
-                </div>
-              </div>
 
-              <div className="flex flex-col gap-2">
-                <Link
-                  href={`/schemes?category=${encodeURIComponent(activeCategory.id)}`}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-forest-green text-pure-white font-label text-label-md hover:bg-brand-green transition-colors"
-                >
-                  <span>{t.map.inspectAllPrefix} {activeSchemes.length} {t.explorer.schemesWord}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                <div className="flex flex-col gap-2">
+                  <Link
+                    href={`/schemes?category=${encodeURIComponent(activeCategory.id)}`}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-forest-green text-pure-white font-label text-label-md hover:bg-brand-green transition-colors"
+                  >
+                    <span>
+                      {t.map.inspectAllPrefix}{" "}
+                      {(categoryCounts?.[activeCategory.id] ?? activeSchemes.length).toLocaleString("en-IN")}{" "}
+                      {t.explorer.schemesWord}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
                 <Link
                   href="/profile"
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-saffron text-light-on-tertiary font-label text-label-md hover:bg-saffron-container transition-colors"
@@ -424,6 +428,32 @@ export function SchemeMapView({
             </aside>
           )}
         </div>
+
+        {/* All 36 States & Union Territories Quick Browse Strip */}
+        <section className="bg-pure-white rounded-xl border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-brand-green" aria-hidden="true" />
+              <h2 className="font-headline text-title-lg text-forest-green">
+                Browse by State &amp; Union Territory ({FALLBACK_STATES.length})
+              </h2>
+            </div>
+            <span className="font-body text-body-sm text-light-on-surface-variant">
+              Select any state or UT to view both regional and all-India schemes.
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {FALLBACK_STATES.map((st) => (
+              <Link
+                key={st}
+                href={`/schemes?state=${encodeURIComponent(st)}`}
+                className="px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low hover:border-brand-green hover:bg-green-container hover:text-on-green-container font-body text-body-sm text-forest-green transition-colors"
+              >
+                {localizeState(st, locale) || st}
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

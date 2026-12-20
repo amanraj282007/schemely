@@ -8,6 +8,8 @@ import { WorkspaceSidebar } from "@/components/workspace-shell";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FloatingAssistantButton } from "@/components/floating-assistant";
+import { api, type Stats } from "@/lib/api";
+import { FALLBACK_STATS } from "@/lib/catalog-fallback";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -47,9 +49,12 @@ export const metadata: Metadata = {
     "Discover central and state welfare schemes across 11 Indian languages with voice assistance and explainable eligibility checks.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const stats = await api<Stats>("/stats").catch(() => null);
+  const resolvedStats = stats || FALLBACK_STATS;
+
   return (
     <html
       lang="en-IN"
@@ -59,7 +64,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('schemely_theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('schemely_theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}if(localStorage.getItem('schemely_text_scale')==='lg'){document.documentElement.classList.add('text-scale-lg');}}catch(e){}})();`,
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -79,7 +84,7 @@ export default function RootLayout({
             <MotionProvider>
               <div className="min-h-screen flex">
                 <Suspense fallback={null}>
-                  <WorkspaceSidebar />
+                  <WorkspaceSidebar initialStats={resolvedStats} />
                 </Suspense>
                 <div className="flex-1 min-w-0 flex flex-col">
                   <SiteHeader />

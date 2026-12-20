@@ -7,7 +7,7 @@ import { Menu, Mic, Network, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSelector } from "@/components/language-selector";
-import { ThemeToggle } from "@/components/theme-provider";
+import { ThemeToggle, TextScaleToggle } from "@/components/theme-provider";
 import { useI18n } from "@/components/i18n-provider";
 import { cn } from "@/lib/utils";
 
@@ -23,23 +23,26 @@ export function SiteHeader() {
   }, [pathname]);
 
   const isHome = pathname === "/";
-  const isExplorer = pathname.startsWith("/schemes");
+  const isDetail = pathname.startsWith("/schemes/") && pathname !== "/schemes/";
+  const isExplorer = pathname === "/schemes" || pathname.startsWith("/schemes?");
   const isAssistant = pathname.startsWith("/assistant");
   const isMap = pathname.startsWith("/map");
 
   const breadcrumb = isMap
     ? t.workspace.visualMap
-    : isExplorer
-      ? t.nav.exploreSchemes
-      : isAssistant
-        ? t.nav.voiceAssistant
-        : pathname.startsWith("/profile")
-          ? t.workspace.eligibility5Step
-          : pathname.startsWith("/about")
-            ? t.footer.aboutLink
-            : pathname.startsWith("/privacy")
-              ? t.footer.privacyLink
-              : t.workspace.homeCrumb;
+    : isDetail
+      ? t.explorer.schemeDetails
+      : isExplorer
+        ? t.nav.exploreSchemes
+        : isAssistant
+          ? t.nav.voiceAssistant
+          : pathname.startsWith("/profile")
+            ? t.workspace.eligibility5Step
+            : pathname.startsWith("/about")
+              ? t.footer.aboutLink
+              : pathname.startsWith("/privacy")
+                ? t.footer.privacyLink
+                : t.workspace.homeCrumb;
 
   function handleQuickSearch(e: FormEvent) {
     e.preventDefault();
@@ -52,6 +55,14 @@ export function SiteHeader() {
       <a className="skip-link" href="#main">
         {t.nav.skipToContent}
       </a>
+
+      {/* Non-Official Indicative Disclaimer Bar */}
+      <div
+        role="note"
+        className="bg-forest-green text-pure-white dark:bg-[#050E0A] border-b border-saffron/30 px-gutter-md py-1.5 text-center font-body text-xs"
+      >
+        {t.banner.notice}
+      </div>
 
       {/* Top Frosted Glass Navbar */}
       <header className="sticky top-0 z-30 bg-pure-white/85 dark:bg-[#0B1C14]/85 backdrop-blur-xl border-b border-light-outline-variant transition-colors">
@@ -114,6 +125,8 @@ export function SiteHeader() {
                 <span>{t.workspace.visualMap}</span>
               </Link>
             )}
+
+            <TextScaleToggle />
 
             <ThemeToggle />
 

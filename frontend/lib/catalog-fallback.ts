@@ -88,15 +88,15 @@ export const FALLBACK_SCHEMES: Detail[] = [
   {
     "id": "pm-kisan",
     "name": "PM-KISAN · Pradhan Mantri Kisan Samman Nidhi",
-    "description": "Direct income support for landholding farmer families (₹6,000/year; excludes institutional landholders and income-tax payers).",
-    "benefits": "Direct income support for landholding farmer families (₹6,000/year; excludes institutional landholders and income-tax payers).",
+    "description": "Direct income support for landholding farmer families (₹6,000/year; excludes institutional landholders, constitutional post holders, and income-tax payers).",
+    "benefits": "Direct income support for landholding farmer families (₹6,000/year; excludes institutional landholders, constitutional post holders, and income-tax payers).",
     "category": {
       "id": "agriculture",
       "name": "Agriculture"
     },
     "level": "central",
     "state": null,
-    "department": "Agriculture & Farmers Welfare",
+    "department": "Ministry of Agriculture & Farmers Welfare",
     "featured": true,
     "demo": false,
     "application_process": "Visit pmkisan.gov.in (Farmers Corner → New Farmer Registration), verify Aadhaar + mobile OTP, submit land Khata/Khatauni details, and complete mandatory e-KYC (PM-KISAN excludes institutional landholders and income-tax payers).",
@@ -105,11 +105,6 @@ export const FALLBACK_SCHEMES: Detail[] = [
         "field": "farmer",
         "operator": "eq",
         "value": true
-      },
-      {
-        "field": "age",
-        "operator": "gte",
-        "value": 18
       },
       {
         "field": "landholding",
@@ -5707,7 +5702,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "supply-of-uniform",
     "name": "Supply of School Uniform , Shoes Socks to all Students for Std IX to XII",
     "description": "Supply of School Uniform, Shoes Socks to all Students for IX to XII studying in Govt Schools",
-    "benefits": "<br 1. Fosters a sense of identity, equality and discipline among students. 2. Significantly reduces school absenteeism and improves performance by eliminating the financial barrier of purchasing clothes. 3. Providing shoes and socks promotes better foot health and hygiene for students commuting to school. 4. Promotes regular school attendance by supporting foundational needs <br",
+    "benefits": "Fosters a sense of identity, equality and discipline among students. · Significantly reduces school absenteeism and improves performance by eliminating the financial barrier of purchasing clothes. · Providing shoes and socks promotes better foot health and hygiene for students commuting to school. · Promotes regular school attendance by supporting foundational needs",
     "category": {
       "id": "education",
       "name": "Education & Scholarships"
@@ -5743,7 +5738,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "supply-of-textbook",
     "name": "Supply of Textbook to all Students for IX to XII",
     "description": "Supply of Textbook to all Students for IX to XII studying in Govt Schools",
-    "benefits": "1. Ensures timely availability of prescribed textbooks to all students. 2. Reduces the financial burden on parents by providing textbooks free of cost. 3. Promotes equal learning opportunities for students from all socio-economic backgrounds. 4. Enhances classroom participation, regular attendance, and overall academic performance. <br <br <br",
+    "benefits": "Ensures timely availability of prescribed textbooks to all students. · Reduces the financial burden on parents by providing textbooks free of cost. · Promotes equal learning opportunities for students from all socio-economic backgrounds. · Enhances classroom participation, regular attendance, and overall academic performance.",
     "category": {
       "id": "education",
       "name": "Education & Scholarships"
@@ -5777,7 +5772,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
   },
   {
     "id": "s30s",
-    "name": "\"SUPER 30\" Scheme",
+    "name": "SUPER 30\" Scheme",
     "description": "\"Super 30\" was launched by the Directorate of Secondary Education, Tripura. The scheme aims to provide free coaching for JEE/ NEET to the students who are appearing in the class 10th Board Final Exam and want to pursue Science Stream in Class 11th & 12th with the aspiration to crack JEE/NEET.",
     "benefits": "The scheme covers the coaching fees (capped at ₹1,00,000/-) & the accommodation fees of ₹1,40,000/- per annum (with 5% extra in 2nd year), for attaining a two-year coaching programme for JEE/ NEET at a nationally reputed Coaching Institution outside Tripura.",
     "category": {
@@ -5840,7 +5835,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "25-ciss",
     "name": "25% Capital Investment Subsidy Scheme",
     "description": "The Union Territory of Lakshadweep has implemented the scheme “25% Capital Investment Subsidy” to provide financial assistance to local entrepreneurs for promoting Micro and small Enterprises in Lakshadweep.",
-    "benefits": "1. Under the scheme, financial assistance of 25 % of the total cost of the Enterprise inclusive of land, machinery, and construction limited to the maximum amount of ₹6.25 lakhs will be provided to the eligible entrepreneurs.",
+    "benefits": "Under the scheme, financial assistance of 25 % of the total cost of the Enterprise inclusive of land, machinery, and construction limited to the maximum amount of ₹6.25 lakhs will be provided to the eligible entrepreneurs.",
     "category": {
       "id": "business",
       "name": "Entrepreneurship"
@@ -5956,7 +5951,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "apchapbandocwwb",
     "name": "Advance For Purchase Or Construction Of House (APB&OCWWB)",
     "description": "The scheme “Advance for Purchase or Construction of House” was started by the Department of Labour and Employment, Govt. of Arunachal Pradesh for the registered workers of Arunachal Pradesh Building & Other Construction Workers Welfare Board (APB&OCWWB).",
-    "benefits": "1. Under this scheme, cash assistance of ₹1.00 lakh is to be given to the registered workers.",
+    "benefits": "Under this scheme, cash assistance of ₹1.00 lakh is to be given to the registered workers.",
     "category": {
       "id": "housing",
       "name": "Housing"
@@ -6100,7 +6095,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "acbbhses",
     "name": "Andaman & Nicobar Bed & Breakfast / Home Stay Establishment Scheme",
     "description": "The Directorate of Tourism, Andaman & Nicobar Administration is implementing ‘Andaman & Nicobar Bed & Breakfast/Homestay Scheme’ all over the Island based on the approved guidelines of the Ministry of Tourism, Govt. of India under the scheme “Incredible India Bed & Breakfast/Homestay Establishment”.",
-    "benefits": "1. The scheme will be on a bed-and-breakfast basis, and charges will have to be levied accordingly. The type of breakfast to be offered will have to be specified, the charges will have to be displayed, and the visitors will have to be informed in advance to avoid unnecessary disputes. 1. Once an establishment applies for classification or reclassification, it will have to be ready at all times for inspection by the Classification Committee. No requests for deferment of inspection will be…",
+    "benefits": "The scheme will be on a bed-and-breakfast basis, and charges will have to be levied accordingly. The type of breakfast to be offered will have to be specified, the charges will have to be displayed, and the visitors will have to be informed in advance to avoid unnecessary disputes. · Once an establishment applies for classification or reclassification, it will have to be ready at all times for inspection by the Classification Committee. No requests for deferment of inspection will be…",
     "category": {
       "id": "finance",
       "name": "Financial Inclusion"
@@ -6148,7 +6143,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "anishi",
     "name": "Andaman & Nicobar Islands Scheme for Health Insurance",
     "description": "The Health Insurance (ANISHI) shall provide cashless treatment upto Rupees 5 Lakhs per patients per illness which include indoor and outdoor treatments.",
-    "benefits": "1. The Health Insurance (ANISHI) shall provide cashless treatment upto ₹5 Lakhs per patients per illness which include indoor and outdoor treatments. 1. Free travel expenses for patients with one attendant shall be reimbursed (Bunk class fare). 1. Critically ill patients, if referred under the scheme to travel by flight, will be entitled to reimbursement of the air ticket for the patient and one attendant. 1. In the very rare case of a beneficiary falling sick during a personal visit to the…",
+    "benefits": "The Health Insurance (ANISHI) shall provide cashless treatment upto ₹5 Lakhs per patients per illness which include indoor and outdoor treatments. · Free travel expenses for patients with one attendant shall be reimbursed (Bunk class fare). · Critically ill patients, if referred under the scheme to travel by flight, will be entitled to reimbursement of the air ticket for the patient and one attendant. · In the very rare case of a beneficiary falling sick during a personal visit to the mainland…",
     "category": {
       "id": "health",
       "name": "Healthcare"
@@ -6244,7 +6239,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "afpoaa",
     "name": "Assistance For Purchase of Aids/Appliances",
     "description": "The \"Assistance for Purchase of Aids/Appliances\" scheme is to provide support to individuals with disabilities by facilitating access to assistive devices and appliances.",
-    "benefits": "100% cost on purchase of artificial limbs/ aids/ appliances subject to a maximum of ₹40,000/-",
+    "benefits": "100% cost on purchase of artificial limbs/ aids/ appliances subject to a maximum of ₹40,000/",
     "category": {
       "id": "disability",
       "name": "Disability Assistance"
@@ -6350,7 +6345,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "cia",
     "name": "Cash Incentive Award to Bonafede Meritorious Sportspersons",
     "description": "The Government of Sikkim has been providing Cash Incentive Awards to Meritorious Sports persons of Sikkim who have won Gold, Silver, Bronze in the respective sports disciplines at the Zonal Level competitions and above, and have represented Sikkim in international competitions as National team(s).",
-    "benefits": "1. Recognition and motivation 2. Financial Support 3. Equal Opportunities/ Gender equality across all age group 4. Promotion of Sports culture 5. Holistic development of individual <br <br",
+    "benefits": "Recognition and motivation · Financial Support · Equal Opportunities/ Gender equality across all age group · Promotion of Sports culture · Holistic development of individual",
     "category": {
       "id": "finance",
       "name": "Financial Inclusion"
@@ -6360,7 +6355,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "department": "Sports & Youth Affairs Department",
     "featured": false,
     "demo": false,
-    "application_process": "[Offline] 1. Invites application through State Sports Associations in format 2. Screening by the Department Committee 3. Approval of the Government 4. Preparation of cash Award for eligible sports persons in terms of Government Notification 5. Disbursement of Cash Awards in any occasion e.g. National Sports Day, State Government functions etc.",
+    "application_process": "[Offline] · Invites application through State Sports Associations in format · Screening by the Department Committee · Approval of the Government · Preparation of cash Award for eligible sports persons in terms of Government Notification · Disbursement of Cash Awards in any occasion e.g. National Sports Day, State Government functions etc.",
     "rules": [
       {
         "field": "state",
@@ -6392,7 +6387,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "cmcsrs",
     "name": "Chief Minister’s College Students Rehabilitation Scheme (CMCSRS)",
     "description": "CMCSRS aims at providing the required educational facilities to the displaced and affected undergraduate students because of the prevailing social unrest in the state. This scheme is initiated to enable such students to continue with their education without interruption.",
-    "benefits": "Component 1: Directly Affected Students 1. Transfer to a new college (as per request). 1. Free admission for 2023-24 (Admission amount ranging from ₹5,000 to ₹9,000 as per the stream/subjects offered). 1. One-time rehabilitation grant of ₹10,000/- (₹5,000/- as book/stationery grant and ₹2,000/- for uniform and ₹3,000 for miscellaneous expenditure) 1. Free Smart Phones under CMCMESS. 1. Provision for free sanitary pads and sports equipment under UHEHFS (for girl students) <br Component 2…",
+    "benefits": "Component 1: Directly Affected Students · Transfer to a new college (as per request). · Free admission for 2023-24 (Admission amount ranging from ₹5,000 to ₹9,000 as per the stream/subjects offered). · One-time rehabilitation grant of ₹10,000/- (₹5,000/- as book/stationery grant and ₹2,000/- for uniform and ₹3,000 for miscellaneous expenditure) · Free Smart Phones under CMCMESS. · Provision for free sanitary pads and sports equipment under UHEHFS (for girl students) · Component 2…",
     "category": {
       "id": "education",
       "name": "Education & Scholarships"
@@ -6488,7 +6483,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "cmhisn",
     "name": "Chief Minister’s Health Insurance Scheme - Nagaland",
     "description": "Launched on 16th October 2022, the scheme \"Chief Minister Health Insurance Scheme (CMHIS)\" is a Public Health Insurance Scheme by the Health and Family Welfare Department, Government of Nagaland. This scheme provides cashless treatment up to ₹20 lakhs for employees and pensioners and ₹5 lakhs.",
-    "benefits": "All beneficiaries of the scheme are entitled to free and cashless hospitalization care for various ailments including pre-existing conditions/diseases, which can be availed from any empanelled hospital across the country. The treatment will include both surgical and medical procedures and limited day-care packages. However, OPD services and standalone diagnostics investigations will not be covered. 1. CMHIS (GEN) beneficiaries will be entitled to more than 1950 medical and surgical packages…",
+    "benefits": "All beneficiaries of the scheme are entitled to free and cashless hospitalization care for various ailments including pre-existing conditions/diseases, which can be availed from any empanelled hospital across the country. The treatment will include both surgical and medical procedures and limited day-care packages. However, OPD services and standalone diagnostics investigations will not be covered. · CMHIS (GEN) beneficiaries will be entitled to more than 1950 medical and surgical packages…",
     "category": {
       "id": "health",
       "name": "Healthcare"
@@ -6536,7 +6531,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "cmmfi",
     "name": "Chief Minister's Micro Finance Initiative",
     "description": "The scheme aims to promote access to credit for economic activities undertaken by individual farmers, entrepreneurs, Self-Help Groups (SHGs), and Farmer Producer Organizations (FPOs) in the state of Nagaland.",
-    "benefits": "Funding Pattern and Subsidy Support Financing through Banks • All banks in the State of Nagaland will be eligible as lending institutions in the Scheme. • All participating banks must develop product codes for the Scheme. • The quantum of loan, subsidy, and borrower's margin will be as follows: Sl. No. Particulars Share in Project Cost 1BeneficiaryMinimum 10%2Bank FinanceMaximum 60%3Back-ended Subsidy from Government of NagalandFixed at 30% - In addition to the above, the State Government will…",
+    "benefits": "Funding Pattern and Subsidy Support Financing through Banks · All banks in the State of Nagaland will be eligible as lending institutions in the Scheme. · All participating banks must develop product codes for the Scheme. · The quantum of loan, subsidy, and borrower's margin will be as follows: Sl. No. Particulars Share in Project Cost 1BeneficiaryMinimum 10%2Bank FinanceMaximum 60%3Back-ended Subsidy from Government of NagalandFixed at 30% - In addition to the above, the State Government will…",
     "category": {
       "id": "finance",
       "name": "Financial Inclusion"
@@ -6568,7 +6563,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
         "name": "PAN Card (PAN can be procured post application and can be submitted later)"
       },
       {
-        "name": "3 Passport size photos (SHGs & FPOs have to submit 3 passport size photos of any two of the following:- 1. Treasurer 2. Chairman 3. Secretary)"
+        "name": "3 Passport size photos (SHGs & FPOs have to submit 3 passport size photos of any two of the following:- · Treasurer · Chairman · Secretary)"
       }
     ],
     "sources": [
@@ -6584,7 +6579,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "cmses",
     "name": "Chief Minister's Self Employment Scheme",
     "description": "The \"Chief Minister's Self Employment Scheme\" was launched by the Department of Personnel, and Reforms, Training, Public Grievances, Government of Sikkim. The scheme aims to provide loan to unemployed youth who belong below the poverty line.",
-    "benefits": "- Loans up to ₹3,00,000/- per individual. - Loans are interest-free for 2 years, followed by a 6% simple interest rate. <br Note: In case of the death of a loan recipient, the co-applicant shall be liable for a refund of the outstanding loan. The co-applicant is liable for a refund of only the principal amount to be paid within a period not exceeding one year. <br",
+    "benefits": "Loans up to ₹3,00,000/- per individual. - Loans are interest-free for 2 years, followed by a 6% simple interest rate. · Note: In case of the death of a loan recipient, the co-applicant shall be liable for a refund of the outstanding loan. The co-applicant is liable for a refund of only the principal amount to be paid within a period not exceeding one year.",
     "category": {
       "id": "employment",
       "name": "Employment"
@@ -6689,7 +6684,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "fapsdhacbocwwb",
     "name": "Financial Assistance for Purchase of Spectacles, Denture, Hearing Aid (CBOCWWB)",
     "description": "Under this scheme, financial assistance shall be granted to the workers who are registered under the CBOCWWB for the purchase of Spectacles, Denture and Hearing Aid.",
-    "benefits": "Financial Assistance for Purchase of Spectacles, Denture & Hearing Aid: Sr. No Name of article Amount 1Spectacle₹1500/-2Denture₹5000/-3Hearing Aid₹4000/-",
+    "benefits": "Financial Assistance for Purchase of Spectacles, Denture & Hearing Aid: Sr. No Name of article Amount 1Spectacle₹1500/-2Denture₹5000/-3Hearing Aid₹4000/",
     "category": {
       "id": "employment",
       "name": "Employment"
@@ -6873,7 +6868,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "id": "lkdss",
     "name": "Lakshadweep Scholarship Scheme",
     "description": "The Lakshadweep Scholarship Scheme is a government initiative aimed at providing financial assistance to students from Lakshadweep pursuing higher education.",
-    "benefits": "<br Name of the CoursesScholarship AmountPre-degree courses, Post Matric certificate courses, Post Matric Diploma courses, Degree Courses in Arts, Science, commerce, B.Ed., LLB etc.Rate of monthly scholarship ₹ 1,800/-, Rate of lump sum grant ₹ 1,500/-Post Graduate course in Arts, Science, Commerce, Law etc.Rate of monthly scholarship ₹ 2,100/-, Rate of lump sum grant ₹ 1,800/-MBBS, BDS, Engineering Degree, MBA, BVSC, BSC(Agriculture) etc.Rate of monthly scholarship ₹ 2,100/-, Rate of lump sum…",
+    "benefits": "Name of the CoursesScholarship AmountPre-degree courses, Post Matric certificate courses, Post Matric Diploma courses, Degree Courses in Arts, Science, commerce, B.Ed., LLB etc.Rate of monthly scholarship ₹ 1,800/-, Rate of lump sum grant ₹ 1,500/-Post Graduate course in Arts, Science, Commerce, Law etc.Rate of monthly scholarship ₹ 2,100/-, Rate of lump sum grant ₹ 1,800/-MBBS, BDS, Engineering Degree, MBA, BVSC, BSC(Agriculture) etc.Rate of monthly scholarship ₹ 2,100/-, Rate of lump sum…",
     "category": {
       "id": "education",
       "name": "Education & Scholarships"

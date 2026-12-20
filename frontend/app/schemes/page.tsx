@@ -56,10 +56,15 @@ export default async function Explorer({
     : "";
   const validState = states.includes(state) ? state : "";
 
+  const includeCentral = read("include_central") !== "false";
+
   const query = new URLSearchParams();
   if (q) query.set("q", q);
   if (validCategory) query.set("category", validCategory);
-  if (validState) query.set("state", validState);
+  if (validState) {
+    query.set("state", validState);
+    if (!includeCentral) query.set("include_central", "false");
+  }
   if (level) query.set("level", level);
   query.set("sort", sort);
   query.set("page", String(page));
@@ -74,6 +79,7 @@ export default async function Explorer({
       q,
       category: validCategory,
       state: validState,
+      include_central: includeCentral,
       level,
       sort,
       page,
@@ -91,6 +97,7 @@ export default async function Explorer({
         q,
         category: validCategory,
         state: validState,
+        includeCentral,
         level,
         sort,
         page,

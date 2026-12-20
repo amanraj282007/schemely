@@ -42,19 +42,27 @@ CASTE_MAP = {
 }
 
 
-def clean_text(raw: str | None, max_len: int) -> str:
+def clean_text(raw: str | None, max_len: int, strip_quotes: bool = False) -> str:
     if not raw or raw.strip().lower() in {"null", "none", "n/a", "na"}:
         return ""
     text = html.unescape(raw)
-    # Strip simple markdown markers & table pipes cleanly
+    # Convert block/break HTML tags into clean punctuation before stripping remaining tags
+    text = re.sub(r"<\s*(?:br\s*/?|/p|/li|/div|/tr)\s*>", " · ", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"<[a-zA-Z!/][^>]*$", "", text)
     text = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1 (\2)", text)
     text = re.sub(r"[*_`#>]+", " ", text)
-    text = text.replace("|", " - ").replace("\r", " ").replace("\n", " ")
-    text = re.sub(r"\s+", " ", text).strip()
+    text = text.replace("\u00a0", " ").replace("|", " - ").replace("\r", " ").replace("\n", " ")
+    # Collapse repeated markdown numbered lists ("1. ... 1. ...") into clean middle dots
+    text = re.sub(r"(?:^|\s)(?:\d{1,2}\.|[•●▪])\s+", " · ", text)
+    text = re.sub(r"(?:\s*·\s*)+", " · ", text)
+    text = re.sub(r"\s+", " ", text).strip(" ·-")
+    if strip_quotes:
+        text = text.strip('"\' ')
     if len(text) <= max_len:
         return text
-    cut = text[: max_len - 1].rsplit(" ", 1)[0].strip()
-    return (cut or text[: max_len - 1]).rstrip(".,;:-") + "…"
+    cut = text[: max_len - 1].rsplit(" ", 1)[0].strip(" ·,.;:-")
+    return (cut or text[: max_len - 1]).rstrip(" ·,.;:-") + "…"
 
 
 def norm_key(name: str) -> str:
@@ -209,7 +217,7 @@ def main(source_csv: Path) -> None:
         writer = csv.writer(fout, delimiter="|", lineterminator="\n")
         for row in csv.DictReader(fin):
             slug = re.sub(r"[^a-z0-9-]+", "-", (row.get("slug") or "").strip().lower()).strip("-")[:78]
-            name = clean_text(row.get("name"), 195)
+            name = clean_text(row.get("name"), 195, strip_quotes=True)
             if not slug or not name:
                 skipped += 1
                 continue

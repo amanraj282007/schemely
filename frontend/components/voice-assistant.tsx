@@ -838,6 +838,9 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
                 </Button>
               )}
             </div>
+            <p className="text-center font-body text-xs text-light-on-surface-variant max-w-md mx-auto">
+              {t.assistant.consentNote}
+            </p>
           </div>
 
           {errorMsg && (

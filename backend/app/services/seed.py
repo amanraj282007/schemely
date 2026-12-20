@@ -6,7 +6,7 @@ import os
 import re
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.db import engine
@@ -297,7 +297,23 @@ def seed(db: Session, path: Path = DEFAULT_SEED, extra_path: Path | None = MYSCH
     db.flush()
 
     if extra_path is not None and extra_path.exists():
+        needs_text_cleanup = (
+            db.scalar(
+                select(Scheme.id)
+                .where(
+                    or_(
+                        Scheme.description.contains("<"),
+                        Scheme.description.contains("1. "),
+                        Scheme.benefits.contains("<"),
+                        Scheme.name.startswith('"'),
+                    )
+                )
+                .limit(1)
+            )
+            is not None
+        )
         batch: list[Scheme] = []
+        updates: list[dict[str, str]] = []
         with gzip.open(extra_path, "rt", encoding="utf-8", newline="") as stream:
             for row in csv.reader(stream, delimiter="|"):
                 if not row:
@@ -317,7 +333,20 @@ def seed(db: Session, path: Path = DEFAULT_SEED, extra_path: Path | None = MYSCH
                     state,
                     scraped_at,
                 ) = row
-                if scheme_id in existing_ids or category not in CATALOG:
+                if category not in CATALOG:
+                    continue
+                if scheme_id in existing_ids:
+                    if needs_text_cleanup:
+                        updates.append(
+                            {
+                                "id": scheme_id,
+                                "name": name,
+                                "department": department,
+                                "description": description,
+                                "benefits": benefits or description,
+                                "application_process": process or CATEGORY_PROCESS[category],
+                            }
+                        )
                     continue
                 existing_ids.add(scheme_id)
                 expressions = ([f"state={state}"] if state else []) + [
@@ -359,6 +388,12 @@ def seed(db: Session, path: Path = DEFAULT_SEED, extra_path: Path | None = MYSCH
                     batch.clear()
         if batch:
             db.add_all(batch)
+            db.flush()
+        if updates:
+            from sqlalchemy import update
+
+            for i in range(0, len(updates), 500):
+                db.execute(update(Scheme), updates[i : i + 500])
             db.flush()
 
 

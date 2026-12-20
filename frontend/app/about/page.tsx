@@ -36,9 +36,9 @@ export default function AboutPage() {
           >
             <ShieldAlert className="w-5 h-5 text-on-saffron-container shrink-0 mt-0.5" aria-hidden="true" />
             <div className="flex flex-col gap-1 font-body text-body-sm text-forest-green">
-              <strong>Indicative Guidance — Not an Official Sanction Portal</strong>
+              <strong>Indicative Guidance — Not an Official Government Portal</strong>
               <span>
-                Eligibility statuses (Likely Eligible, More Info Needed, Not Eligible) are computed from summarized catalog rules for guidance only. Always verify full statutory rules, income exclusions, and deadlines on the official ministry or state portal before applying.
+                Schemely is an independent student/citizen-tech project and is <strong>not affiliated with any Central or State Government ministry</strong>. Eligibility statuses (Key Criteria Matched, More Info Needed, Not Eligible) are computed from summarized catalog rules for indicative guidance only. Never pay anyone to apply—official applications on <code>.gov.in</code> portals are free.
               </span>
             </div>
           </div>
@@ -47,20 +47,33 @@ export default function AboutPage() {
             <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-2">
               <div className="inline-flex items-center gap-2 font-title text-title-md text-forest-green">
                 <Scale className="w-4 h-4 text-brand-green" aria-hidden="true" />
-                <span>Deterministic Rule Engine</span>
+                <span>Rule-Based Eligibility Engine</span>
               </div>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                Every scheme evaluates structured conditions (age, household income, state residence, landholding, education, and category) transparently—showing exact Met, Missing, and Unmet checks.
+                Schemes with structured conditions (age, household income, state residence, landholding, education, caste category, and disability) display exact Met, Missing, and Unmet checks. Schemes without structured catalog thresholds show &ldquo;More Info Needed&rdquo; so you can verify statutory rules directly on the portal.
               </p>
             </div>
 
             <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-2">
               <div className="inline-flex items-center gap-2 font-title text-title-md text-forest-green">
                 <CheckCircle2 className="w-4 h-4 text-brand-green" aria-hidden="true" />
-                <span>Official Portal References</span>
+                <span>Data Sources, Dates &amp; Contact</span>
               </div>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                Schemely links directly to verified government domains (<code>.gov.in</code>, <code>.nic.in</code>, <code>myScheme.gov.in</code>, and state portals) and never collects application fees or documents.
+                Catalog records combine hand-verified flagship ministry portals (reviewed 2026-12-01) with public structured exports from <code>myScheme.gov.in</code> (snapshot 2026-07-05). Found outdated criteria or a broken portal link? Report corrections at{" "}
+                <a
+                  href="https://github.com/amanraj282007/schemely/issues"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-green underline"
+                >
+                  github.com/amanraj282007/schemely/issues
+                </a>{" "}
+                or write to{" "}
+                <a href="mailto:schemely.feedback@gmail.com" className="text-brand-green underline">
+                  schemely.feedback@gmail.com
+                </a>
+                .
               </p>
             </div>
           </div>

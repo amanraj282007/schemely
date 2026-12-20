@@ -386,3 +386,20 @@ html.dark .bg-editorial-grid {
     animation: none !important;
   }
 }
+
+html.text-scale-lg {
+  font-size: 112.5%;
+}
+
+@media print {
+  header,
+  aside,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

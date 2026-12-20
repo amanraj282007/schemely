@@ -7,7 +7,7 @@ type DeepPartial<T> = {
 export const hi: DeepPartial<TranslationDictionary> = {
   banner: {
     notice:
-      "सांकेतिक पात्रता जांच — योजना की जानकारी और पात्रता आकलन संक्षिप्त नियमों पर आधारित हैं। आवेदन से पहले आधिकारिक पोर्टल से पुष्टि करें।",
+      "यह आधिकारिक सरकारी वेबसाइट नहीं है — केवल सांकेतिक पात्रता जांच। आधिकारिक .gov.in पोर्टल पर आवेदन निःशुल्क हैं; किसी एजेंट को पैसे न दें।",
   },
   nav: {
     categories: "श्रेणियाँ",
@@ -291,7 +291,7 @@ export const hi: DeepPartial<TranslationDictionary> = {
     tabEducation: "3. शिक्षा",
     compulsoryPrompt:
       "सटीक पात्रता जांच के लिए * चिह्नित बुनियादी विवरण अनिवार्य हैं। वैकल्पिक फ़ील्ड अज्ञात होने पर खाली छोड़ सकते हैं।",
-    selectRequiredOption: "अनिवार्य विकल्प चुनें",
+    selectRequiredOption: "विकल्प चुनें",
     optionalTag: "वैकल्पिक",
     clearAnswers: "सहेजे गए उत्तर साफ़ करें",
     tabAdditional: "4. अतिरिक्त",

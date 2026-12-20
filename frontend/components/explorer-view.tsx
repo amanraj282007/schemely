@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Mic, RotateCcw, Search, Square } from "lucide-react";
-import type { Category, Page } from "@/lib/api";
+import { ArrowLeft, ArrowRight, Mic, RotateCcw, Search, Square, X } from "lucide-react";
+import type { Category, Page, Scheme } from "@/lib/api";
 import { converseAssistant } from "@/lib/voice-api";
 import { SchemeCard } from "@/components/catalog";
 import { EmptyState } from "@/components/states";
@@ -41,6 +41,7 @@ export function ExplorerView({
     q: string;
     category: string;
     state: string;
+    includeCentral?: boolean;
     level: string;
     sort: string;
     page: number;
@@ -51,8 +52,12 @@ export function ExplorerView({
   const [searchValue, setSearchValue] = useState(initialParams.q);
   const [listening, setListening] = useState(false);
   const [voiceNote, setVoiceNote] = useState("");
+  const [compareItems, setCompareItems] = useState<Scheme[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
   const recRef = useRef<BrowserSpeechRecognition | null>(null);
   const filterFormRef = useRef<HTMLFormElement | null>(null);
+
+  const includeCentral = initialParams.includeCentral !== false;
 
   useEffect(() => {
     setSearchValue(initialParams.q);
@@ -62,17 +67,25 @@ export function ExplorerView({
     initialParams.q,
     initialParams.category,
     initialParams.state,
+    String(includeCentral),
     initialParams.level,
     initialParams.sort,
   ].join("|");
 
-  function submitLiveFilters() {
+  function submitLiveFilters(override?: { includeCentral?: boolean }) {
     if (!filterFormRef.current) return;
     const fd = new FormData(filterFormRef.current);
     const sp = new URLSearchParams();
     for (const key of ["q", "category", "state", "level", "sort"] as const) {
       const val = String(fd.get(key) || "").trim();
       if (val && !(key === "sort" && val === "featured")) sp.set(key, val);
+    }
+    const nextCentral =
+      override?.includeCentral !== undefined
+        ? override.includeCentral
+        : (fd.get("include_central_checked") === "on" || !fd.get("state"));
+    if (fd.get("state") && !nextCentral) {
+      sp.set("include_central", "false");
     }
     const qs = sp.toString();
     router.push(qs ? `/schemes?${qs}` : "/schemes");
@@ -84,18 +97,48 @@ export function ExplorerView({
     initialParams.q ||
       initialParams.category ||
       initialParams.state ||
-      initialParams.level
+      initialParams.level ||
+      (initialParams.state && !includeCentral)
   );
 
   function buildPageHref(targetPage: number) {
     const sp = new URLSearchParams();
     if (initialParams.q) sp.set("q", initialParams.q);
     if (initialParams.category) sp.set("category", initialParams.category);
-    if (initialParams.state) sp.set("state", initialParams.state);
+    if (initialParams.state) {
+      sp.set("state", initialParams.state);
+      if (!includeCentral) sp.set("include_central", "false");
+    }
     if (initialParams.level) sp.set("level", initialParams.level);
     sp.set("sort", initialParams.sort);
     sp.set("page", String(targetPage));
     return "/schemes?" + sp.toString();
+  }
+
+  function buildClearParamHref(drop: "q" | "category" | "state" | "level" | "includeCentral") {
+    const sp = new URLSearchParams();
+    if (drop !== "q" && initialParams.q) sp.set("q", initialParams.q);
+    if (drop !== "category" && initialParams.category) sp.set("category", initialParams.category);
+    if (drop !== "state" && initialParams.state) {
+      sp.set("state", initialParams.state);
+      if (drop !== "includeCentral" && !includeCentral) sp.set("include_central", "false");
+    }
+    if (drop !== "level" && initialParams.level) sp.set("level", initialParams.level);
+    if (initialParams.sort !== "featured") sp.set("sort", initialParams.sort);
+    const qs = sp.toString();
+    return qs ? `/schemes?${qs}` : "/schemes";
+  }
+
+  function toggleCompare(scheme: Scheme) {
+    setCompareItems((prev) => {
+      if (prev.some((x) => x.id === scheme.id)) {
+        return prev.filter((x) => x.id !== scheme.id);
+      }
+      if (prev.length >= 3) {
+        return [...prev.slice(1), scheme];
+      }
+      return [...prev, scheme];
+    });
   }
 
   async function applySpokenQuery(spoken: string) {
@@ -338,6 +381,18 @@ export function ExplorerView({
                     </>
                   )}
                 </Button>
+                {initialParams.state && (
+                  <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-light-outline-variant bg-pure-white font-body text-body-sm text-forest-green cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name="include_central_checked"
+                      defaultChecked={includeCentral}
+                      onChange={(e) => submitLiveFilters({ includeCentral: e.target.checked })}
+                      className="rounded border-light-outline-variant text-brand-green focus:ring-brand-green"
+                    />
+                    <span>Include Central schemes</span>
+                  </label>
+                )}
                 {voiceNote && (
                   <span className="font-body text-body-sm text-light-on-surface-variant">
                     {voiceNote}
@@ -354,6 +409,42 @@ export function ExplorerView({
                 <Button type="submit">{t.explorer.applyFilters}</Button>
               </div>
             </div>
+
+            {hasFilters && (
+              <div className="sm:col-span-2 lg:col-span-12 flex flex-wrap items-center gap-2 pt-1 border-t border-light-outline-variant/60">
+                <span className="font-mono text-mono-sm text-light-on-surface-variant">Active:</span>
+                {initialParams.q && (
+                  <Link href={buildClearParamHref("q")} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-container text-on-green-container font-label text-label-sm">
+                    <span>“{initialParams.q}”</span>
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </Link>
+                )}
+                {initialParams.category && (
+                  <Link href={buildClearParamHref("category")} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-container text-on-green-container font-label text-label-sm">
+                    <span>{t.categories[initialParams.category] || initialParams.category}</span>
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </Link>
+                )}
+                {initialParams.state && (
+                  <Link href={buildClearParamHref("state")} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-saffron-container text-on-saffron-container font-label text-label-sm">
+                    <span>{localizeState(initialParams.state, locale) || initialParams.state}</span>
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </Link>
+                )}
+                {initialParams.state && !includeCentral && (
+                  <Link href={buildClearParamHref("includeCentral")} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container text-forest-green font-label text-label-sm">
+                    <span>State schemes only</span>
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </Link>
+                )}
+                {initialParams.level && (
+                  <Link href={buildClearParamHref("level")} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-container text-on-green-container font-label text-label-sm">
+                    <span>{initialParams.level}</span>
+                    <X className="w-3 h-3" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
+            )}
           </form>
         </div>
       </section>
@@ -418,7 +509,11 @@ export function ExplorerView({
             >
               {listing.items.map((scheme) => (
                 <StaggerItem key={scheme.id} className="h-full">
-                  <SchemeCard scheme={scheme} />
+                  <SchemeCard
+                    scheme={scheme}
+                    compareSelected={compareItems.some((c) => c.id === scheme.id)}
+                    onToggleCompare={() => toggleCompare(scheme)}
+                  />
                 </StaggerItem>
               ))}
             </StaggerGrid>
@@ -454,26 +549,43 @@ export function ExplorerView({
                 </span>
               )}
 
-              <div className="flex items-center gap-gutter-sm">
-                {Array.from({ length: pages }, (_, i) => i + 1).map(
-                  (pageNumber) => (
-                    <Link
-                      key={pageNumber}
-                      href={buildPageHref(pageNumber)}
-                      aria-current={
-                        pageNumber === initialParams.page ? "page" : undefined
-                      }
-                      className={cn(
-                        "inline-flex items-center justify-center w-9 h-9 rounded-md font-mono text-mono-sm tabular-nums transition-colors duration-state-change",
-                        pageNumber === initialParams.page
-                          ? "bg-forest-green text-pure-white"
-                          : "bg-pure-white border border-light-outline-variant text-forest-green hover:border-brand-green"
-                      )}
-                    >
-                      {pageNumber}
-                    </Link>
-                  )
-                )}
+              <div className="flex flex-wrap items-center gap-gutter-xs">
+                {(() => {
+                  const windowPages: (number | "ellipsis")[] = [];
+                  const keep = new Set<number>([1, pages, currentPage - 1, currentPage, currentPage + 1]);
+                  const sorted = [...keep].filter((p) => p >= 1 && p <= pages).sort((a, b) => a - b);
+                  for (let idx = 0; idx < sorted.length; idx++) {
+                    if (idx > 0 && sorted[idx] - sorted[idx - 1] > 1) {
+                      windowPages.push("ellipsis");
+                    }
+                    windowPages.push(sorted[idx]);
+                  }
+                  return windowPages.map((entry, idx) =>
+                    entry === "ellipsis" ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        aria-hidden="true"
+                        className="px-2 font-mono text-mono-sm text-light-on-surface-variant"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <Link
+                        key={entry}
+                        href={buildPageHref(entry)}
+                        aria-current={entry === currentPage ? "page" : undefined}
+                        className={cn(
+                          "inline-flex items-center justify-center min-w-[36px] px-2 h-9 rounded-md font-mono text-mono-sm tabular-nums transition-colors duration-state-change",
+                          entry === currentPage
+                            ? "bg-forest-green text-pure-white"
+                            : "bg-pure-white border border-light-outline-variant text-forest-green hover:border-brand-green"
+                        )}
+                      >
+                        {entry}
+                      </Link>
+                    )
+                  );
+                })()}
               </div>
 
               {initialParams.page < pages ? (
@@ -494,6 +606,95 @@ export function ExplorerView({
           )}
         </div>
       </section>
+
+      {compareItems.length > 0 && (
+        <div className="fixed bottom-4 left-4 right-4 md:left-72 z-40 max-w-4xl mx-auto bg-forest-green text-pure-white rounded-xl border border-saffron/60 px-4 py-3 shadow-xl flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 text-body-sm">
+            <span className="font-label text-saffron">
+              Compare ({compareItems.length}/3):
+            </span>
+            {compareItems.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => toggleCompare(c)}
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pure-white/15 hover:bg-pure-white/25 font-body text-xs cursor-pointer"
+              >
+                <span className="truncate max-w-[140px]">{c.name}</span>
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setCompareItems([])}
+            >
+              Clear
+            </Button>
+            <Button
+              type="button"
+              variant="saffron"
+              onClick={() => setCompareOpen(true)}
+            >
+              Compare Side by Side
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {compareOpen && compareItems.length > 0 && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Compare schemes side by side"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+        >
+          <div className="bg-pure-white rounded-2xl border border-light-outline-variant max-w-5xl w-full max-h-[85vh] overflow-y-auto p-gutter-lg shadow-2xl flex flex-col gap-gutter-md">
+            <div className="flex items-center justify-between gap-2 pb-gutter-sm border-b border-light-surface-container">
+              <h2 className="font-headline text-headline-md text-forest-green">
+                Side-by-Side Scheme Comparison
+              </h2>
+              <button
+                type="button"
+                onClick={() => setCompareOpen(false)}
+                aria-label="Close comparison"
+                className="p-2 rounded-md border border-light-outline-variant hover:bg-light-surface-container cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+              {compareItems.map((s) => (
+                <div
+                  key={s.id}
+                  className="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-2"
+                >
+                  <span className="font-mono text-mono-sm text-brand-green uppercase">
+                    {s.state ? localizeState(s.state, locale) || s.state : t.explorer.centralGovt}
+                  </span>
+                  <h3 className="font-title text-title-md text-forest-green">{s.name}</h3>
+                  <p className="font-body text-body-sm text-light-on-surface-variant">
+                    <strong>{t.detail.implementingBody}:</strong> {s.department}
+                  </p>
+                  <p className="font-body text-body-sm text-light-on-surface">
+                    <strong>{t.detail.keyBenefits}:</strong> {s.benefits}
+                  </p>
+                  <Link
+                    href={`/schemes/${s.id}`}
+                    onClick={() => setCompareOpen(false)}
+                    className="mt-auto pt-2 inline-flex items-center gap-1 font-label text-label-md text-brand-green hover:text-forest-green"
+                  >
+                    <span>{t.explorer.schemeDetails}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
