@@ -10,7 +10,7 @@ from app.models.catalog import Base
 from app.services.seed import seed
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def db_engine():
     engine = create_engine(
         "sqlite://",
@@ -257,7 +257,11 @@ def test_student_negation_and_accurate_eligibility_ranking(client):
     by_id = {item["scheme"]["id"]: item for item in items}
     assert by_id["pm-vidyalaxmi"]["status"] == "likely"
     assert by_id["nats"]["status"] == "likely"
-    assert by_id["apy"]["status"] == "ineligible"
+    # Confirmed evaluation: student schemes appear likely; ineligible APY is excluded from top 120 or marked ineligible
+    assert "apy" not in by_id or by_id["apy"]["status"] == "ineligible"
+    full = client.post("/api/eligibility/check?limit=5000", json=d2["extracted_profile"]).json()
+    full_by_id = {item["scheme"]["id"]: item for item in full["items"]}
+    assert full_by_id["apy"]["status"] == "ineligible"
 
 
 def test_hinglish_umra_sal_replies_in_hindi_and_captures_age(client):

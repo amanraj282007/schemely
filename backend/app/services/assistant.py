@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import ValidationError
 from sqlalchemy import or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, noload
 
 from app.core.languages import resolve_language
 from app.core.states import STATES
@@ -704,8 +704,10 @@ async def run_conversation_turn(
     # 5. If user confirmed, run the REAL eligibility engine
     if confirmed:
         validated = Profile(**merged_profile)
-        all_schemes = db.scalars(select(Scheme)).all()
-        eligibility_out: EligibilityOut = rank(all_schemes, validated)
+        all_schemes = db.scalars(
+            select(Scheme).options(noload(Scheme.documents), noload(Scheme.sources))
+        ).all()
+        eligibility_out: EligibilityOut = rank(all_schemes, validated, limit=120)
         likely_count = eligibility_out.counts[Status.LIKELY]
         possible_count = eligibility_out.counts[Status.POSSIBLE]
         ineligible_count = eligibility_out.counts[Status.INELIGIBLE]
@@ -715,7 +717,7 @@ async def run_conversation_turn(
             if item.status == Status.LIKELY
         ][:3]
         reply = copy["results"].format(
-            total=len(eligibility_out.items),
+            total=sum(eligibility_out.counts.values()),
             likely=likely_count,
             possible=possible_count,
             ineligible=ineligible_count,

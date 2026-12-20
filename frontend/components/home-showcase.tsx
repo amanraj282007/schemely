@@ -54,9 +54,11 @@ const CATEGORY_SCENES: Record<string, CitizenSceneKey> = {
 export function HeroCarousel3D({
   categories,
   schemes,
+  categoryCounts,
 }: {
   categories: Category[];
   schemes: Scheme[];
+  categoryCounts?: Record<string, number>;
 }) {
   const { t } = useI18n();
   const reduced = useReducedMotion();
@@ -67,12 +69,13 @@ export function HeroCarousel3D({
   const [paused, setPaused] = useState(false);
 
   const countsByCategory = useMemo(() => {
+    if (categoryCounts) return categoryCounts;
     const map: Record<string, number> = {};
     for (const s of schemes) {
       map[s.category.id] = (map[s.category.id] || 0) + 1;
     }
     return map;
-  }, [schemes]);
+  }, [categoryCounts, schemes]);
 
   useEffect(() => {
     if (reduced || paused || count <= 1) return;
@@ -972,9 +975,11 @@ export function FourStepStageShowcase({
 export function HomeCategoryExplorer({
   categories,
   schemes,
+  categoryCounts,
 }: {
   categories: Category[];
   schemes: Scheme[];
+  categoryCounts?: Record<string, number>;
 }) {
   const { t } = useI18n();
   const [activeCat, setActiveCat] = useState<string>("all");
@@ -985,6 +990,30 @@ export function HomeCategoryExplorer({
       .filter((s) => activeCat === "all" || s.category.id === activeCat)
       .filter((s) => levelFilter === "all" || s.level === levelFilter);
   }, [activeCat, levelFilter, schemes]);
+
+  const totalCategoryMatching = useMemo(() => {
+    if (levelFilter === "all" && categoryCounts) {
+      if (activeCat === "all") {
+        return Object.values(categoryCounts).reduce((acc, n) => acc + n, 0);
+      }
+      if (categoryCounts[activeCat] !== undefined) {
+        return categoryCounts[activeCat];
+      }
+    }
+    return filtered.length;
+  }, [activeCat, categoryCounts, filtered.length, levelFilter]);
+
+  const allCategoryCount = useMemo(() => {
+    if (categoryCounts) {
+      if (activeCat === "all") {
+        return Object.values(categoryCounts).reduce((acc, n) => acc + n, 0);
+      }
+      if (categoryCounts[activeCat] !== undefined) {
+        return categoryCounts[activeCat];
+      }
+    }
+    return schemes.filter((s) => activeCat === "all" || s.category.id === activeCat).length;
+  }, [activeCat, categoryCounts, schemes]);
 
   const previewSlice = filtered.slice(0, 6);
 
@@ -1060,7 +1089,7 @@ export function HomeCategoryExplorer({
               )}
             >
               {lvl === "all"
-                ? `${t.home.allLevelPrefix} (${schemes.filter((s) => activeCat === "all" || s.category.id === activeCat).length})`
+                ? `${t.home.allLevelPrefix} (${allCategoryCount})`
                 : lvl === "central"
                   ? t.explorer.central
                   : t.explorer.state}
@@ -1076,7 +1105,7 @@ export function HomeCategoryExplorer({
           }
           className="inline-flex items-center gap-1.5 font-label text-label-lg text-brand-green hover:text-forest-green"
         >
-          <span>{t.home.viewAllMatchingPrefix} {filtered.length} {t.home.matchingSchemesSuffix}</span>
+          <span>{t.home.viewAllMatchingPrefix} {totalCategoryMatching} {t.home.matchingSchemesSuffix}</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </Link>
       </div>

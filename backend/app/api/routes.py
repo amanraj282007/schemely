@@ -2,12 +2,12 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select, text
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, noload
 
 from app.core.db import get_db
 from app.core.states import STATES
 from app.models.catalog import Category, Scheme
-from app.schemas.catalog import CatalogPage, CategoryOut, EligibilityOut, SchemeDetail
+from app.schemas.catalog import CatalogPage, CategoryOut, CategoryStat, EligibilityOut, SchemeDetail, StatsOut
 from app.schemas.profile import Profile
 from app.services.eligibility import rank
 
@@ -55,6 +55,36 @@ def categories(db: DB):
 @router.get("/states", response_model=list[str])
 def states():
     return STATES
+
+
+@router.get("/stats", response_model=StatsOut)
+def catalog_stats(db: DB):
+    cat_rows = db.execute(
+        select(Category.id, Category.name, func.count(Scheme.id))
+        .join(Scheme, Scheme.category_id == Category.id, isouter=True)
+        .group_by(Category.id, Category.name)
+        .order_by(Category.name)
+    ).all()
+    categories_out = [
+        CategoryStat(id=cid, name=cname, count=cnt) for cid, cname, cnt in cat_rows
+    ]
+    total = sum(c.count for c in categories_out)
+    central = db.scalar(
+        select(func.count()).select_from(Scheme).where(Scheme.level == "central")
+    ) or 0
+    state_rows = db.execute(
+        select(Scheme.state, func.count(Scheme.id))
+        .where(Scheme.state.is_not(None))
+        .group_by(Scheme.state)
+    ).all()
+    states_map = {st: cnt for st, cnt in state_rows if st}
+    return StatsOut(
+        total=total,
+        central=central,
+        state=max(0, total - central),
+        categories=categories_out,
+        states=states_map,
+    )
 
 
 @router.get("/schemes", response_model=CatalogPage)
@@ -118,5 +148,12 @@ def scheme(scheme_id: str, db: DB):
 
 
 @router.post("/eligibility/check", response_model=EligibilityOut)
-def eligibility(profile: Profile, db: DB):
-    return rank(db.scalars(select(Scheme)).all(), profile)
+def eligibility(
+    profile: Profile,
+    db: DB,
+    limit: Annotated[int, Query(ge=1, le=5000)] = 150,
+):
+    schemes_list = db.scalars(
+        select(Scheme).options(noload(Scheme.documents), noload(Scheme.sources))
+    ).all()
+    return rank(schemes_list, profile, limit=limit)

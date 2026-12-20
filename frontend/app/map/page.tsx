@@ -1,9 +1,10 @@
 export const dynamic = "force-dynamic";
 
-import { api, type Category, type Page } from "@/lib/api";
+import { api, type Category, type Page, type Stats } from "@/lib/api";
 import {
   FALLBACK_CATEGORIES,
   FALLBACK_SCHEMES,
+  FALLBACK_STATS,
   toSchemeSummary,
 } from "@/lib/catalog-fallback";
 import { SchemeMapView } from "@/components/scheme-map-view";
@@ -15,10 +16,16 @@ export const metadata = {
 };
 
 export default async function SchemeMapPage() {
-  const [categories, allSchemes] = await Promise.all([
+  const [categories, allSchemes, stats] = await Promise.all([
     api<Category[]>("/categories").catch(() => null),
     api<Page>("/schemes?page_size=100&sort=featured").catch(() => null),
+    api<Stats>("/stats").catch(() => null),
   ]);
+
+  const resolvedStats = stats || FALLBACK_STATS;
+  const categoryCounts = Object.fromEntries(
+    resolvedStats.categories.map((c) => [c.id, c.count])
+  );
 
   return (
     <SchemeMapView
@@ -28,6 +35,8 @@ export default async function SchemeMapPage() {
           ? allSchemes.items
           : FALLBACK_SCHEMES.map(toSchemeSummary)
       }
+      totalSchemes={resolvedStats.total}
+      categoryCounts={categoryCounts}
     />
   );
 }

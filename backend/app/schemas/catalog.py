@@ -57,6 +57,20 @@ class CatalogPage(BaseModel):
     page_size: int
 
 
+class CategoryStat(BaseModel):
+    id: str
+    name: str
+    count: int
+
+
+class StatsOut(BaseModel):
+    total: int
+    central: int
+    state: int
+    categories: list[CategoryStat]
+    states: dict[str, int]
+
+
 class Status(StrEnum):
     LIKELY = "likely"
     POSSIBLE = "possible"
@@ -79,3 +93,5 @@ class EligibilityOut(BaseModel):
     items: list[Match]
     counts: dict[Status, int]
     categories: dict[str, int]
+    total_evaluated: int = 0
+    truncated: bool = False

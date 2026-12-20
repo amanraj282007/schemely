@@ -1,4 +1,4 @@
-import type { Category, Detail, Match, Page, Results, Scheme, Status } from "@/lib/api";
+import type { Category, Detail, Match, Page, Results, Scheme, Stats, Status } from "@/lib/api";
 
 export const FALLBACK_CATEGORIES: Category[] = [
   {
@@ -98,7 +98,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Agriculture & Farmers Welfare",
     "featured": true,
-    "demo": true,
+    "demo": false,
     "application_process": "Visit pmkisan.gov.in (Farmers Corner → New Farmer Registration), verify Aadhaar + mobile OTP, submit land Khata/Khatauni details, and complete mandatory e-KYC (PM-KISAN excludes institutional landholders and income-tax payers).",
     "rules": [
       {
@@ -132,7 +132,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmkisan.gov.in/",
         "application_url": "https://pmkisan.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -150,7 +150,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "National Health Authority",
     "featured": true,
-    "demo": true,
+    "demo": false,
     "application_process": "Check family eligibility at beneficiary.nha.gov.in using mobile/ration card/SECC ID, visit any empanelled public or private hospital's Arogya Mitra desk with photo ID, and obtain cashless pre-authorisation before treatment.",
     "rules": [
       {
@@ -174,7 +174,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://nha.gov.in/PM-JAY",
         "application_url": "https://nha.gov.in/PM-JAY",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -192,7 +192,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Rural Development",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Confirm SECC 2011 / Awaas+ household priority status at your Gram Panchayat or pmayg.nic.in, submit Aadhaar-linked bank details and job card, and receive instalments across plinth, lintel, and roof geo-tagged stages.",
     "rules": [
       {
@@ -221,7 +221,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmayg.nic.in/",
         "application_url": "https://pmayg.nic.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -239,7 +239,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Housing and Urban Affairs",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply online at pmaymis.gov.in or your Urban Local Body (ULB) ward office under BLC/AHP/ISS vertical with non-pucca/income proof and Aadhaar KYC.",
     "rules": [
       {
@@ -268,7 +268,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmay-urban.gov.in/",
         "application_url": "https://pmay-urban.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -286,7 +286,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Finance",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Open a Sukanya Samriddhi Account for a girl child below age 10 at any India Post office or authorised bank branch with the girl's birth certificate and parent/guardian KYC + minimum ₹250 initial deposit.",
     "rules": [
       {
@@ -310,7 +310,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.indiapost.gov.in/",
         "application_url": "https://www.indiapost.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -328,7 +328,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Department of Financial Services",
     "featured": true,
-    "demo": true,
+    "demo": false,
     "application_process": "Prepare a simple micro-enterprise project estimate, apply at udyamimitra.in or a scheduled commercial bank / NBFC branch under Shishu (up to ₹50k), Kishore, or Tarun categories with no collateral.",
     "rules": [
       {
@@ -354,7 +354,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.mudra.org.in/",
         "application_url": "https://www.mudra.org.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -372,7 +372,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Pension Fund Regulatory and Development Authority",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Visit your bank branch, Business Correspondent (Bank Mitra), or Post Office with Aadhaar/KYC and nominee details to activate micro-insurance or savings enrolment.",
     "rules": [
       {
@@ -417,7 +417,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.pfrda.org.in/",
         "application_url": "https://www.pfrda.org.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -435,7 +435,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Higher Education",
     "featured": true,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on scholarships.gov.in (NSP OTR), verify Class 12 board top-20 percentile merit & college admission details, upload annual family income certificate, and await institute + state nodal verification.",
     "rules": [
       {
@@ -482,7 +482,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://scholarships.gov.in/",
         "application_url": "https://scholarships.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -500,7 +500,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "School Education and Literacy",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -534,7 +534,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://scholarships.gov.in/",
         "application_url": "https://scholarships.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -552,7 +552,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Social Justice and Empowerment",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -586,7 +586,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://scholarships.gov.in/",
         "application_url": "https://scholarships.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -604,7 +604,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Empowerment of Persons with Disabilities",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -641,7 +641,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://scholarships.gov.in/",
         "application_url": "https://scholarships.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -659,7 +659,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Maharashtra",
     "department": "Government of Maharashtra",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
     "rules": [
       {
@@ -688,7 +688,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.maharashtra.gov.in/",
         "application_url": "https://www.maharashtra.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -706,7 +706,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Agriculture & Farmers Welfare",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Enrol before seasonal Kharif/Rabi cut-off dates via pmfby.gov.in, your bank branch (for KCC crop loan holders), or a CSC with land/tenancy records and sowing certificate.",
     "rules": [
       {
@@ -732,7 +732,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmfby.gov.in/",
         "application_url": "https://pmfby.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -750,7 +750,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Department of Financial Services",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply via your cooperative/commercial/rural bank branch or CSC with landholding record and crop plan for subsidized Kisan Credit Card working-capital limit.",
     "rules": [
       {
@@ -776,7 +776,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://financialservices.gov.in/",
         "application_url": "https://financialservices.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -794,7 +794,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Agriculture & Farmers Welfare",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
     "rules": [
       {
@@ -838,7 +838,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://eshram.gov.in/Schemes",
         "application_url": "https://eshram.gov.in/Schemes",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -856,7 +856,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Women and Child Development",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -885,7 +885,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmmvy.wcd.gov.in/",
         "application_url": "https://pmmvy.wcd.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -903,7 +903,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "National Health Mission",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Verify household eligibility on the official health portal using Ration/SECC ID, and present valid photo ID at an empanelled hospital helpdesk for cashless or reimbursement coverage.",
     "rules": [
       {
@@ -932,7 +932,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://nhm.gov.in/",
         "application_url": "https://nhm.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -950,7 +950,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "West Bengal",
     "department": "Government of West Bengal",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -999,7 +999,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.wbkanyashree.gov.in/",
         "application_url": "https://www.wbkanyashree.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1017,7 +1017,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Skill Development and Entrepreneurship",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the designated skill or employment portal with educational/trade certificates and Aadhaar KYC to enrol in verified training batches or paid placements.",
     "rules": [
       {
@@ -1051,7 +1051,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.skillindia.gov.in/",
         "application_url": "https://www.skillindia.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1069,7 +1069,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Labour and Employment",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the designated skill or employment portal with educational/trade certificates and Aadhaar KYC to enrol in verified training batches or paid placements.",
     "rules": [
       {
@@ -1098,7 +1098,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.ncs.gov.in/",
         "application_url": "https://www.ncs.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1116,7 +1116,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Micro, Small and Medium Enterprises",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Prepare a basic enterprise plan (or Udyam registration) and submit via the official credit portal or participating public sector bank / CSC centre.",
     "rules": [
       {
@@ -1145,7 +1145,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.kviconline.gov.in/",
         "application_url": "https://www.kviconline.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1163,7 +1163,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Micro, Small and Medium Enterprises",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Visit pmvishwakarma.gov.in via a Common Service Centre (CSC) with Aadhaar biometric e-KYC, select one of 18 eligible artisan trades, complete basic skill verification, and access ₹15,000 toolkit voucher plus collateral-free credit.",
     "rules": [
       {
@@ -1194,7 +1194,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmvishwakarma.gov.in/",
         "application_url": "https://pmvishwakarma.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1212,7 +1212,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Housing and Urban Affairs",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply at pmsvanidhi.mohua.gov.in or an Urban Local Body (ULB) / CSC with mobile OTP and Certificate of Vending (CoV) or ULB recommendation letter for progressive ₹10k–₹50k working-capital tranches.",
     "rules": [
       {
@@ -1238,7 +1238,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmsvanidhi.mohua.gov.in/",
         "application_url": "https://pmsvanidhi.mohua.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1256,7 +1256,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Rural Development",
     "featured": true,
-    "demo": true,
+    "demo": false,
     "application_process": "Submit BPL family card, age 60+ proof, and Aadhaar-linked bank/Post Office details to your Gram Panchayat or Municipal Social Welfare officer under NSAP.",
     "rules": [
       {
@@ -1282,7 +1282,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://nsap.nic.in/",
         "application_url": "https://nsap.nic.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1300,7 +1300,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Rural Development",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -1339,7 +1339,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://nsap.nic.in/",
         "application_url": "https://nsap.nic.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1357,7 +1357,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Rural Development",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Upload your UDID card / medical disability certificate and household income proof on the official empowerment portal or district social welfare office.",
     "rules": [
       {
@@ -1391,7 +1391,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://nsap.nic.in/",
         "application_url": "https://nsap.nic.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1409,7 +1409,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Empowerment of Persons with Disabilities",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Upload your UDID card / medical disability certificate and household income proof on the official empowerment portal or district social welfare office.",
     "rules": [
       {
@@ -1438,7 +1438,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://depwd.gov.in/",
         "application_url": "https://depwd.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1456,7 +1456,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Social Justice and Empowerment",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Submit age proof (60+/70+/80+) and income/pension declaration at your local Panchayat, Municipality, Bank, or Post Office branch along with KYC.",
     "rules": [
       {
@@ -1490,7 +1490,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://socialjustice.gov.in/",
         "application_url": "https://socialjustice.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1508,7 +1508,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Department of Financial Services",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Visit any public/private bank branch or Bank Mitra (Business Correspondent) outlet with Aadhaar/OVD and zero initial deposit to open a Jan Dhan BSBD account with free RuPay debit card.",
     "rules": [
       {
@@ -1529,7 +1529,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmjdy.gov.in/",
         "application_url": "https://pmjdy.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1547,7 +1547,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Department of Financial Services",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Visit your bank branch, Business Correspondent (Bank Mitra), or Post Office with Aadhaar/KYC and nominee details to activate micro-insurance or savings enrolment.",
     "rules": [
       {
@@ -1576,7 +1576,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://jansuraksha.gov.in/",
         "application_url": "https://jansuraksha.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1594,7 +1594,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Department of Financial Services",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Visit your bank branch, Business Correspondent (Bank Mitra), or Post Office with Aadhaar/KYC and nominee details to activate micro-insurance or savings enrolment.",
     "rules": [
       {
@@ -1623,7 +1623,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://jansuraksha.gov.in/",
         "application_url": "https://jansuraksha.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1641,7 +1641,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Maharashtra",
     "department": "Social Justice and Special Assistance, Maharashtra",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -1680,7 +1680,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://mahadbt.maharashtra.gov.in/",
         "application_url": "https://mahadbt.maharashtra.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1698,7 +1698,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "West Bengal",
     "department": "Government of West Bengal",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -1737,7 +1737,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://socialsecurity.wb.gov.in/",
         "application_url": "https://socialsecurity.wb.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1755,7 +1755,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Karnataka",
     "department": "Government of Karnataka",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -1798,7 +1798,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://ssp.postmatric.karnataka.gov.in/",
         "application_url": "https://ssp.postmatric.karnataka.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1816,7 +1816,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Department of Higher Education",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Obtain admission to a listed Quality Higher Education Institution (QHEI), apply through the unified pmvidyalaxmi.co.in portal across participating banks, and upload family income proof if claiming 3 percent interest subvention.",
     "rules": [
       {
@@ -1855,7 +1855,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmvidyalaxmi.co.in/",
         "application_url": "https://pmvidyalaxmi.co.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1873,7 +1873,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Education",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on nats.education.gov.in as a student after graduation or diploma, complete institutional verification, and apply to posted industrial/public apprenticeship vacancies for monthly DBT stipend.",
     "rules": [
       {
@@ -1912,7 +1912,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://nats.education.gov.in/",
         "application_url": "https://nats.education.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1930,7 +1930,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Corporate Affairs",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the designated skill or employment portal with educational/trade certificates and Aadhaar KYC to enrol in verified training batches or paid placements.",
     "rules": [
       {
@@ -1964,7 +1964,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pminternship.mca.gov.in/",
         "application_url": "https://pminternship.mca.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -1982,7 +1982,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Karnataka",
     "department": "Government of Karnataka",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the designated skill or employment portal with educational/trade certificates and Aadhaar KYC to enrol in verified training batches or paid placements.",
     "rules": [
       {
@@ -2030,7 +2030,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://sevasindhugs.karnataka.gov.in/",
         "application_url": "https://sevasindhugs.karnataka.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2048,7 +2048,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Karnataka",
     "department": "Government of Karnataka",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -2082,7 +2082,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://sevasindhugs.karnataka.gov.in/",
         "application_url": "https://sevasindhugs.karnataka.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2100,7 +2100,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Karnataka",
     "department": "Government of Karnataka",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -2143,7 +2143,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://ssp.postmatric.karnataka.gov.in/",
         "application_url": "https://ssp.postmatric.karnataka.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2161,7 +2161,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "All India Council for Technical Education",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -2203,7 +2203,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.aicte-india.org/",
         "application_url": "https://www.aicte-india.org/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2221,7 +2221,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Social Justice and Empowerment",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -2258,7 +2258,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://scholarships.gov.in/",
         "application_url": "https://scholarships.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2276,7 +2276,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Minority Affairs",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -2310,7 +2310,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://scholarships.gov.in/",
         "application_url": "https://scholarships.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2328,7 +2328,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Department of Financial Services",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Prepare a basic enterprise plan (or Udyam registration) and submit via the official credit portal or participating public sector bank / CSC centre.",
     "rules": [
       {
@@ -2362,7 +2362,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.standupmitra.in/",
         "application_url": "https://www.standupmitra.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2380,7 +2380,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Rural Development",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -2414,7 +2414,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://aajeevika.gov.in/",
         "application_url": "https://aajeevika.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2432,7 +2432,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Maharashtra",
     "department": "Government of Maharashtra",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply via Narishakti Doot app or ladakibahin.maharashtra.gov.in with domicile proof, <= ₹2.5 Lakh income verification, and single Aadhaar-seeded bank passbook.",
     "rules": [
       {
@@ -2473,7 +2473,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://ladakibahin.maharashtra.gov.in/",
         "application_url": "https://ladakibahin.maharashtra.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2491,7 +2491,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Andhra Pradesh",
     "department": "Government of Andhra Pradesh",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
     "rules": [
       {
@@ -2525,7 +2525,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://ap.gov.in/",
         "application_url": "https://ap.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2543,7 +2543,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Tamil Nadu",
     "department": "Government of Tamil Nadu",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -2582,7 +2582,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.tn.gov.in/",
         "application_url": "https://www.tn.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2600,7 +2600,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Agriculture & Farmers Welfare",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
     "rules": [
       {
@@ -2624,7 +2624,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://soilhealth.dac.gov.in/",
         "application_url": "https://soilhealth.dac.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2642,7 +2642,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of New and Renewable Energy",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
     "rules": [
       {
@@ -2671,7 +2671,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmkusum.mnre.gov.in/",
         "application_url": "https://pmkusum.mnre.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2689,7 +2689,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Agriculture & Farmers Welfare",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
     "rules": [
       {
@@ -2713,7 +2713,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.enam.gov.in/",
         "application_url": "https://www.enam.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2731,7 +2731,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Department of Fisheries",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Prepare a basic enterprise plan (or Udyam registration) and submit via the official credit portal or participating public sector bank / CSC centre.",
     "rules": [
       {
@@ -2764,7 +2764,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmmsy.dof.gov.in/",
         "application_url": "https://pmmsy.dof.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2782,7 +2782,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "National Health Authority",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Verify household eligibility on the official health portal using Ration/SECC ID, and present valid photo ID at an empanelled hospital helpdesk for cashless or reimbursement coverage.",
     "rules": [
       {
@@ -2806,7 +2806,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://beneficiary.nha.gov.in/",
         "application_url": "https://beneficiary.nha.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2824,7 +2824,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Department of Pharmaceuticals",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Verify household eligibility on the official health portal using Ration/SECC ID, and present valid photo ID at an empanelled hospital helpdesk for cashless or reimbursement coverage.",
     "rules": [
       {
@@ -2851,7 +2851,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://janaushadhi.gov.in/",
         "application_url": "https://janaushadhi.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2869,7 +2869,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Labour and Employment",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Verify household eligibility on the official health portal using Ration/SECC ID, and present valid photo ID at an empanelled hospital helpdesk for cashless or reimbursement coverage.",
     "rules": [
       {
@@ -2898,7 +2898,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.esic.gov.in/",
         "application_url": "https://www.esic.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2916,7 +2916,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Finance",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Submit age proof (60+/70+/80+) and income/pension declaration at your local Panchayat, Municipality, Bank, or Post Office branch along with KYC.",
     "rules": [
       {
@@ -2940,7 +2940,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.indiapost.gov.in/",
         "application_url": "https://www.indiapost.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -2958,7 +2958,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Social Justice and Empowerment",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Submit age proof (60+/70+/80+) and income/pension declaration at your local Panchayat, Municipality, Bank, or Post Office branch along with KYC.",
     "rules": [
       {
@@ -2982,7 +2982,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://socialjustice.gov.in/",
         "application_url": "https://socialjustice.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3000,7 +3000,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Empowerment of Persons with Disabilities",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Submit online registration at swavlambancard.gov.in with identity proof and medical records, schedule assessment at your district government hospital medical board, and download your digital UDID card.",
     "rules": [
       {
@@ -3021,7 +3021,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.swavlambancard.gov.in/",
         "application_url": "https://www.swavlambancard.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3039,7 +3039,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Empowerment of Persons with Disabilities",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Upload your UDID card / medical disability certificate and household income proof on the official empowerment portal or district social welfare office.",
     "rules": [
       {
@@ -3068,7 +3068,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.nhfdc.nic.in/",
         "application_url": "https://www.nhfdc.nic.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3086,7 +3086,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of New and Renewable Energy",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register with your electricity consumer number on pmsuryaghar.gov.in, apply for DISCOM feasibility approval, install rooftop solar through an empanelled vendor, and claim DBT subsidy post net-meter inspection.",
     "rules": [
       {
@@ -3110,7 +3110,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.pmsuryaghar.gov.in/",
         "application_url": "https://www.pmsuryaghar.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3128,7 +3128,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Uttar Pradesh",
     "department": "Government of Uttar Pradesh",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register at mksy.up.gov.in under the relevant stage (birth, immunization, Class 1/6/9 admission, or degree/diploma entry) with UP domicile and <= ₹3 Lakh family income proof.",
     "rules": [
       {
@@ -3164,7 +3164,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://mksy.up.gov.in/",
         "application_url": "https://mksy.up.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3182,7 +3182,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Bihar",
     "department": "Government of Bihar",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -3225,7 +3225,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.7nishchay-yuvaupmission.bihar.gov.in/",
         "application_url": "https://www.7nishchay-yuvaupmission.bihar.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3243,7 +3243,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Rajasthan",
     "department": "Government of Rajasthan",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Verify household eligibility on the official health portal using Ration/SECC ID, and present valid photo ID at an empanelled hospital helpdesk for cashless or reimbursement coverage.",
     "rules": [
       {
@@ -3272,7 +3272,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://maa.rajasthan.gov.in/",
         "application_url": "https://maa.rajasthan.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3290,7 +3290,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Madhya Pradesh",
     "department": "Government of Madhya Pradesh",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -3334,7 +3334,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://cmladlibahna.mp.gov.in/",
         "application_url": "https://cmladlibahna.mp.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3352,7 +3352,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Gujarat",
     "department": "Government of Gujarat",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -3401,7 +3401,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.digitalgujarat.gov.in/",
         "application_url": "https://www.digitalgujarat.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3419,7 +3419,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Kerala",
     "department": "Government of Kerala",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Submit household income and housing status verification through your Gram Panchayat, Municipal Body, or designated housing portal for geo-tagged stage release.",
     "rules": [
       {
@@ -3448,7 +3448,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://lifemission.kerala.gov.in/",
         "application_url": "https://lifemission.kerala.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3466,7 +3466,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Telangana",
     "department": "Government of Telangana",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
     "rules": [
       {
@@ -3505,7 +3505,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.telangana.gov.in/",
         "application_url": "https://www.telangana.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3523,7 +3523,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Odisha",
     "department": "Government of Odisha",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
     "rules": [
       {
@@ -3557,7 +3557,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://cmkisan.odisha.gov.in/",
         "application_url": "https://cmkisan.odisha.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3575,7 +3575,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Punjab",
     "department": "Government of Punjab",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -3614,7 +3614,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://ashirwad.punjab.gov.in/",
         "application_url": "https://ashirwad.punjab.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3632,7 +3632,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Assam",
     "department": "Government of Assam",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Visit your bank branch, Business Correspondent (Bank Mitra), or Post Office with Aadhaar/KYC and nominee details to activate micro-insurance or savings enrolment.",
     "rules": [
       {
@@ -3671,7 +3671,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://assam.gov.in/",
         "application_url": "https://assam.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3689,7 +3689,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Jharkhand",
     "department": "Government of Jharkhand",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -3733,7 +3733,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.jharkhand.gov.in/",
         "application_url": "https://www.jharkhand.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3751,7 +3751,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Haryana",
     "department": "Government of Haryana",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Verify household eligibility on the official health portal using Ration/SECC ID, and present valid photo ID at an empanelled hospital helpdesk for cashless or reimbursement coverage.",
     "rules": [
       {
@@ -3780,7 +3780,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://chirayuayushmanharyana.in/",
         "application_url": "https://chirayuayushmanharyana.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3798,7 +3798,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Agriculture & Farmers Welfare",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
     "rules": [
       {
@@ -3837,7 +3837,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmksy.gov.in/",
         "application_url": "https://pmksy.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3855,7 +3855,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Agriculture & Farmers Welfare",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
     "rules": [
       {
@@ -3884,7 +3884,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pgsindia-ncof.gov.in/",
         "application_url": "https://pgsindia-ncof.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3902,7 +3902,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Agriculture & Farmers Welfare",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the official agriculture portal or nearest Krishi/CSC centre with land records (RoR/Khata) and Aadhaar-seeded bank passbook for DBT verification.",
     "rules": [
       {
@@ -3936,7 +3936,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://agrimachinery.nic.in/",
         "application_url": "https://agrimachinery.nic.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -3954,7 +3954,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Petroleum and Natural Gas",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply online at pmuy.gov.in or at your nearest LPG distributor (Indane, Bharatgas, HP Gas) with e-KYC, BPL/deprived category proof, and a bank passbook to receive a deposit-free LPG connection and first refill.",
     "rules": [
       {
@@ -3988,7 +3988,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.pmuy.gov.in/",
         "application_url": "https://www.pmuy.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4006,7 +4006,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Odisha",
     "department": "Government of Odisha",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Submit your e-KYC application on subhadra.odisha.gov.in or nearest Mo Seba Kendra / Anganwadi centre with NPCI-seeded Aadhaar bank account for ₹5,000 half-yearly DBT instalments.",
     "rules": [
       {
@@ -4047,7 +4047,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://subhadra.odisha.gov.in/",
         "application_url": "https://subhadra.odisha.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4065,7 +4065,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Chhattisgarh",
     "department": "Government of Chhattisgarh",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through mahtarivandan.cgstate.gov.in or nearest Anganwadi/Ward office in Chhattisgarh with marriage/widowhood proof, Aadhaar, and DBT-linked individual bank account.",
     "rules": [
       {
@@ -4105,7 +4105,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://mahtarivandan.cgstate.gov.in/",
         "application_url": "https://mahtarivandan.cgstate.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4123,7 +4123,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Tamil Nadu",
     "department": "Government of Tamil Nadu",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -4165,7 +4165,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.tnsocialwelfare.tn.gov.in/",
         "application_url": "https://www.tnsocialwelfare.tn.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4183,7 +4183,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Rajasthan",
     "department": "Government of Rajasthan",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -4217,7 +4217,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://sje.rajasthan.gov.in/",
         "application_url": "https://sje.rajasthan.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4235,7 +4235,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Finance",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Visit any India Post office or authorized public/private sector bank branch with KYC documents and form to deposit ₹1,000 to ₹2,00,000 for 2 years at 7.5% p.a. compounded quarterly.",
     "rules": [
       {
@@ -4259,7 +4259,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.indiapost.gov.in/",
         "application_url": "https://www.indiapost.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4277,7 +4277,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Pension Fund Regulatory and Development Authority",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Visit your bank branch, Business Correspondent (Bank Mitra), or Post Office with Aadhaar/KYC and nominee details to activate micro-insurance or savings enrolment.",
     "rules": [
       {
@@ -4306,7 +4306,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://enps.nsdl.com/",
         "application_url": "https://enps.nsdl.com/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4324,7 +4324,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Jal Shakti",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register at sbm.gov.in (Citizen Registration → IHHL) or through your Gram Panchayat with rural residence and bank details; incentives are released after geo-tagged verification of toilet construction.",
     "rules": [
       {
@@ -4350,7 +4350,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://sbm.gov.in/",
         "application_url": "https://sbm.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4368,7 +4368,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Jal Shakti",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Submit household income and housing status verification through your Gram Panchayat, Municipal Body, or designated housing portal for geo-tagged stage release.",
     "rules": [
       {
@@ -4397,7 +4397,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://jaljeevanmission.gov.in/",
         "application_url": "https://jaljeevanmission.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4415,7 +4415,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Rural Development",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply at your local Gram Panchayat for a MGNREGA Job Card with adult household details and bank passbook, then submit a dated demand for unskilled work to receive guaranteed wage employment within 15 days.",
     "rules": [
       {
@@ -4451,7 +4451,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://nrega.nic.in/",
         "application_url": "https://nrega.nic.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4469,7 +4469,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Rural Development",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register at kaushalpanjee.nic.in or contact your district rural skill training partner (PIA) with rural residence & age 15–35 proof for free residential training and placement.",
     "rules": [
       {
@@ -4508,7 +4508,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://ddugky.gov.in/",
         "application_url": "https://ddugky.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4526,7 +4526,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Skill Development and Entrepreneurship",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Create a candidate profile on apprenticeshipindia.gov.in, complete Aadhaar e-KYC, upload academic/ITI marksheets, and apply directly to registered industry apprenticeship openings.",
     "rules": [
       {
@@ -4565,7 +4565,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.apprenticeshipindia.gov.in/",
         "application_url": "https://www.apprenticeshipindia.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4583,7 +4583,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Social Justice and Empowerment",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the designated skill or employment portal with educational/trade certificates and Aadhaar KYC to enrol in verified training batches or paid placements.",
     "rules": [
       {
@@ -4626,7 +4626,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmdaksh.dosje.gov.in/",
         "application_url": "https://pmdaksh.dosje.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4644,7 +4644,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Food Processing Industries",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Submit an individual micro food enterprise or SHG upgradation proposal on pmfme.mofpi.gov.in for District Resource Person (DRP) handholding and 35% credit-linked capital subsidy.",
     "rules": [
       {
@@ -4676,7 +4676,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmfme.mofpi.gov.in/",
         "application_url": "https://pmfme.mofpi.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4694,7 +4694,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Micro, Small and Medium Enterprises",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Prepare a basic enterprise plan (or Udyam registration) and submit via the official credit portal or participating public sector bank / CSC centre.",
     "rules": [
       {
@@ -4723,7 +4723,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.cgtmse.in/",
         "application_url": "https://www.cgtmse.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4741,7 +4741,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Tribal Affairs",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -4775,7 +4775,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://scholarships.gov.in/",
         "application_url": "https://scholarships.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4793,7 +4793,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Ministry of Tribal Affairs",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -4835,7 +4835,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://scholarships.gov.in/",
         "application_url": "https://scholarships.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4853,7 +4853,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Social Justice and Empowerment",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -4895,7 +4895,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://nosmsje.gov.in/",
         "application_url": "https://nosmsje.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4913,7 +4913,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "School Education and Literacy",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -4947,7 +4947,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmposhan.education.gov.in/",
         "application_url": "https://pmposhan.education.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -4965,7 +4965,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Health and Family Welfare",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Verify household eligibility on the official health portal using Ration/SECC ID, and present valid photo ID at an empanelled hospital helpdesk for cashless or reimbursement coverage.",
     "rules": [
       {
@@ -4994,7 +4994,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://pmsma.mohfw.gov.in/",
         "application_url": "https://pmsma.mohfw.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5012,7 +5012,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Kerala",
     "department": "Government of Kerala",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Verify household eligibility on the official health portal using Ration/SECC ID, and present valid photo ID at an empanelled hospital helpdesk for cashless or reimbursement coverage.",
     "rules": [
       {
@@ -5041,7 +5041,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://sha.kerala.gov.in/",
         "application_url": "https://sha.kerala.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5059,7 +5059,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Empowerment of Persons with Disabilities",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Upload your UDID card / medical disability certificate and household income proof on the official empowerment portal or district social welfare office.",
     "rules": [
       {
@@ -5088,7 +5088,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://depwd.gov.in/",
         "application_url": "https://depwd.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5106,7 +5106,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": null,
     "department": "Empowerment of Persons with Disabilities",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Upload your UDID card / medical disability certificate and household income proof on the official empowerment portal or district social welfare office.",
     "rules": [
       {
@@ -5130,7 +5130,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://thenationaltrust.gov.in/",
         "application_url": "https://thenationaltrust.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5148,7 +5148,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Uttar Pradesh",
     "department": "Government of Uttar Pradesh",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Submit age proof (60+/70+/80+) and income/pension declaration at your local Panchayat, Municipality, Bank, or Post Office branch along with KYC.",
     "rules": [
       {
@@ -5182,7 +5182,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://sspy-up.gov.in/",
         "application_url": "https://sspy-up.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5200,7 +5200,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Kerala",
     "department": "Government of Kerala",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Prepare a basic enterprise plan (or Udyam registration) and submit via the official credit portal or participating public sector bank / CSC centre.",
     "rules": [
       {
@@ -5234,7 +5234,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.kudumbashree.org/",
         "application_url": "https://www.kudumbashree.org/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5252,7 +5252,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Goa",
     "department": "Government of Goa",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -5291,7 +5291,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.goa.gov.in/",
         "application_url": "https://www.goa.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5309,7 +5309,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Goa",
     "department": "Government of Goa",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -5348,7 +5348,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.goa.gov.in/",
         "application_url": "https://www.goa.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5366,7 +5366,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Jammu and Kashmir",
     "department": "Government of Jammu & Kashmir",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -5405,7 +5405,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://jk.gov.in/",
         "application_url": "https://jk.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5423,7 +5423,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Jammu and Kashmir",
     "department": "Government of Jammu & Kashmir",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Register on the designated skill or employment portal with educational/trade certificates and Aadhaar KYC to enrol in verified training batches or paid placements.",
     "rules": [
       {
@@ -5462,7 +5462,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://jk.gov.in/",
         "application_url": "https://jk.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5480,7 +5480,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Puducherry",
     "department": "Government of Puducherry",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Complete One-Time Registration (OTR) on the official scholarship portal, submit academic marksheets and income certificates, and get digital verification from your current institution.",
     "rules": [
       {
@@ -5522,7 +5522,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://www.py.gov.in/",
         "application_url": "https://www.py.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5540,7 +5540,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Delhi",
     "department": "Government of NCT Delhi",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -5584,7 +5584,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://wcd.delhi.gov.in/",
         "application_url": "https://wcd.delhi.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5602,7 +5602,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Uttarakhand",
     "department": "Government of Uttarakhand",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -5641,7 +5641,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://wecd.uk.gov.in/",
         "application_url": "https://wecd.uk.gov.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
       }
     ]
@@ -5659,7 +5659,7 @@ export const FALLBACK_SCHEMES: Detail[] = [
     "state": "Himachal Pradesh",
     "department": "Government of Himachal Pradesh",
     "featured": false,
-    "demo": true,
+    "demo": false,
     "application_process": "Apply through the state women & child welfare portal or nearest Anganwadi / Gram Panchayat office with age, residence, and Aadhaar-seeded single bank account details.",
     "rules": [
       {
@@ -5698,12 +5698,1322 @@ export const FALLBACK_SCHEMES: Detail[] = [
       {
         "url": "https://himachal.nic.in/",
         "application_url": "https://himachal.nic.in/",
-        "verification_status": "Official portal reference · Catalog rule summary",
+        "verification_status": "Official portal · Indicative summary",
         "last_verified": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "supply-of-uniform",
+    "name": "Supply of School Uniform , Shoes Socks to all Students for Std IX to XII",
+    "description": "Supply of School Uniform, Shoes Socks to all Students for IX to XII studying in Govt Schools",
+    "benefits": "<br 1. Fosters a sense of identity, equality and discipline among students. 2. Significantly reduces school absenteeism and improves performance by eliminating the financial barrier of purchasing clothes. 3. Providing shoes and socks promotes better foot health and hygiene for students commuting to school. 4. Promotes regular school attendance by supporting foundational needs <br",
+    "category": {
+      "id": "education",
+      "name": "Education & Scholarships"
+    },
+    "level": "state",
+    "state": "Dadra and Nagar Haveli and Daman and Diu",
+    "department": "Education Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Offline] No separate application is required. Eligible students enrolled in government schools are automatically covered under the scheme.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Dadra and Nagar Haveli and Daman and Diu"
+      }
+    ],
+    "documents": [
+      {
+        "name": "No Documents required"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/supply-of-uniform",
+        "application_url": "https://ddd.gov.in/directorate-of-education/",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "supply-of-textbook",
+    "name": "Supply of Textbook to all Students for IX to XII",
+    "description": "Supply of Textbook to all Students for IX to XII studying in Govt Schools",
+    "benefits": "1. Ensures timely availability of prescribed textbooks to all students. 2. Reduces the financial burden on parents by providing textbooks free of cost. 3. Promotes equal learning opportunities for students from all socio-economic backgrounds. 4. Enhances classroom participation, regular attendance, and overall academic performance. <br <br <br",
+    "category": {
+      "id": "education",
+      "name": "Education & Scholarships"
+    },
+    "level": "state",
+    "state": "Dadra and Nagar Haveli and Daman and Diu",
+    "department": "Education Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Offline] No separate application is required. Eligible students enrolled in government schools are automatically covered under the scheme.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Dadra and Nagar Haveli and Daman and Diu"
+      }
+    ],
+    "documents": [
+      {
+        "name": "No Document is required"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/supply-of-textbook",
+        "application_url": "https://ddd.gov.in/directorate-of-education/",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "s30s",
+    "name": "\"SUPER 30\" Scheme",
+    "description": "\"Super 30\" was launched by the Directorate of Secondary Education, Tripura. The scheme aims to provide free coaching for JEE/ NEET to the students who are appearing in the class 10th Board Final Exam and want to pursue Science Stream in Class 11th & 12th with the aspiration to crack JEE/NEET.",
+    "benefits": "The scheme covers the coaching fees (capped at ₹1,00,000/-) & the accommodation fees of ₹1,40,000/- per annum (with 5% extra in 2nd year), for attaining a two-year coaching programme for JEE/ NEET at a nationally reputed Coaching Institution outside Tripura.",
+    "category": {
+      "id": "education",
+      "name": "Education & Scholarships"
+    },
+    "level": "state",
+    "state": "Tripura",
+    "department": "Education Department (School)",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] Registration Process:Step 1: Applicant should visit the official website, and click on “Have An Account”. Step 2: Click on “New Account”. Provide your phone number and fill in the captcha code in the designated field. An OTP will be generated and sent to the registered phone number. Step 3: Enter the OTP into the application to verify your phone number. Step 4: Once your phone number is verified, you'll be prompted to create a password for your account. Choose a strong and secure password. Application Process: Step 1: Log in to the application using your registered phone number and the newly created password. Step 2…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Tripura"
+      },
+      {
+        "field": "income",
+        "operator": "lte",
+        "value": 100000
+      },
+      {
+        "field": "social_category",
+        "operator": "in",
+        "value": [
+          "sc",
+          "st"
+        ]
+      }
+    ],
+    "documents": [
+      {
+        "name": "Original Income Certificate issued by the Sub-Divisional Magistrate (SDM)/ Deputy Commissioner of Magistrate (DCM)."
+      },
+      {
+        "name": "Online generated Selection Test Admit Card."
+      },
+      {
+        "name": "Class X Board final mark sheet (60% and above marks applicable) including production of original marksheets."
+      },
+      {
+        "name": "SC/ ST/ PH Certificate (if any)."
+      },
+      {
+        "name": "Permanent Resident Tripura Certificate (PRTC)."
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/s30s",
+        "application_url": "https://schooleducation.tripura.gov.in/sites/default/files/S%2030%20Notification%20%281%29.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "25-ciss",
+    "name": "25% Capital Investment Subsidy Scheme",
+    "description": "The Union Territory of Lakshadweep has implemented the scheme “25% Capital Investment Subsidy” to provide financial assistance to local entrepreneurs for promoting Micro and small Enterprises in Lakshadweep.",
+    "benefits": "1. Under the scheme, financial assistance of 25 % of the total cost of the Enterprise inclusive of land, machinery, and construction limited to the maximum amount of ₹6.25 lakhs will be provided to the eligible entrepreneurs.",
+    "category": {
+      "id": "business",
+      "name": "Entrepreneurship"
+    },
+    "level": "state",
+    "state": "Lakshadweep",
+    "department": "Industries Department, Lakshadweep",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Offline] Step 01: The Scheme will be advertised/ published through the Panchayat Raj Institution and Lakshadweep website every year to attract more Entrepreneurs. Step 02: Newly established Entrepreneurs shall submit their application form as per the guidelines issued by the Department of Industries to the concerned DCs/SDOs of respective islands along with all the supporting documents. Step 03: The duly constituted Island level Committee under the Chairmanship of DCs/SDOs shall verify the claims submitted by the Entrepreneur and also physically inspect the Units. The same may be forwarded to the Director, Industries in the…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Lakshadweep"
+      },
+      {
+        "field": "age",
+        "operator": "gte",
+        "value": 18
+      }
+    ],
+    "documents": [
+      {
+        "name": "Photocopy of the Aadhaar Card"
+      },
+      {
+        "name": "Caste certificate"
+      },
+      {
+        "name": "Bank account details"
+      },
+      {
+        "name": "Certificate of physically handicapped, if applicable"
+      },
+      {
+        "name": "A certified copy of the Age of Entrepreneurs issued by the Competent Authority is required to be produced with a subsidy claim."
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/25-ciss",
+        "application_url": "https://cdn.s3waas.gov.in/s358238e9ae2dd305d79c2ebc8c1883422/uploads/2019/08/2019082183.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "da-60ada",
+    "name": "60% and above Disability Allowances",
+    "description": "\"60% and Disability Allowance\" is a pension scheme by the Directorate of Social Welfare and Social Education, Govt of Tripura. The scheme aims to provide financial assistance in the form of a monthly pension of ₹2,000/- to differently-abled persons with a disability of 60% and above.",
+    "benefits": "Pension of ₹2,000/- per month.",
+    "category": {
+      "id": "disability",
+      "name": "Disability Assistance"
+    },
+    "level": "state",
+    "state": "Tripura",
+    "department": "Directorate Of Social Welfare & Social Education",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Offline] The applications would be invited from the eligible candidates by giving wide publicity through print media and electronic media. Step 1: The interested applicant should visit (during office hours) the Office of the Child Development Project Officer (CDPO) of the concerned area and request a hard copy of the prescribed format of the application form from the staff exclusively entrusted to issue and collect filled-in applications. OR The interested applicant should take print of the prescribed format of the application form. Step 2: In the application form, fill in all the mandatory fields, paste the passport-sized…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Tripura"
+      },
+      {
+        "field": "age",
+        "operator": "gte",
+        "value": 10
+      },
+      {
+        "field": "income",
+        "operator": "lte",
+        "value": 100000
+      },
+      {
+        "field": "disability",
+        "operator": "eq",
+        "value": true
+      }
+    ],
+    "documents": [
+      {
+        "name": "Aadhaar Card."
+      },
+      {
+        "name": "Income Certificate, issued by the local DCM/SDM (not applicable for BPL Family)."
+      },
+      {
+        "name": "Passport-size Photograph."
+      },
+      {
+        "name": "Bank Passbook."
+      },
+      {
+        "name": "Ration Card."
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/da-60ada",
+        "application_url": "https://socialwelfare.tripura.gov.in/sites/default/files/Citizen%20Charter.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "apchapbandocwwb",
+    "name": "Advance For Purchase Or Construction Of House (APB&OCWWB)",
+    "description": "The scheme “Advance for Purchase or Construction of House” was started by the Department of Labour and Employment, Govt. of Arunachal Pradesh for the registered workers of Arunachal Pradesh Building & Other Construction Workers Welfare Board (APB&OCWWB).",
+    "benefits": "1. Under this scheme, cash assistance of ₹1.00 lakh is to be given to the registered workers.",
+    "category": {
+      "id": "housing",
+      "name": "Housing"
+    },
+    "level": "state",
+    "state": "Arunachal Pradesh",
+    "department": "Labour and Employment Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Offline] Step 01: For taking benefit of this scheme, the applicant needs to contact Registering Officers, APB&OCWWB of the respective District. Step 02: Application in the prescribed format may be received from the concerned office. Step 03: The applicant needs to fill the application form completely and attach all the relevant documents. Thereafter, the applicant may submit the application form to the concerned office. Step 04: After successful verification, the applicant can avail the benefit of the scheme.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Arunachal Pradesh"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Identity proof i.e. Aadhaar Card, Voter ID card, etc."
+      },
+      {
+        "name": "Xerox copy of the registration card of the worker"
+      },
+      {
+        "name": "Building plan for construction and agreement copy for outright purchase of the house"
+      },
+      {
+        "name": "Salary/wage statement"
+      },
+      {
+        "name": "Deed of the agreement/ affidavit"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/apchapbandocwwb",
+        "application_url": "https://tawang.nic.in/labour-welfare-board/",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "aass",
+    "name": "Agriculture Academic Studies Scheme",
+    "description": "The objective of the Scheme is to sponsor students for undergoing 4 years of Graduate/degree courses in Agriculture/Horticulture against State quota seats in different Agriculture Universities in the country.",
+    "benefits": "Pattern of Assistance: - Sponsorship of seats, book grants, and scholarships. Type of Assistance and Entitlement (If any): - Monthly stipend @ ₹1,200/-. - Book grant @₹1,200/- per academic year.",
+    "category": {
+      "id": "education",
+      "name": "Education & Scholarships"
+    },
+    "level": "state",
+    "state": "Meghalaya",
+    "department": "Agriculture Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] Application Process:Students can apply online from the Department website https://www.megagriculture.gov.in Or https://megedistrict.gov.in Mode of Selection of Beneficiary(s):Selection is based on merit- ICAR AIEEA and other conditions of eligibility criteria and on the State Reservation Policy. Whom to Contact:Applicants are advised to follow the advertisements which usually appear during May-June in major newspapers of the State/visit the Department website https://www.megagriculture.gov.in Or https://megedistrict.gov.in.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Meghalaya"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Admit Cards — X, XII"
+      },
+      {
+        "name": "Mark Sheets — X, XII"
+      },
+      {
+        "name": "Birth Certificate"
+      },
+      {
+        "name": "Caste Certificate in respect of SC, ST and OBC"
+      },
+      {
+        "name": "All candidates are required to submit the Permanent Residential Certificate (PRC) issued by the Competent Authority"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/aass",
+        "application_url": "https://megagriculture.gov.in/PUBLIC/schemes_ShowSchemesA.aspx?schid=63",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "aems",
+    "name": "Agriculture Engineering (Mechanical) Scheme",
+    "description": "The objective of the scheme is to provide agricultural machinery such as power tillers/ bulldozers/ tractors etc. on hiring at subsidised rate.",
+    "benefits": "Pattern of Assistance: - Providing a 60% subsidy for the purchase of improved farm machinery and equipment (Proposed for Power Tiller and Diesel Water Pumpset). Type of Assistance and Entitlement (If any): - Subsidy for hiring of farm machinery and equipment.",
+    "category": {
+      "id": "agriculture",
+      "name": "Agriculture"
+    },
+    "level": "state",
+    "state": "Meghalaya",
+    "department": "Agriculture Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Offline] Application Process:Step 01: The eligible bonafide farmer can apply/write an application on plain paper. Step 02: Along with the application, attach copies of all the mandatory documents (self-attest, if required). Step 03: Submit the duly filled and signed application along with the relevant documents at the nearest office of the Agriculture Development Officer of a CD Block/Agriculture Circle. Mode of Selection of Beneficiary(s):The bonafide farmers shall be selected on a first come first serve basis. Whom to Contact:District Agriculture Officers of the concerned districts. Sub-divisional Officers of the concerned…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Meghalaya"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Passport-size photograph"
+      },
+      {
+        "name": "Identity Proof"
+      },
+      {
+        "name": "Bank account details"
+      },
+      {
+        "name": "Documents proof of being a farmer"
+      },
+      {
+        "name": "Any other document as required"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/aems",
+        "application_url": "https://megagriculture.gov.in/PUBLIC/schemes_ShowSchemesA.aspx?schid=58",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "acbbhses",
+    "name": "Andaman & Nicobar Bed & Breakfast / Home Stay Establishment Scheme",
+    "description": "The Directorate of Tourism, Andaman & Nicobar Administration is implementing ‘Andaman & Nicobar Bed & Breakfast/Homestay Scheme’ all over the Island based on the approved guidelines of the Ministry of Tourism, Govt. of India under the scheme “Incredible India Bed & Breakfast/Homestay Establishment”.",
+    "benefits": "1. The scheme will be on a bed-and-breakfast basis, and charges will have to be levied accordingly. The type of breakfast to be offered will have to be specified, the charges will have to be displayed, and the visitors will have to be informed in advance to avoid unnecessary disputes. 1. Once an establishment applies for classification or reclassification, it will have to be ready at all times for inspection by the Classification Committee. No requests for deferment of inspection will be…",
+    "category": {
+      "id": "finance",
+      "name": "Financial Inclusion"
+    },
+    "level": "state",
+    "state": "Andaman and Nicobar Islands",
+    "department": "Andaman & Nicobar Tourism",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] Application FormFill out the prescribed application form (Annexure I), facilities checklist (Annexure II), and undertaking (Annexure III) page no. 4 onwards Attach Documents: Include supporting documents such as:Proof of ownership or lease ID proof of applicant Photographs of rooms, kitchen, entry area No Objection Certificate (if applicable) Fee Payment: Pay the applicable registration/classification fee and attach the payment receipt. Submit To:The Director (Tourism) Directorate of Tourism, Andaman & Nicobar Administration, Port Blair Inspection: Premises will be physically inspected by the classification committee…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Andaman and Nicobar Islands"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Utilize the prescribed application form available within the official notification document (page no. 4 onwards)Annexure I: Application Form."
+      },
+      {
+        "name": "Annexure II: Facilities Checklist."
+      },
+      {
+        "name": "Annexure III: Undertaking by the owner/promoter ."
+      },
+      {
+        "name": "The application form captures essential details such as:Name and category of the B&B/Homestay."
+      },
+      {
+        "name": "Promoter/owner names and addresses."
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/acbbhses",
+        "application_url": "https://www.andamantourism.gov.in/admin-pannel/docfile/23-Bed%20and%20Breakfast%20Notification.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "anishi",
+    "name": "Andaman & Nicobar Islands Scheme for Health Insurance",
+    "description": "The Health Insurance (ANISHI) shall provide cashless treatment upto Rupees 5 Lakhs per patients per illness which include indoor and outdoor treatments.",
+    "benefits": "1. The Health Insurance (ANISHI) shall provide cashless treatment upto ₹5 Lakhs per patients per illness which include indoor and outdoor treatments. 1. Free travel expenses for patients with one attendant shall be reimbursed (Bunk class fare). 1. Critically ill patients, if referred under the scheme to travel by flight, will be entitled to reimbursement of the air ticket for the patient and one attendant. 1. In the very rare case of a beneficiary falling sick during a personal visit to the…",
+    "category": {
+      "id": "health",
+      "name": "Healthcare"
+    },
+    "level": "state",
+    "state": "Andaman and Nicobar Islands",
+    "department": "Health Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Offline] Step 01: The eligible person(s)/patient can avail of the cashless benefit in any empanelled hospital notified by the Administration from time to time ‘by completing the codal formalities at Nodal Cell (ANISHI)’. Step 02: The patient is to be referred by the concerned specialist of GB Pant Hospital, Port Blair thereafter, he/she has to approach the Nodal Cell (ANISHI) located at the DHS Office for the cashless benefit of the scheme. Step 03: The state Nodal Cell processes the case within 02 days and after obtaining approval of the Chairman ANISHI, orders are issued to the empanelled hospital to provide cashless benefit to…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Andaman and Nicobar Islands"
+      }
+    ],
+    "documents": [
+      {
+        "name": "BPL Patient:Islander Card/Voter ID Card"
+      },
+      {
+        "name": "BPL Ration Card"
+      },
+      {
+        "name": "Pensioners:Pension Payment Order"
+      },
+      {
+        "name": "Ration Card"
+      },
+      {
+        "name": "Islander Card/Voter ID Card"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/anishi",
+        "application_url": "https://dhs.andaman.gov.in/DHSForms/Health%20Insurance.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "apds",
+    "name": "Arun Pig Development Scheme",
+    "description": "The scheme “Arun Pig Development Scheme” was launched by the Department of Animal Husbandry, Veterinary & Dairy Development, Government of Arunachal Pradesh in the financial year 2019-20 with a focus on pig rearing.",
+    "benefits": "4750 farmers will be given piggery subsidy (25% beneficiary contribution and 75% government contribution). Piglets will be procured by the District Administration and handed over to the farmers after ensuring that a suitable sty was constructed by the selected farmer. The sty should accommodate 5 piglets with a scope to accommodate a further 15 nos. 5 pig entrepreneurs will be selected per district and each will be given an assistance of 15 piglets per unit @₹1.5 Lakh (govt. share)",
+    "category": {
+      "id": "agriculture",
+      "name": "Agriculture"
+    },
+    "level": "state",
+    "state": "Arunachal Pradesh",
+    "department": "Animal husbandry, Veterinary and Dairy Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Offline] Step 01: The applicant may contact nearest District Animal Husbandry and Veterinary Officer (DAHVO). Step 02: Applications in prescribed format are received from concerned Animal Husbandry and Veterinary Office. Step 03: The applicant must ensure that the filled information should be correct before submitting the application form to concerned department.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Arunachal Pradesh"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Identity proof i.e. Aadhaar Card, Voter ID card, etc."
+      },
+      {
+        "name": "Below Poverty Line (BPL) Card"
+      },
+      {
+        "name": "Application form and farmer details in the prescribed format"
+      },
+      {
+        "name": "Applicant’s residence proof"
+      },
+      {
+        "name": "Passport size photo"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/apds",
+        "application_url": "https://ahvdd.arunachal.gov.in/nlm_sch.html",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "afpoaa",
+    "name": "Assistance For Purchase of Aids/Appliances",
+    "description": "The \"Assistance for Purchase of Aids/Appliances\" scheme is to provide support to individuals with disabilities by facilitating access to assistive devices and appliances.",
+    "benefits": "100% cost on purchase of artificial limbs/ aids/ appliances subject to a maximum of ₹40,000/-",
+    "category": {
+      "id": "disability",
+      "name": "Disability Assistance"
+    },
+    "level": "state",
+    "state": "Chandigarh",
+    "department": "Social Welfare, Women & Child Development",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] RegistrationStep-1: Applicant have to visit the \"ServicesPlus\" website. Step-2: Click on \"Register\" on the homepage. Step-3: Fill out the registration form with your - Full Name - Email id - Mobile number - Password - Select State - Enter Captcha Step-4: Review the details to ensure accuracy, and then submit registration. Step-5: After successful registration, you may receive a confirmation message on the website or via email, confirming that your registration was successful. ApplyStep-1: Applicant have to visit the \"ServicesPlus\" website and login Step-2: Apply for Services. Step-3: Select the services/Scheme name…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Chandigarh"
+      },
+      {
+        "field": "income",
+        "operator": "lte",
+        "value": 150000
+      },
+      {
+        "field": "disability",
+        "operator": "eq",
+        "value": true
+      }
+    ],
+    "documents": [
+      {
+        "name": "Required Documents:- (Self-Attested Photocopy)"
+      },
+      {
+        "name": "Two passport-size photographs."
+      },
+      {
+        "name": "Residence Proof for the last three years duly attested (Voter Identity Card, Ration Card, Electricity Bill)"
+      },
+      {
+        "name": "Copy of Disability Certificate/Identity Card with 40% Disability."
+      },
+      {
+        "name": "Affidavit regarding income as per specimen enclosed with the application form."
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/afpoaa",
+        "application_url": "https://serviceonline.gov.in/loginWindow.do",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "bmfe",
+    "name": "Breed Multiplication Farm Entrepreneurship",
+    "description": "At present entrepreneurs/farmers interested in taking up dairy programmes are facing difficulties in sourcing disease-free high-yielding heifers or cows and farmers are dependent on either middlemen or other farmers maintaining dairy animals for sourcing their requirement of dairy animals.",
+    "benefits": "Construction of cattle sheds. Procurement of elite bull. Purchase of relevant equipment, mothers etc. Establish breed multiplication farms and produce elite heifers using sex-sorted semen or IVF technology. Maximum Subsidy will not exceed Rs 2.00 Cr. Indicative cost of the model project for the establishment of Breed Multiplication Farm S NoParticularsTotal Cost (Rs in lakh)1Purchase of cows in first lactation/ 2nd lactation2002Construction of cow sheds 10 sq. meter per cow (sheds to house 200…",
+    "category": {
+      "id": "agriculture",
+      "name": "Agriculture"
+    },
+    "level": "state",
+    "state": "Mizoram",
+    "department": "Animal Husbandry and Veterinary Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] Apply on http://tenders.nddb.coop/sitepages/tenders.aspx Screening of EOL by NDDB. Identified applicant to submit DPR, EMD and tie up for 50% loan. Screening of DPR, Field verification and presentation by applicant. Final selection of applicant and recommendation to bank/financial institution for the loan. Proposal with sanctioned bank loan approved by DAHD. Release of 50% subsidy after the release of 1st tranche of the loan. 25% subsidy after all infra is in place along with induction of animals. 25% of subsidy after 10% of calves are born.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Mizoram"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Copy of Certificate of Incorporation and Partnership Deed, if any."
+      },
+      {
+        "name": "For individuals, a copy of their Aadhar card along with a Bank statement."
+      },
+      {
+        "name": "Proof of their activity: Certificate of experience in breeding and rearing of dairy animals from the local Govt. Veterinarian."
+      },
+      {
+        "name": "copy of ownership document/lease deed."
+      },
+      {
+        "name": "Commitment letter from the supplier of feed and fodder."
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/bmfe",
+        "application_url": "https://ahvety.mizoram.gov.in/uploads/attachments/2e2033ccb4f81a68125d2531528b92a7/breed-multiplication-farm-entrepreneurship-scheme-english.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "cia",
+    "name": "Cash Incentive Award to Bonafede Meritorious Sportspersons",
+    "description": "The Government of Sikkim has been providing Cash Incentive Awards to Meritorious Sports persons of Sikkim who have won Gold, Silver, Bronze in the respective sports disciplines at the Zonal Level competitions and above, and have represented Sikkim in international competitions as National team(s).",
+    "benefits": "1. Recognition and motivation 2. Financial Support 3. Equal Opportunities/ Gender equality across all age group 4. Promotion of Sports culture 5. Holistic development of individual <br <br",
+    "category": {
+      "id": "finance",
+      "name": "Financial Inclusion"
+    },
+    "level": "state",
+    "state": "Sikkim",
+    "department": "Sports & Youth Affairs Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Offline] 1. Invites application through State Sports Associations in format 2. Screening by the Department Committee 3. Approval of the Government 4. Preparation of cash Award for eligible sports persons in terms of Government Notification 5. Disbursement of Cash Awards in any occasion e.g. National Sports Day, State Government functions etc.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Sikkim"
+      }
+    ],
+    "documents": [
+      {
+        "name": "KYC identity & current residential address proof"
+      },
+      {
+        "name": "Active bank / Post Office account details & nominee declaration"
+      },
+      {
+        "name": "Passport-size photograph & mobile number for SMS alerts"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/cia",
+        "application_url": "https://www.myscheme.gov.in/schemes/cia",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "cmcsrs",
+    "name": "Chief Minister’s College Students Rehabilitation Scheme (CMCSRS)",
+    "description": "CMCSRS aims at providing the required educational facilities to the displaced and affected undergraduate students because of the prevailing social unrest in the state. This scheme is initiated to enable such students to continue with their education without interruption.",
+    "benefits": "Component 1: Directly Affected Students 1. Transfer to a new college (as per request). 1. Free admission for 2023-24 (Admission amount ranging from ₹5,000 to ₹9,000 as per the stream/subjects offered). 1. One-time rehabilitation grant of ₹10,000/- (₹5,000/- as book/stationery grant and ₹2,000/- for uniform and ₹3,000 for miscellaneous expenditure) 1. Free Smart Phones under CMCMESS. 1. Provision for free sanitary pads and sports equipment under UHEHFS (for girl students) <br Component 2…",
+    "category": {
+      "id": "education",
+      "name": "Education & Scholarships"
+    },
+    "level": "state",
+    "state": "Manipur",
+    "department": "University and Higher Education Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] Interested candidates may apply online in a given portal/link to be notified later. [Offline] In case of unavailability of the Internet, arrangements will be made for the submission of applications through the Deputy Commissioners of the districts.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Manipur"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Passport Size Photograph"
+      },
+      {
+        "name": "Aadhaar Card"
+      },
+      {
+        "name": "College Identity Card"
+      },
+      {
+        "name": "Bank Details"
+      },
+      {
+        "name": "Certificate Issued by Sub-Divisional Officer (SDO) / Sub-Divisional Commissioner (SDC)"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/cmcsrs",
+        "application_url": "https://highereducationmanipur.gov.in/wp-content/uploads/2023/07/CMCSRS2023-Flyer.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "cmcalss",
+    "name": "Chief Minister's COVID-19 Affected Livelihood Support Scheme",
+    "description": "The guidelines of the \"Chief Minister's COVID-19 Affected Livelihood Support Scheme\" were approved by the Dept. of Social Welfare, Govt. of Manipur. The COVID-19 Pandemic and the resulting economic dislocations have severely affected the livelihood of a large percentage of the population.",
+    "benefits": "Direct Cash Transfer of ₹ 5,000/- in 2 (two) equal installments (₹ 2,500/- per installment) to every identified family.",
+    "category": {
+      "id": "finance",
+      "name": "Financial Inclusion"
+    },
+    "level": "state",
+    "state": "Manipur",
+    "department": "Family Welfare Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Offline] Step 1: The application form can be downloaded from the Department’s website www.socialwelfare.nic.in or collected from the District Social Welfare Offices, Office of CDPOs. The application forms are also available during MeeyamgiNumit at Chief Minister’s Darbar Hall. Step 2: Fill in the mandatory fields of the Application Form, and attach the supporting (self-attested) documents and the passport-sized photograph. Step 3: Submit the form to the Office of the District Social Welfare Officer concerned. Step 4: The first level of verification will be done by the field official/ staff deputed for the particular area. The…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Manipur"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Bank Account Details"
+      },
+      {
+        "name": "Aadhaar Card"
+      },
+      {
+        "name": "In the case of Street Vendors/Women Vendors: Street Vendor card/list of Municipalities or District Councils"
+      },
+      {
+        "name": "In the case of public Transport Drivers (Autorickshaw, Cycle Rickshaw, Tata Magic, Winger, Bus): Permit for public transport issued by Transport Dept./Municipalities/District Councils"
+      },
+      {
+        "name": "In the case of School Van Driver: School Van Permit/Certificate issued by the Transport Department / School Authority concerned"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/cmcalss",
+        "application_url": "https://socialwelfare.mn.gov.in/media/filer_public/51/fd/51fda9bf-5542-4796-ad45-0bcfa0bb6bda/application_form_-_10__final-cmcalss__1-merged.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "cmhisn",
+    "name": "Chief Minister’s Health Insurance Scheme - Nagaland",
+    "description": "Launched on 16th October 2022, the scheme \"Chief Minister Health Insurance Scheme (CMHIS)\" is a Public Health Insurance Scheme by the Health and Family Welfare Department, Government of Nagaland. This scheme provides cashless treatment up to ₹20 lakhs for employees and pensioners and ₹5 lakhs.",
+    "benefits": "All beneficiaries of the scheme are entitled to free and cashless hospitalization care for various ailments including pre-existing conditions/diseases, which can be availed from any empanelled hospital across the country. The treatment will include both surgical and medical procedures and limited day-care packages. However, OPD services and standalone diagnostics investigations will not be covered. 1. CMHIS (GEN) beneficiaries will be entitled to more than 1950 medical and surgical packages…",
+    "category": {
+      "id": "health",
+      "name": "Healthcare"
+    },
+    "level": "state",
+    "state": "Nagaland",
+    "department": "Health and Family Welfare Department, Nagaland",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] Step 1: Visit the Official Website of the Chief Minister’s Health Insurance Scheme (CMHIS) Nagaland. Step 2: Click on the Register. Read out the Registration instructions carefully. Step 3: Fill in the application form with all the required details, including personal details, family details, income details, and medical history. Step 4: Submit the completed application form along with the necessary documents to the nearest Common Service Center (CSC) in your area or the empanelled hospital. Step 5: The CSC or the empanelled hospital will verify the application form and documents and upload the details to the online…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Nagaland"
+      }
+    ],
+    "documents": [
+      {
+        "name": "List of the required documents"
+      },
+      {
+        "name": "Mandatory KYC Document Required for CMHIS (GEN) category:"
+      },
+      {
+        "name": "(a): For General Population :"
+      },
+      {
+        "name": "Valid Mobile Phone number."
+      },
+      {
+        "name": "Indigenous Inhabitant Certificate (IIC) or Permanent Residential Certificate (PRC) issued by the competent authority of the respective district Administration after 2016."
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/cmhisn",
+        "application_url": "https://cmhis.nagaland.gov.in/",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "cmmfi",
+    "name": "Chief Minister's Micro Finance Initiative",
+    "description": "The scheme aims to promote access to credit for economic activities undertaken by individual farmers, entrepreneurs, Self-Help Groups (SHGs), and Farmer Producer Organizations (FPOs) in the state of Nagaland.",
+    "benefits": "Funding Pattern and Subsidy Support Financing through Banks • All banks in the State of Nagaland will be eligible as lending institutions in the Scheme. • All participating banks must develop product codes for the Scheme. • The quantum of loan, subsidy, and borrower's margin will be as follows: Sl. No. Particulars Share in Project Cost 1BeneficiaryMinimum 10%2Bank FinanceMaximum 60%3Back-ended Subsidy from Government of NagalandFixed at 30% - In addition to the above, the State Government will…",
+    "category": {
+      "id": "finance",
+      "name": "Financial Inclusion"
+    },
+    "level": "state",
+    "state": "Nagaland",
+    "department": "Finance Department, Nagaland",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] Step 1: Eligible applicants must apply online through the Credit Portal of Nagaland. Step 2: On the homepage, click on the ‘Register’ button. Select the type of beneficiary, enter the legal name, and set a password. Register here Step 3: After successful registration, log in using the registered email or mobile number along with the password. Login here Step 4: Fill out the application form, upload all mandatory documents, and submit the form.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Nagaland"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Detailed Project Report"
+      },
+      {
+        "name": "Proof of Address"
+      },
+      {
+        "name": "Aadhaar Card"
+      },
+      {
+        "name": "PAN Card (PAN can be procured post application and can be submitted later)"
+      },
+      {
+        "name": "3 Passport size photos (SHGs & FPOs have to submit 3 passport size photos of any two of the following:- 1. Treasurer 2. Chairman 3. Secretary)"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/cmmfi",
+        "application_url": "https://credit.nagaland.gov.in/docs/CMMFI_2.0_booklet_compressed.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "cmses",
+    "name": "Chief Minister's Self Employment Scheme",
+    "description": "The \"Chief Minister's Self Employment Scheme\" was launched by the Department of Personnel, and Reforms, Training, Public Grievances, Government of Sikkim. The scheme aims to provide loan to unemployed youth who belong below the poverty line.",
+    "benefits": "- Loans up to ₹3,00,000/- per individual. - Loans are interest-free for 2 years, followed by a 6% simple interest rate. <br Note: In case of the death of a loan recipient, the co-applicant shall be liable for a refund of the outstanding loan. The co-applicant is liable for a refund of only the principal amount to be paid within a period not exceeding one year. <br",
+    "category": {
+      "id": "employment",
+      "name": "Employment"
+    },
+    "level": "state",
+    "state": "Sikkim",
+    "department": "Department Of Personnel, Administrative Reforms, Training & Public Grievances",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Offline] Step 1: The interested applicant should visit (during office hours) the Sikkim Industrial Development & Investment Corporation and request a hard copy of the prescribed format of the application form from the staff exclusively entrusted to issue and collect filled-in applications. Step 2: In the application form, fill in all the mandatory fields, and attach copies of all the mandatory documents (self-attest, if required). Step 3: Submit the duly filled and signed application form along with the documents to the Sikkim Industrial Development & Investment Corporation. Step 4: Request a receipt or acknowledgment from the…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Sikkim"
+      },
+      {
+        "field": "age",
+        "operator": "gte",
+        "value": 22
+      },
+      {
+        "field": "age",
+        "operator": "lte",
+        "value": 35
+      },
+      {
+        "field": "income",
+        "operator": "lte",
+        "value": 250000
+      }
+    ],
+    "documents": [
+      {
+        "name": "Income Certificate (certified by the District Collector)."
+      },
+      {
+        "name": "Affidavit of unemployment and no outstanding dues."
+      },
+      {
+        "name": "Project Feasibility Certification."
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/cmses",
+        "application_url": "https://sidico.in/wp-content/uploads/2021/10/DocScanner-29-Oct-2021-1.26-pm.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "ffes",
+    "name": "Feed And Fodder Entrepreneurship Scheme",
+    "description": "It was launched by Union Government in 2014, and focused on supporting farmers in producing fodder from non-forest wasteland/grassland and cultivating coarse grains",
+    "benefits": "Affordable quality fodder. Increased farmer’s income. The mission now provides for a 50% direct capital subsidy to the beneficiaries under the feed and fodder entrepreneurship program and a 100% subsidy on fodder seed production to identified beneficiaries. Assistance is available for procuring machineries like Bailers, Block making machines, TMR machines/equipment, and Forage Harvesters. Cost which will be assisted for productions of various category of seeds are as under: Breeder Seedup to…",
+    "category": {
+      "id": "agriculture",
+      "name": "Agriculture"
+    },
+    "level": "state",
+    "state": "Mizoram",
+    "department": "Animal Husbandry and Veterinary Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] Fill Application form under https://nlm.udyamimitra.in/ . Screening of application by state Implementing Agency(SIA). Loan sanctioned by lender. Approval of subsidy by DAHD. Recommendation from the state-level executive committee (SLEC). Disbursement and release of subsidy.",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Mizoram"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Supporting documents [Proof of Address, Aadhar card, caste certificate (if applicable)."
+      },
+      {
+        "name": "Proof of land holding (ownership or lease)."
+      },
+      {
+        "name": "Education certificate."
+      },
+      {
+        "name": "Photocopies of the training certificate."
+      },
+      {
+        "name": "Income proof, and bank statement for the last six months."
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/ffes",
+        "application_url": "https://ahvety.mizoram.gov.in/uploads/attachments/d2aa170eea17c223ac1a17f4af194019/feed-and-fodder-entrepreneurship-scheme-english.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "fapsdhacbocwwb",
+    "name": "Financial Assistance for Purchase of Spectacles, Denture, Hearing Aid (CBOCWWB)",
+    "description": "Under this scheme, financial assistance shall be granted to the workers who are registered under the CBOCWWB for the purchase of Spectacles, Denture and Hearing Aid.",
+    "benefits": "Financial Assistance for Purchase of Spectacles, Denture & Hearing Aid: Sr. No Name of article Amount 1Spectacle₹1500/-2Denture₹5000/-3Hearing Aid₹4000/-",
+    "category": {
+      "id": "employment",
+      "name": "Employment"
+    },
+    "level": "state",
+    "state": "Chandigarh",
+    "department": "Labour Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] Registration Process under Chandigarh Building and Other Construction Workers Welfare Board:Step 01: Applicants need to visit the official website of the Labour Department Chandigarh: http://labour.chd.gov.in/ Step 02: On the home page, click on ‘Click Here for Registration’ and a registration page will open. Fill in all the mandatory details and click on the ‘Submit’ button. Step 03: After submitting the details, an OTP is sent to the registered email-id and mobile number, enter the OTP and then submit. Note down your ‘User ID’ and ‘Password’ for future correspondence. Step 04: After registering yourself successfully…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Chandigarh"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Documents required for Registration under CBOCW:Passport size photograph"
+      },
+      {
+        "name": "Filled-in/signed form of CBOCW Board"
+      },
+      {
+        "name": "A copy of Aadhaar Card of the applicant"
+      },
+      {
+        "name": "BOCW Card, if any"
+      },
+      {
+        "name": "Copy of Aadhaar Card of nominee"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/fapsdhacbocwwb",
+        "application_url": "https://serviceonline.gov.in/serviceLinkHome.html?serviceToken=H2qU46F5a8&newLink=N&%3Ccsrf:token%20uri=%27serviceLinkHome.html%27/%3E",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "issspwd",
+    "name": "Integrated Social Security Scheme: Pension for Women in Distress",
+    "description": "The scheme is implemented by the Social and Tribal Welfare Department, Administration of Union Territory of Ladakh. Under this scheme, a financial assistance of ₹1,000/- per month is provided as a pension to destitute widows, divorced, or deserted women with no source of income.",
+    "benefits": "Amount of financial assistance/pension: ₹1,000/- per month per beneficiary",
+    "category": {
+      "id": "women",
+      "name": "Women & Child Welfare"
+    },
+    "level": "state",
+    "state": "Ladakh",
+    "department": "Social and Tribal Welfare Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] Registration Process:Step 1: Visit the ‘Ladakh E-Seva Platform’ and navigate to the “Go Live Services” tab on the right side of the screen. Select the ISSS scheme under the 'Social Welfare' section. Step 2: Click on the 'Registration' tab in the right corner of the screen. Step 3: Read the instructions carefully and fill in all the required information accurately. Upload the passport-size scan photo (jpg image) in a clear background of size less than 50 kB. Step 4: Note the User ID and Password after successful registration for future reference. Login to apply for scheme benefits:Step 1: To apply under the scheme, visit…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Ladakh"
+      },
+      {
+        "field": "age",
+        "operator": "gte",
+        "value": 40
+      },
+      {
+        "field": "age",
+        "operator": "lte",
+        "value": 79
+      },
+      {
+        "field": "gender",
+        "operator": "eq",
+        "value": "female"
+      },
+      {
+        "field": "bpl",
+        "operator": "eq",
+        "value": true
+      }
+    ],
+    "documents": [
+      {
+        "name": "Passport-size Photograph"
+      },
+      {
+        "name": "Identity proof i.e. Aadhaar card"
+      },
+      {
+        "name": "Proof of Age"
+      },
+      {
+        "name": "Proof of Income"
+      },
+      {
+        "name": "Proof of Status: Below Poverty Line (BPL) category"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/issspwd",
+        "application_url": "https://cdnbbsr.s3waas.gov.in/s395192c98732387165bf8e396c0f2dad2/uploads/2023/06/2023060595.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "isssppcp",
+    "name": "Integrated Social Security Scheme: Pension to Physically Challenged Persons",
+    "description": "Under this scheme, a monthly pension of ₹1,000/- is provided to poor physically handicapped persons (including those who are blind, deaf, or dumb) with a degree of disability 40% or above and having no source of income.",
+    "benefits": "Amount of pension: ₹1,000/- per month per beneficiary",
+    "category": {
+      "id": "disability",
+      "name": "Disability Assistance"
+    },
+    "level": "state",
+    "state": "Ladakh",
+    "department": "Social and Tribal Welfare Department",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] Registration Process:Step 1: Visit the ‘Ladakh E-Seva Platform’ and navigate to the “Go Live Services” tab on the right side of the screen. Select the ISSS scheme under the 'Social Welfare' section. Step 2: Click on the 'Registration' tab in the right corner of the screen. Step 3: Read the instructions carefully and fill in all the required information accurately. Upload the Passport-size scan photo (jpg image) in a clear background of size less than 50 kB. Step 4: Note the User ID and Password after successful registration for future reference. Login to apply for scheme benefits:Step 1: To apply under the scheme, visit…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Ladakh"
+      },
+      {
+        "field": "age",
+        "operator": "gte",
+        "value": 18
+      },
+      {
+        "field": "age",
+        "operator": "lte",
+        "value": 79
+      },
+      {
+        "field": "bpl",
+        "operator": "eq",
+        "value": true
+      },
+      {
+        "field": "disability",
+        "operator": "eq",
+        "value": true
+      }
+    ],
+    "documents": [
+      {
+        "name": "Passport-size Photograph"
+      },
+      {
+        "name": "Identity proof i.e. Aadhaar card"
+      },
+      {
+        "name": "Proof of Age"
+      },
+      {
+        "name": "Proof of Income"
+      },
+      {
+        "name": "Disability certificate"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/isssppcp",
+        "application_url": "https://cdnbbsr.s3waas.gov.in/s395192c98732387165bf8e396c0f2dad2/uploads/2023/06/2023060595.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
+      }
+    ]
+  },
+  {
+    "id": "lkdss",
+    "name": "Lakshadweep Scholarship Scheme",
+    "description": "The Lakshadweep Scholarship Scheme is a government initiative aimed at providing financial assistance to students from Lakshadweep pursuing higher education.",
+    "benefits": "<br Name of the CoursesScholarship AmountPre-degree courses, Post Matric certificate courses, Post Matric Diploma courses, Degree Courses in Arts, Science, commerce, B.Ed., LLB etc.Rate of monthly scholarship ₹ 1,800/-, Rate of lump sum grant ₹ 1,500/-Post Graduate course in Arts, Science, Commerce, Law etc.Rate of monthly scholarship ₹ 2,100/-, Rate of lump sum grant ₹ 1,800/-MBBS, BDS, Engineering Degree, MBA, BVSC, BSC(Agriculture) etc.Rate of monthly scholarship ₹ 2,100/-, Rate of lump sum…",
+    "category": {
+      "id": "education",
+      "name": "Education & Scholarships"
+    },
+    "level": "state",
+    "state": "Lakshadweep",
+    "department": "Education Department, Lakshadweep",
+    "featured": false,
+    "demo": false,
+    "application_process": "[Online] The applications are invited on the National Scholarship Portal (NSP) (https://scholarships.gov.in/) in the month of April every year. Registration for New Applicant Open the official NSP website and click on New Registration under Applicant Corner. Read the Instruction /Guidelines, provide the under taking by click on Check box and click on Continue. Start the registration by Mobile OTP and get the Registration ID. Submit required document. Registered Applicant Open the official NSP website and click on Fresh Application under Applicant Corner Login with application ID & password. Select the Scholarship. Fill out the…",
+    "rules": [
+      {
+        "field": "state",
+        "operator": "eq",
+        "value": "Lakshadweep"
+      }
+    ],
+    "documents": [
+      {
+        "name": "Domicile Certificate."
+      },
+      {
+        "name": "Income Certificate."
+      },
+      {
+        "name": "Educational Certificate."
+      },
+      {
+        "name": "Caste Certificate."
+      },
+      {
+        "name": "Aadhaar Card."
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.myscheme.gov.in/schemes/lkdss",
+        "application_url": "https://scholarships.gov.in/public/schemeGuidelines/Lakshadweep/Lakshadweep_3024_G.pdf",
+        "verification_status": "myScheme.gov.in · Verify on portal",
+        "last_verified": "2026-07-05"
       }
     ]
   }
 ];
+
+export const FALLBACK_STATS: Stats = {
+  "total": 132,
+  "central": 70,
+  "state": 62,
+  "categories": [
+    {
+      "id": "agriculture",
+      "name": "Agriculture",
+      "count": 18
+    },
+    {
+      "id": "disability",
+      "name": "Disability Assistance",
+      "count": 9
+    },
+    {
+      "id": "education",
+      "name": "Education & Scholarships",
+      "count": 24
+    },
+    {
+      "id": "employment",
+      "name": "Employment",
+      "count": 12
+    },
+    {
+      "id": "business",
+      "name": "Entrepreneurship",
+      "count": 10
+    },
+    {
+      "id": "finance",
+      "name": "Financial Inclusion",
+      "count": 11
+    },
+    {
+      "id": "health",
+      "name": "Healthcare",
+      "count": 11
+    },
+    {
+      "id": "housing",
+      "name": "Housing",
+      "count": 7
+    },
+    {
+      "id": "senior",
+      "name": "Senior Citizens",
+      "count": 5
+    },
+    {
+      "id": "women",
+      "name": "Women & Child Welfare",
+      "count": 25
+    }
+  ],
+  "states": {
+    "Andaman and Nicobar Islands": 2,
+    "Andhra Pradesh": 1,
+    "Arunachal Pradesh": 2,
+    "Assam": 1,
+    "Bihar": 1,
+    "Chandigarh": 2,
+    "Chhattisgarh": 1,
+    "Dadra and Nagar Haveli and Daman and Diu": 2,
+    "Delhi": 1,
+    "Goa": 2,
+    "Gujarat": 1,
+    "Haryana": 1,
+    "Himachal Pradesh": 1,
+    "Jammu and Kashmir": 2,
+    "Jharkhand": 1,
+    "Karnataka": 4,
+    "Kerala": 3,
+    "Ladakh": 2,
+    "Lakshadweep": 2,
+    "Madhya Pradesh": 1,
+    "Maharashtra": 3,
+    "Manipur": 2,
+    "Meghalaya": 2,
+    "Mizoram": 2,
+    "Nagaland": 2,
+    "Odisha": 2,
+    "Puducherry": 1,
+    "Punjab": 1,
+    "Rajasthan": 2,
+    "Sikkim": 2,
+    "Tamil Nadu": 2,
+    "Telangana": 1,
+    "Tripura": 2,
+    "Uttar Pradesh": 2,
+    "Uttarakhand": 1,
+    "West Bengal": 2
+  }
+};
 
 export function toSchemeSummary(detail: Detail): Scheme {
   const { application_process: _ap, rules: _r, documents: _d, sources: _s, ...summary } = detail;

@@ -60,7 +60,7 @@ def evaluate(scheme, profile):
     elif not checks or "missing" in outcomes:
         status = Status.POSSIBLE
         if not checks:
-            checks.append(Check(field="rules", outcome="missing", explanation="No demo criteria are available."))
+            checks.append(Check(field="rules", outcome="missing", explanation="Verify scheme-specific rules directly on the official portal."))
     else:
         status = Status.LIKELY
     return Match(scheme=SchemeSummary.model_validate(scheme), status=status, checks=checks)
@@ -89,9 +89,9 @@ def _relevance_priority(entry, profile):
     return -specificity
 
 
-def rank(schemes, profile):
-    items = [evaluate(scheme, profile) for scheme in schemes]
-    items.sort(key=lambda entry: (
+def rank(schemes, profile, limit: int | None = None):
+    evaluated = [evaluate(scheme, profile) for scheme in schemes]
+    evaluated.sort(key=lambda entry: (
         ORDER[entry.status],
         sum(check.outcome == "fail" for check in entry.checks),
         _relevance_priority(entry, profile),
@@ -100,6 +100,13 @@ def rank(schemes, profile):
         entry.scheme.name.casefold(),
         entry.scheme.id,
     ))
-    counts = Counter(item.status for item in items)
-    categories = Counter(item.scheme.category.name for item in items if item.status != Status.INELIGIBLE)
-    return EligibilityOut(items=items, counts={status: counts[status] for status in Status}, categories=categories)
+    counts = Counter(item.status for item in evaluated)
+    categories = Counter(item.scheme.category.name for item in evaluated if item.status != Status.INELIGIBLE)
+    items = evaluated[:limit] if limit is not None else evaluated
+    return EligibilityOut(
+        items=items,
+        counts={status: counts[status] for status in Status},
+        categories=categories,
+        total_evaluated=len(evaluated),
+        truncated=len(items) < len(evaluated),
+    )

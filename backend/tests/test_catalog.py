@@ -10,7 +10,7 @@ from app.models.catalog import Base, Document, Rule, Scheme, Source
 from app.services.seed import seed
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def db_engine():
     result = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
     Base.metadata.create_all(result)
@@ -31,12 +31,16 @@ def client(db_engine):
     app.dependency_overrides.clear()
 
 
-def matches(client, profile):
-    response = client.post("/api/eligibility/check", json=profile)
+EXPECTED_TOTAL = 4753
+
+
+def matches(client, profile, limit: int = 5000):
+    response = client.post(f"/api/eligibility/check?limit={limit}", json=profile)
     assert response.status_code == 200, response.text
     assert response.headers["cache-control"] == "no-store"
     data = response.json()
-    assert sum(data["counts"].values()) == 108
+    assert sum(data["counts"].values()) == EXPECTED_TOTAL
+    assert data["total_evaluated"] == EXPECTED_TOTAL
     return {item["scheme"]["id"]: item for item in data["items"]}
 
 
@@ -47,18 +51,27 @@ def test_idempotent_seed(db_engine):
         before = snapshot()
         seed(db)
         assert snapshot() == before
-        assert db.scalar(select(func.count()).select_from(Scheme)) == 108
+        assert db.scalar(select(func.count()).select_from(Scheme)) == EXPECTED_TOTAL
 
 
 def test_endpoints(client):
     assert client.get("/api/health").json() == {"status": "ok"}
     assert len(client.get("/api/categories").json()) == 10
     assert len(client.get("/api/states").json()) == 36
+    stats = client.get("/api/stats").json()
+    assert stats["total"] == EXPECTED_TOTAL
+    assert len(stats["categories"]) == 10
+    assert sum(c["count"] for c in stats["categories"]) == EXPECTED_TOTAL
+    assert len(stats["states"]) == 36
     detail = client.get("/api/schemes/pm-kisan").json()
     assert detail["demo"] is False and detail["rules"] and len(detail["documents"]) >= 2
     assert detail["sources"][0]["url"] == "https://pmkisan.gov.in/"
     assert detail["sources"][0]["application_url"] == "https://pmkisan.gov.in/"
     assert client.get("/api/schemes/missing").status_code == 404
+    default_check = client.post("/api/eligibility/check", json={"age": 30}).json()
+    assert len(default_check["items"]) == 150
+    assert default_check["total_evaluated"] == EXPECTED_TOTAL
+    assert default_check["truncated"] is True
     invalid = client.post("/api/eligibility/check", json={"age": -1, "aadhaar": "sensitive"})
     assert invalid.status_code == 422 and len(invalid.json()["issues"]) == 2
     assert "sensitive" not in invalid.text
@@ -67,11 +80,13 @@ def test_endpoints(client):
 def test_search_filters_pagination_and_sort(client):
     params = {"q": "post matric", "category": "education", "state": "Maharashtra", "level": "state"}
     response = client.get("/api/schemes", params=params).json()
-    assert [item["id"] for item in response["items"]] == ["mahadbt"]
-    assert client.get("/api/schemes", params={"q": "%"}).json()["total"] == 0
+    assert any(item["id"] == "mahadbt" for item in response["items"])
+    percent_matches = client.get("/api/schemes", params={"q": "%"}).json()["total"]
+    assert percent_matches < EXPECTED_TOTAL
+    assert client.get("/api/schemes", params={"q": "__no_such_scheme__%"}).json()["total"] == 0
     first = client.get("/api/schemes?page_size=2&sort=name_desc").json()
     second = client.get("/api/schemes?page_size=2&page=2&sort=name_desc").json()
-    assert first["total"] == 108 and len(first["items"]) == 2
+    assert first["total"] == EXPECTED_TOTAL and len(first["items"]) == 2
     hindi_kisan = client.get("/api/schemes", params={"q": "किसान"}).json()
     assert hindi_kisan["total"] >= 5
     assert first["items"][-1]["name"] > second["items"][0]["name"]

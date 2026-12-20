@@ -26,9 +26,13 @@ const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
 export function SchemeMapView({
   categories,
   schemes,
+  totalSchemes,
+  categoryCounts,
 }: {
   categories: Category[];
   schemes: Scheme[];
+  totalSchemes?: number;
+  categoryCounts?: Record<string, number>;
 }) {
   const { t, locale } = useI18n();
   const [selectedCat, setSelectedCat] = useState<string>(
@@ -72,7 +76,7 @@ export function SchemeMapView({
         <div className="bg-pure-white rounded-xl border border-light-outline-variant px-gutter-lg py-gutter-md shadow-sm flex flex-wrap items-center justify-between gap-gutter-md">
           <div className="flex flex-col gap-0.5">
             <span className="font-mono text-mono-sm text-brand-green uppercase tracking-wider">
-              {t.map.eyebrow} · {schemes.length} {t.home.schemesUpper}
+              {t.map.eyebrow} · {(totalSchemes ?? schemes.length).toLocaleString("en-IN")} {t.home.schemesUpper}
             </span>
             <h1 className="font-headline text-headline-md md:text-headline-lg text-forest-green">
               {t.map.title}
@@ -132,7 +136,7 @@ export function SchemeMapView({
                       {t.map.taxonomyTitle}
                     </span>
                     <span className="font-mono text-mono-sm text-[#CEFAEB]">
-                      {categories.length} {t.map.sectorsWord} · {schemes.length} {t.map.activeSchemesWord}
+                      {categories.length} {t.map.sectorsWord} · {(totalSchemes ?? schemes.length).toLocaleString("en-IN")} {t.map.activeSchemesWord}
                     </span>
                   </div>
                 </div>
@@ -179,7 +183,7 @@ export function SchemeMapView({
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 w-full">
                   {categories.map((cat, idx) => {
                     const isSelected = cat.id === activeCategory?.id;
-                    const count = (grouped[cat.id] || []).length;
+                    const count = categoryCounts?.[cat.id] ?? (grouped[cat.id] || []).length;
                     const letter = LETTERS[idx] || String(idx + 1);
                     return (
                       <motion.button

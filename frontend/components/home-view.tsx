@@ -42,11 +42,13 @@ export function HomeView({
   allSchemes = [],
   categories,
   totalSchemes,
+  categoryCounts,
 }: {
   featured: Scheme[];
   allSchemes?: Scheme[];
   categories: Category[];
   totalSchemes: number;
+  categoryCounts?: Record<string, number>;
 }) {
   const { t } = useI18n();
   const catalogSchemes = allSchemes.length > 0 ? allSchemes : featured;
@@ -176,7 +178,11 @@ export function HomeView({
 
           {/* Right Column: Interactive 3D Rotating Category Carousel */}
           <HeroEntrance delay={0.14} className="lg:col-span-6 flex flex-col gap-gutter-md">
-            <HeroCarousel3D categories={categories} schemes={catalogSchemes} />
+            <HeroCarousel3D
+              categories={categories}
+              schemes={catalogSchemes}
+              categoryCounts={categoryCounts}
+            />
 
             {totalSchemes > 0 && (
               <div
@@ -317,7 +323,11 @@ export function HomeView({
           </FadeIn>
 
           {categories.length > 0 && catalogSchemes.length > 0 ? (
-            <HomeCategoryExplorer categories={categories} schemes={catalogSchemes} />
+            <HomeCategoryExplorer
+              categories={categories}
+              schemes={catalogSchemes}
+              categoryCounts={categoryCounts}
+            />
           ) : (
             <EmptyState
               title={t.states.errorTitle}

@@ -206,76 +206,93 @@ export function Dashboard({
           )}
 
           {/* Glanceable 3-Tier Summary Metrics with Animated Radial Score Rings */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-xs">
-            <div className="p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
-              <div className="flex flex-col gap-1">
-                <span className="font-body text-body-sm text-light-on-surface-variant">
-                  {t.results.likelyTitle}
-                </span>
-                <span className="font-headline text-headline-md text-forest-green tabular-nums">
-                  {results.counts.likely}{" "}
-                  {results.counts.likely === 1
-                    ? t.results.schemeWord
-                    : t.results.schemesWord}
-                </span>
-                <span className="inline-flex w-fit items-center px-gutter-sm py-0.5 rounded-full bg-green-container text-on-green-container font-label text-label-sm">
-                  {t.results.likelyBadge}
-                </span>
-              </div>
-              <ScoreRing
-                value={results.counts.likely}
-                total={Math.max(1, results.items.length)}
-                label={`${results.counts.likely}`}
-                color="#237A57"
-              />
-            </div>
+          {(() => {
+            const totalEvaluated =
+              results.total_evaluated ||
+              results.counts.likely +
+                results.counts.possible +
+                results.counts.ineligible;
+            return (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-xs">
+                  <div className="p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+                    <div className="flex flex-col gap-1">
+                      <span className="font-body text-body-sm text-light-on-surface-variant">
+                        {t.results.likelyTitle}
+                      </span>
+                      <span className="font-headline text-headline-md text-forest-green tabular-nums">
+                        {results.counts.likely}{" "}
+                        {results.counts.likely === 1
+                          ? t.results.schemeWord
+                          : t.results.schemesWord}
+                      </span>
+                      <span className="inline-flex w-fit items-center px-gutter-sm py-0.5 rounded-full bg-green-container text-on-green-container font-label text-label-sm">
+                        {t.results.likelyBadge}
+                      </span>
+                    </div>
+                    <ScoreRing
+                      value={results.counts.likely}
+                      total={Math.max(1, totalEvaluated)}
+                      label={`${results.counts.likely}`}
+                      color="#237A57"
+                    />
+                  </div>
 
-            <div className="p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
-              <div className="flex flex-col gap-1">
-                <span className="font-body text-body-sm text-light-on-surface-variant">
-                  {t.results.possibleTitle}
-                </span>
-                <span className="font-headline text-headline-md text-forest-green tabular-nums">
-                  {results.counts.possible}{" "}
-                  {results.counts.possible === 1
-                    ? t.results.schemeWord
-                    : t.results.schemesWord}
-                </span>
-                <span className="inline-flex w-fit items-center px-gutter-sm py-0.5 rounded-full bg-saffron-container text-on-saffron-container font-label text-label-sm">
-                  {t.results.possibleBadge}
-                </span>
-              </div>
-              <ScoreRing
-                value={results.counts.possible}
-                total={Math.max(1, results.items.length)}
-                label={`${results.counts.possible}`}
-                color="#E8B75A"
-              />
-            </div>
+                  <div className="p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+                    <div className="flex flex-col gap-1">
+                      <span className="font-body text-body-sm text-light-on-surface-variant">
+                        {t.results.possibleTitle}
+                      </span>
+                      <span className="font-headline text-headline-md text-forest-green tabular-nums">
+                        {results.counts.possible}{" "}
+                        {results.counts.possible === 1
+                          ? t.results.schemeWord
+                          : t.results.schemesWord}
+                      </span>
+                      <span className="inline-flex w-fit items-center px-gutter-sm py-0.5 rounded-full bg-saffron-container text-on-saffron-container font-label text-label-sm">
+                        {t.results.possibleBadge}
+                      </span>
+                    </div>
+                    <ScoreRing
+                      value={results.counts.possible}
+                      total={Math.max(1, totalEvaluated)}
+                      label={`${results.counts.possible}`}
+                      color="#E8B75A"
+                    />
+                  </div>
 
-            <div className="p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
-              <div className="flex flex-col gap-1">
-                <span className="font-body text-body-sm text-light-on-surface-variant">
-                  {t.results.ineligibleTitle}
-                </span>
-                <span className="font-headline text-headline-md text-forest-green tabular-nums">
-                  {results.counts.ineligible}{" "}
-                  {results.counts.ineligible === 1
-                    ? t.results.schemeWord
-                    : t.results.schemesWord}
-                </span>
-                <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                  {results.items.length} {t.results.totalSuffix}
-                </span>
-              </div>
-              <ScoreRing
-                value={results.counts.ineligible}
-                total={Math.max(1, results.items.length)}
-                label={`${results.counts.ineligible}`}
-                color="#717975"
-              />
-            </div>
-          </div>
+                  <div className="p-gutter-md rounded-xl bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+                    <div className="flex flex-col gap-1">
+                      <span className="font-body text-body-sm text-light-on-surface-variant">
+                        {t.results.ineligibleTitle}
+                      </span>
+                      <span className="font-headline text-headline-md text-forest-green tabular-nums">
+                        {results.counts.ineligible}{" "}
+                        {results.counts.ineligible === 1
+                          ? t.results.schemeWord
+                          : t.results.schemesWord}
+                      </span>
+                      <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                        {totalEvaluated.toLocaleString("en-IN")} {t.results.totalSuffix}
+                      </span>
+                    </div>
+                    <ScoreRing
+                      value={results.counts.ineligible}
+                      total={Math.max(1, totalEvaluated)}
+                      label={`${results.counts.ineligible}`}
+                      color="#717975"
+                    />
+                  </div>
+                </div>
+                {results.truncated && (
+                  <p className="font-body text-body-sm text-light-on-surface-variant">
+                    Showing top {results.items.length} prioritized schemes out of{" "}
+                    {totalEvaluated.toLocaleString("en-IN")} evaluated.
+                  </p>
+                )}
+              </>
+            );
+          })()}
         </div>
       </section>
 

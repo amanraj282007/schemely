@@ -1,10 +1,12 @@
 import csv
 from datetime import date
+import gzip
 import json
 import os
 import re
 from pathlib import Path
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import engine
@@ -232,6 +234,7 @@ CATEGORY_PROCESS = {
     "finance": "Visit your bank branch, Business Correspondent (Bank Mitra), or Post Office with Aadhaar/KYC and nominee details to activate micro-insurance or savings enrolment.",
 }
 DEFAULT_SEED = Path(__file__).resolve().parents[3] / "database" / "seed_data" / "catalog.tsv"
+MYSCHEME_SEED = DEFAULT_SEED.with_name("myscheme_catalog.tsv.gz")
 
 
 def rule_record(expression):
@@ -254,18 +257,21 @@ def replace_changed(scheme, attr, model, records):
         setattr(scheme, attr, [model(**record) for record in records])
 
 
-def seed(db: Session, path: Path = DEFAULT_SEED):
+def seed(db: Session, path: Path = DEFAULT_SEED, extra_path: Path | None = MYSCHEME_SEED):
     for key, (name, _) in CATALOG.items():
         db.merge(Category(id=key, name=name))
     db.flush()
+    existing_ids = set(db.scalars(select(Scheme.id)))
+
     with path.open(encoding="utf-8", newline="") as stream:
         for row in csv.reader(stream, delimiter="|"):
             scheme_id, name, category, department, description, rules, url, *extras = row
             state, featured = (extras + ["", ""])[:2]
-            scheme = db.get(Scheme, scheme_id)
+            scheme = db.get(Scheme, scheme_id) if scheme_id in existing_ids else None
             if scheme is None:
                 scheme = Scheme(id=scheme_id)
                 db.add(scheme)
+                existing_ids.add(scheme_id)
             scheme.name = name
             scheme.category_id = category
             scheme.department = department
@@ -278,17 +284,82 @@ def seed(db: Session, path: Path = DEFAULT_SEED):
             scheme.application_process = SCHEME_PROCESS.get(
                 scheme_id, CATEGORY_PROCESS[category]
             )
-            expressions = ([f"state={state}"] if state else []) + rules.split(";")
+            expressions = ([f"state={state}"] if state else []) + [r for r in rules.split(";") if r.strip()]
             replace_changed(scheme, "rules", Rule, [rule_record(expression) for expression in expressions])
             doc_names = SCHEME_DOCS.get(scheme_id) or CATALOG[category][1]
             replace_changed(scheme, "documents", Document, [{"name": doc} for doc in doc_names])
             replace_changed(scheme, "sources", Source, [{
                 "url": url,
                 "application_url": url,
-                "verification_status": "Official portal reference · Indicative summary (verify on portal)",
+                "verification_status": "Official portal · Indicative summary",
                 "last_verified": LAST_VERIFIED_DATE,
             }])
     db.flush()
+
+    if extra_path is not None and extra_path.exists():
+        batch: list[Scheme] = []
+        with gzip.open(extra_path, "rt", encoding="utf-8", newline="") as stream:
+            for row in csv.reader(stream, delimiter="|"):
+                if not row:
+                    continue
+                (
+                    scheme_id,
+                    name,
+                    category,
+                    department,
+                    description,
+                    benefits,
+                    process,
+                    rules_str,
+                    docs_str,
+                    official_url,
+                    apply_url,
+                    state,
+                    scraped_at,
+                ) = row
+                if scheme_id in existing_ids or category not in CATALOG:
+                    continue
+                existing_ids.add(scheme_id)
+                expressions = ([f"state={state}"] if state else []) + [
+                    r for r in rules_str.split(";") if r.strip()
+                ]
+                doc_list = [d for d in docs_str.split("||") if d.strip()] or CATALOG[category][1]
+                try:
+                    verified_date = date.fromisoformat(scraped_at) if scraped_at else LAST_VERIFIED_DATE
+                except ValueError:
+                    verified_date = LAST_VERIFIED_DATE
+                batch.append(
+                    Scheme(
+                        id=scheme_id,
+                        name=name,
+                        category_id=category,
+                        department=department,
+                        description=description,
+                        benefits=benefits or description,
+                        application_process=process or CATEGORY_PROCESS[category],
+                        state=state or None,
+                        level="state" if state else "central",
+                        featured=False,
+                        demo=False,
+                        rules=[Rule(**rule_record(expr)) for expr in expressions],
+                        documents=[Document(name=doc) for doc in doc_list],
+                        sources=[
+                            Source(
+                                url=official_url,
+                                application_url=apply_url or official_url,
+                                verification_status="myScheme.gov.in · Verify on portal",
+                                last_verified=verified_date,
+                            )
+                        ],
+                    )
+                )
+                if len(batch) >= 500:
+                    db.add_all(batch)
+                    db.flush()
+                    batch.clear()
+        if batch:
+            db.add_all(batch)
+            db.flush()
 
 
 if __name__ == "__main__":

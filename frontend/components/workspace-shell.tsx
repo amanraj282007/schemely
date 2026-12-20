@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
@@ -11,26 +12,55 @@ import {
 import { motion } from "framer-motion";
 import { BrandLogo } from "@/components/brand-logo";
 import { useI18n } from "@/components/i18n-provider";
+import { FALLBACK_STATS } from "@/lib/catalog-fallback";
 import { cn } from "@/lib/utils";
 
-const SIDEBAR_CATEGORIES = [
-  { id: "agriculture", code: "A", count: 14 },
-  { id: "disability", code: "B", count: 6 },
-  { id: "education", code: "C", count: 18 },
-  { id: "employment", code: "D", count: 10 },
-  { id: "business", code: "E", count: 9 },
-  { id: "finance", code: "F", count: 7 },
-  { id: "health", code: "G", count: 9 },
-  { id: "housing", code: "H", count: 6 },
-  { id: "senior", code: "I", count: 5 },
-  { id: "women", code: "J", count: 24 },
+const CATEGORY_CODE_ORDER = [
+  { id: "agriculture", code: "A" },
+  { id: "disability", code: "B" },
+  { id: "education", code: "C" },
+  { id: "employment", code: "D" },
+  { id: "business", code: "E" },
+  { id: "finance", code: "F" },
+  { id: "health", code: "G" },
+  { id: "housing", code: "H" },
+  { id: "senior", code: "I" },
+  { id: "women", code: "J" },
 ];
+
+const INITIAL_COUNTS: Record<string, number> = Object.fromEntries(
+  FALLBACK_STATS.categories.map((c) => [c.id, c.count])
+);
+let cachedLiveCounts: Record<string, number> | null = null;
 
 export function WorkspaceSidebar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { t } = useI18n();
   const activeCat = searchParams.get("category") || "";
+  const [counts, setCounts] = useState<Record<string, number>>(
+    () => cachedLiveCounts || INITIAL_COUNTS
+  );
+
+  useEffect(() => {
+    if (cachedLiveCounts) return;
+    let active = true;
+    fetch("/service/stats")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.categories) return;
+        const next: Record<string, number> = {};
+        for (const c of data.categories) {
+          next[c.id] = c.count;
+        }
+        cachedLiveCounts = next;
+        setCounts(next);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   if (pathname === "/") {
     return null;
@@ -145,9 +175,10 @@ export function WorkspaceSidebar() {
           <span className="px-2 pb-1.5 font-mono text-[10px] tracking-wider text-light-on-surface-variant uppercase">
             {t.workspace.categoriesHeading}
           </span>
-          {SIDEBAR_CATEGORIES.map((cat) => {
+          {CATEGORY_CODE_ORDER.map((cat) => {
             const isSelected =
               pathname.startsWith("/schemes") && activeCat === cat.id;
+            const catCount = counts[cat.id] ?? 0;
             return (
               <Link
                 key={cat.id}
@@ -174,8 +205,8 @@ export function WorkspaceSidebar() {
                     {t.categories[cat.id] || cat.id}
                   </span>
                 </span>
-                <span className="font-mono text-[11px] text-light-on-surface-variant shrink-0">
-                  {cat.count}
+                <span className="font-mono text-[11px] text-light-on-surface-variant shrink-0 tabular-nums">
+                  {catCount}
                 </span>
               </Link>
             );

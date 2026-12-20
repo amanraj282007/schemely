@@ -1,7 +1,9 @@
 import csv
+import gzip
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,7 +11,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from app.api.routes import SEARCH_SYNONYMS
 from app.core.states import STATES
-from app.services.seed import CATALOG, CATEGORY_PROCESS, LAST_VERIFIED_DATE, SCHEME_DOCS, SCHEME_PROCESS, rule_record
+from app.services.seed import CATALOG, CATEGORY_PROCESS, LAST_VERIFIED_DATE, MYSCHEME_SEED, SCHEME_DOCS, SCHEME_PROCESS, rule_record
 
 TSV_PATH = ROOT / "database" / "seed_data" / "catalog.tsv"
 OUT_PATH = ROOT / "frontend" / "lib" / "catalog-fallback.ts"
@@ -18,13 +20,19 @@ categories = [{"id": cid, "name": cname} for cid, (cname, _) in sorted(CATALOG.i
 cat_map = {cid: cname for cid, (cname, _) in CATALOG.items()}
 
 schemes = []
+covered_states: set[str] = set()
+seen_ids: set[str] = set()
+
 with TSV_PATH.open(encoding="utf-8", newline="") as f:
     for row in csv.reader(f, delimiter="|"):
         scheme_id, name, category_id, department, description, rules_str, url, *extras = row
         state, featured = (extras + ["", ""])[:2]
-        expressions = ([f"state={state}"] if state else []) + rules_str.split(";")
+        expressions = ([f"state={state}"] if state else []) + [r for r in rules_str.split(";") if r.strip()]
         rules = [rule_record(expr) for expr in expressions]
         doc_names = SCHEME_DOCS.get(scheme_id) or CATALOG[category_id][1]
+        if state:
+            covered_states.add(state)
+        seen_ids.add(scheme_id)
         schemes.append({
             "id": scheme_id,
             "name": name,
@@ -35,19 +43,67 @@ with TSV_PATH.open(encoding="utf-8", newline="") as f:
             "state": state or None,
             "department": department,
             "featured": featured == "1",
-            "demo": True,
+            "demo": False,
             "application_process": SCHEME_PROCESS.get(scheme_id, CATEGORY_PROCESS[category_id]),
             "rules": rules,
             "documents": [{"name": d} for d in doc_names],
             "sources": [{
                 "url": url,
                 "application_url": url,
-                "verification_status": "Official portal reference · Catalog rule summary",
+                "verification_status": "Official portal · Indicative summary",
                 "last_verified": str(LAST_VERIFIED_DATE),
             }],
         })
 
-ts_content = f'''import type {{ Category, Detail, Match, Page, Results, Scheme, Status }} from "@/lib/api";
+# Add up to 2 real schemes per uncovered State/UT so offline fallback covers all 36 States & UTs concisely
+per_uncovered: Counter[str] = Counter()
+if MYSCHEME_SEED.exists():
+    with gzip.open(MYSCHEME_SEED, "rt", encoding="utf-8", newline="") as f:
+        for row in csv.reader(f, delimiter="|"):
+            if not row:
+                continue
+            slug, name, category_id, dept, desc, benefits, process, rules_str, docs_str, off_url, app_url, state, scraped_at = row
+            if not state or state in covered_states or per_uncovered[state] >= 2 or slug in seen_ids:
+                continue
+            per_uncovered[state] += 1
+            seen_ids.add(slug)
+            expressions = [f"state={state}"] + [r for r in rules_str.split(";") if r.strip()]
+            rules = [rule_record(expr) for expr in expressions]
+            doc_list = [d for d in docs_str.split("||") if d.strip()] or CATALOG[category_id][1]
+            schemes.append({
+                "id": slug,
+                "name": name,
+                "description": desc,
+                "benefits": benefits or desc,
+                "category": {"id": category_id, "name": cat_map[category_id]},
+                "level": "state",
+                "state": state,
+                "department": dept,
+                "featured": False,
+                "demo": False,
+                "application_process": process or CATEGORY_PROCESS[category_id],
+                "rules": rules,
+                "documents": [{"name": d} for d in doc_list],
+                "sources": [{
+                    "url": off_url,
+                    "application_url": app_url or off_url,
+                    "verification_status": "myScheme.gov.in · Verify on portal",
+                    "last_verified": scraped_at or str(LAST_VERIFIED_DATE),
+                }],
+            })
+
+cat_counts = Counter(s["category"]["id"] for s in schemes)
+state_counts = Counter(s["state"] for s in schemes if s["state"])
+central_count = sum(1 for s in schemes if s["level"] == "central")
+fallback_stats = {
+    "total": len(schemes),
+    "central": central_count,
+    "state": len(schemes) - central_count,
+    "categories": [{"id": c["id"], "name": c["name"], "count": cat_counts[c["id"]]} for c in categories],
+    "states": dict(sorted(state_counts.items())),
+}
+
+ts_content = f'''import type {{ Category, Detail, Match, Page, Results, Scheme, Stats, Status }} from "@/lib/api";
 
 export const FALLBACK_CATEGORIES: Category[] = {json.dumps(categories, ensure_ascii=False, indent=2)};
 
@@ -56,6 +112,8 @@ export const FALLBACK_STATES: string[] = {json.dumps(STATES, ensure_ascii=False,
 const FALLBACK_SEARCH_SYNONYMS: Record<string, string[]> = {json.dumps({k: list(v) for k, v in SEARCH_SYNONYMS.items()}, ensure_ascii=False)};
 
 export const FALLBACK_SCHEMES: Detail[] = {json.dumps(schemes, ensure_ascii=False, indent=2)};
+
+export const FALLBACK_STATS: Stats = {json.dumps(fallback_stats, ensure_ascii=False, indent=2)};
 
 export function toSchemeSummary(detail: Detail): Scheme {{
   const {{ application_process: _ap, rules: _r, documents: _d, sources: _s, ...summary }} = detail;
