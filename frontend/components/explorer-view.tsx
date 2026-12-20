@@ -285,7 +285,7 @@ export function ExplorerView({
                 id="explorer-category"
                 name="category"
                 defaultValue={initialParams.category}
-                onChange={submitLiveFilters}
+                onChange={() => submitLiveFilters()}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">
@@ -310,7 +310,7 @@ export function ExplorerView({
                 id="explorer-state"
                 name="state"
                 defaultValue={initialParams.state}
-                onChange={submitLiveFilters}
+                onChange={() => submitLiveFilters()}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">{t.explorer.allLocations}</option>
@@ -333,7 +333,7 @@ export function ExplorerView({
                 id="explorer-level"
                 name="level"
                 defaultValue={initialParams.level}
-                onChange={submitLiveFilters}
+                onChange={() => submitLiveFilters()}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">{t.explorer.allLevels}</option>
@@ -353,7 +353,7 @@ export function ExplorerView({
                 id="explorer-sort"
                 name="sort"
                 defaultValue={initialParams.sort}
-                onChange={submitLiveFilters}
+                onChange={() => submitLiveFilters()}
                 className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="featured">{t.explorer.sortFeatured}</option>
