@@ -23,10 +23,10 @@ export default async function Home() {
     ? featured.items
     : fallbackSummary.filter((s) => s.featured).slice(0, 6);
   const resolvedCategories = categories?.length ? categories : FALLBACK_CATEGORIES;
-  const resolvedStats = stats || FALLBACK_STATS;
-  const categoryCounts = Object.fromEntries(
-    resolvedStats.categories.map((c) => [c.id, c.count])
-  );
+  const resolvedStats = stats ?? (!all?.items?.length ? FALLBACK_STATS : null);
+  const categoryCounts = resolvedStats
+    ? Object.fromEntries(resolvedStats.categories.map((c) => [c.id, c.count]))
+    : undefined;
 
   return (
     <HomeView
