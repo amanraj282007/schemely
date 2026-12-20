@@ -138,7 +138,7 @@ export function SiteHeader() {
               className={cn(
                 "hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border font-label text-label-md transition-colors",
                 isAssistant
-                  ? "bg-saffron border-saffron text-light-on-tertiary"
+                  ? "bg-saffron border-saffron text-light-on-tertiary dark:bg-[#EAB308]/25 dark:border-[#FCD34D]/60 dark:text-[#FEF08A]"
                   : "bg-saffron-container/60 border-saffron/40 text-on-saffron-container hover:bg-saffron-container"
               )}
             >

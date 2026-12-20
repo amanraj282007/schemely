@@ -286,7 +286,7 @@ export function ExplorerView({
                 name="category"
                 defaultValue={initialParams.category}
                 onChange={() => submitLiveFilters()}
-                className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+                className="w-full h-[42px] truncate rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">
                   {t.explorer.allCategories} ({categories.length})
@@ -311,7 +311,7 @@ export function ExplorerView({
                 name="state"
                 defaultValue={initialParams.state}
                 onChange={() => submitLiveFilters()}
-                className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+                className="w-full h-[42px] truncate rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">{t.explorer.allLocations}</option>
                 {states.map((item) => (
@@ -334,7 +334,7 @@ export function ExplorerView({
                 name="level"
                 defaultValue={initialParams.level}
                 onChange={() => submitLiveFilters()}
-                className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+                className="w-full h-[42px] truncate rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">{t.explorer.allLevels}</option>
                 <option value="central">{t.explorer.central}</option>
@@ -354,7 +354,7 @@ export function ExplorerView({
                 name="sort"
                 defaultValue={initialParams.sort}
                 onChange={() => submitLiveFilters()}
-                className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+                className="w-full h-[42px] truncate rounded-md border border-light-outline-variant bg-pure-white px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="featured">{t.explorer.sortFeatured}</option>
                 <option value="name">{t.explorer.sortNameAsc}</option>
@@ -608,7 +608,7 @@ export function ExplorerView({
       </section>
 
       {compareItems.length > 0 && (
-        <div className="fixed bottom-4 left-4 right-4 md:left-72 z-40 max-w-4xl mx-auto bg-forest-green text-pure-white rounded-xl border border-saffron/60 px-4 py-3 shadow-xl flex flex-wrap items-center justify-between gap-3">
+        <div className="fixed bottom-4 left-4 right-4 md:left-72 md:right-60 z-40 max-w-4xl mx-auto bg-forest-green text-pure-white rounded-xl border border-saffron/60 px-4 py-3 shadow-xl flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-body-sm">
             <span className="font-label text-saffron">
               Compare ({compareItems.length}/3):

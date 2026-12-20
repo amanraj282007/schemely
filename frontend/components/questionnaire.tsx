@@ -221,9 +221,9 @@ export function Questionnaire({ states }: { states: string[] }) {
                   className={cn(
                     "flex items-center justify-center py-gutter-xs px-gutter-sm rounded-sm font-label text-label-md transition-colors duration-state-change cursor-pointer",
                     isActive
-                      ? "bg-green-container text-on-green-container"
+                      ? "bg-forest-green text-pure-white border border-brand-green shadow-sm"
                       : isCompleted
-                        ? "bg-light-surface-container-low border border-brand-green/40 text-forest-green hover:border-brand-green"
+                        ? "bg-light-surface-container-low border border-brand-green/50 text-forest-green hover:border-brand-green"
                         : "bg-pure-white border border-light-outline-variant text-light-on-surface-variant hover:border-brand-green"
                   )}
                 >

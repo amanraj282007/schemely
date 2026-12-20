@@ -292,7 +292,7 @@ export function Dashboard({
                       value={results.counts.ineligible}
                       total={Math.max(1, totalEvaluated)}
                       label={`${results.counts.ineligible}`}
-                      color="#717975"
+                      color="#94A3B8"
                     />
                   </div>
                 </div>
@@ -385,7 +385,7 @@ export function Dashboard({
                 id="results-category"
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
-                className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+                className="w-full h-[42px] truncate rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">{t.explorer.allCategories}</option>
                 {categories.map((name) => (
@@ -407,7 +407,7 @@ export function Dashboard({
                 id="results-state"
                 value={state}
                 onChange={(event) => setState(event.target.value)}
-                className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+                className="w-full h-[42px] truncate rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">{t.explorer.allLocations}</option>
                 {states.map((name) => (
@@ -429,7 +429,7 @@ export function Dashboard({
                 id="results-level"
                 value={level}
                 onChange={(event) => setLevel(event.target.value)}
-                className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+                className="w-full h-[42px] truncate rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">{t.explorer.allLevels}</option>
                 <option value="central">{t.explorer.central}</option>
@@ -448,7 +448,7 @@ export function Dashboard({
                 id="results-status"
                 value={status}
                 onChange={(event) => setStatus(event.target.value)}
-                className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+                className="w-full h-[42px] truncate rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="">{t.results.allStatuses}</option>
                 <option value="likely">{t.results.statusLikely}</option>
@@ -468,7 +468,7 @@ export function Dashboard({
                 id="results-sort"
                 value={sort}
                 onChange={(event) => setSort(event.target.value)}
-                className="w-full rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
+                className="w-full h-[42px] truncate rounded-md border border-light-outline-variant bg-pure-white px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface focus:outline-none focus:border-brand-green focus:ring-2 focus:ring-brand-green/20"
               >
                 <option value="relevance">{t.results.sortRelevance}</option>
                 <option value="name">{t.explorer.sortNameAsc}</option>

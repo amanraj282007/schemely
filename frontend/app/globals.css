@@ -167,62 +167,62 @@
   }
 }
 
-/* Deep-botanical dark mode (KhetSetu-inspired emerald obsidian + warm saffron) */
+/* Sleek Deep Slate-Emerald Dark Mode (high-contrast, glass-tinted accents) */
 html.dark {
   color-scheme: dark;
 }
 
 html.dark,
 .dark-section {
-  --color-light-background: #08150f;
-  --color-light-on-background: #ecf4ef;
-  --color-light-surface: #08150f;
-  --color-light-surface-dim: #050f0a;
-  --color-light-surface-bright: #122b1e;
-  --color-light-surface-container-lowest: #10261b;
-  --color-light-surface-container-low: #0d1f17;
-  --color-light-surface-container: #142f22;
-  --color-light-surface-container-high: #193a2b;
-  --color-light-surface-container-highest: #1f4735;
-  --color-light-on-surface: #ecf4ef;
-  --color-light-surface-variant: #193829;
-  --color-light-on-surface-variant: #a5c0b2;
-  --color-light-outline: #5e8170;
-  --color-light-outline-variant: rgba(142, 196, 158, 0.24);
-  --color-light-primary: #23835d;
+  --color-light-background: #0a0f0d;
+  --color-light-on-background: #f0f6f3;
+  --color-light-surface: #0a0f0d;
+  --color-light-surface-dim: #060a08;
+  --color-light-surface-bright: #18231e;
+  --color-light-surface-container-lowest: #121a17;
+  --color-light-surface-container-low: #16201c;
+  --color-light-surface-container: #1b2823;
+  --color-light-surface-container-high: #22322c;
+  --color-light-surface-container-highest: #2b3f37;
+  --color-light-on-surface: #f0f6f3;
+  --color-light-surface-variant: #1c2a24;
+  --color-light-on-surface-variant: #a2b8ae;
+  --color-light-outline: #6c877b;
+  --color-light-outline-variant: rgba(226, 240, 233, 0.14);
+  --color-light-primary: #0f7a56;
   --color-light-on-primary: #ffffff;
-  --color-light-primary-container: #153e2e;
-  --color-light-on-primary-container: #a7f3d0;
-  --color-light-secondary: #5ad19b;
-  --color-light-secondary-container: #143d2d;
-  --color-light-on-secondary-container: #a7f3d0;
-  --color-green-container: #153e2e;
-  --color-on-green-container: #a7f3d0;
-  --color-saffron-container: #38280d;
-  --color-on-saffron-container: #fde68a;
+  --color-light-primary-container: rgba(16, 185, 129, 0.16);
+  --color-light-on-primary-container: #6ee7b7;
+  --color-light-secondary: #34d399;
+  --color-light-secondary-container: rgba(16, 185, 129, 0.14);
+  --color-light-on-secondary-container: #6ee7b7;
+  --color-green-container: rgba(16, 185, 129, 0.14);
+  --color-on-green-container: #6ee7b7;
+  --color-saffron-container: rgba(245, 158, 11, 0.14);
+  --color-on-saffron-container: #fcd34d;
   --color-light-error: #f87171;
-  --color-light-error-container: #451619;
+  --color-light-error-container: rgba(239, 68, 68, 0.16);
   --color-light-on-error-container: #fecaca;
   --color-light-inverse-surface: #e8f5ee;
   --color-light-inverse-on-surface: #0b1c14;
   --color-light-inverse-primary: #a7f3d0;
-  --color-warm-ivory: #08150f;
-  --color-dark-text: #ecf4ef;
-  --color-forest-green: #164d3c;
-  --color-brand-green: #22845e;
+  --color-warm-ivory: #0a0f0d;
+  --color-dark-text: #f0f6f3;
+  --color-forest-green: #0f684b;
+  --color-brand-green: #10b981;
 }
 
 html.dark body {
-  background-color: #08150f;
-  color: #ecf4ef;
+  background-color: #0a0f0d;
+  color: #f0f6f3;
 }
 
 :where(html.dark, .dark-section) .bg-pure-white {
-  background-color: #10261b;
+  background-color: #121a17;
 }
 
 :where(html.dark, .dark-section) .hover\:bg-pure-white:hover {
-  background-color: #163727;
+  background-color: #1b2823;
 }
 
 :where(html.dark, .dark-section) .bg-pure-white\/95,
@@ -230,11 +230,11 @@ html.dark body {
 :where(html.dark, .dark-section) .bg-pure-white\/85,
 :where(html.dark, .dark-section) .bg-pure-white\/80,
 :where(html.dark, .dark-section) .bg-pure-white\/70 {
-  background-color: rgba(16, 38, 27, 0.88);
+  background-color: rgba(18, 26, 23, 0.9);
 }
 
 :where(html.dark, .dark-section) .text-forest-green {
-  color: #edf7f2;
+  color: #f0f6f3;
 }
 
 :where(html.dark, .dark-section) .hover\:text-forest-green:hover {
@@ -242,15 +242,15 @@ html.dark body {
 }
 
 :where(html.dark, .dark-section) .text-brand-green {
-  color: #6ee7b7;
+  color: #34d399;
 }
 
 :where(html.dark, .dark-section) .hover\:text-brand-green:hover {
-  color: #a7f3d0;
+  color: #6ee7b7;
 }
 
 :where(html.dark, .dark-section) .border-forest-green {
-  border-color: rgba(142, 196, 158, 0.5);
+  border-color: rgba(110, 231, 183, 0.45);
 }
 
 :where(html.dark, .dark-section) .border-brand-green {
@@ -258,13 +258,37 @@ html.dark body {
 }
 
 :where(html.dark, .dark-section) .border-light-surface-container {
-  border-color: rgba(142, 196, 158, 0.16);
+  border-color: rgba(226, 240, 233, 0.12);
 }
 
+:where(html.dark, .dark-section) .border-saffron\/50,
+:where(html.dark, .dark-section) .border-saffron\/60,
+:where(html.dark, .dark-section) .border-saffron\/45,
+:where(html.dark, .dark-section) .border-saffron\/40 {
+  border-color: rgba(245, 158, 11, 0.32);
+}
+
+:where(html.dark, .dark-section) input:not([type="checkbox"]):not([type="radio"]),
 :where(html.dark, .dark-section) select,
-:where(html.dark, .dark-section) option {
-  background-color: #10261b;
-  color: #ecf4ef;
+:where(html.dark, .dark-section) textarea {
+  background-color: #0d1411;
+  color: #f0f6f3;
+  border-color: rgba(226, 240, 233, 0.2);
+}
+
+:where(html.dark, .dark-section) .bg-transparent {
+  background-color: transparent !important;
+}
+
+:where(html.dark, .dark-section) select option {
+  background-color: #121a17;
+  color: #f0f6f3;
+}
+
+:where(html.dark, .dark-section) .disabled\:opacity-60:disabled {
+  opacity: 0.72;
+  background-color: #1c2924;
+  color: #9db4aa;
 }
 
 .skip-link {
@@ -306,11 +330,11 @@ html.dark body {
 }
 
 html.dark .bg-editorial-grid {
-  background-color: #08150f;
+  background-color: #0a0f0d;
   background-image:
-    radial-gradient(rgba(142, 196, 158, 0.09) 1px, transparent 1px),
-    linear-gradient(to right, rgba(142, 196, 158, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(142, 196, 158, 0.035) 1px, transparent 1px);
+    radial-gradient(rgba(52, 211, 153, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(226, 240, 233, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 240, 233, 0.03) 1px, transparent 1px);
   background-size: 24px 24px, 48px 48px, 48px 48px;
 }
 

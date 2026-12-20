@@ -283,17 +283,17 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                   href={`https://wa.me/?text=${encodeURIComponent(`${locScheme.name} — ${locScheme.benefits}\nhttps://schemely-six.vercel.app/schemes/${scheme.id}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-pure-white/10 hover:bg-pure-white/20 text-pure-white font-label text-label-sm transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-pure-white/10 hover:bg-pure-white/20 text-pure-white font-label text-label-sm whitespace-nowrap transition-colors"
                 >
-                  <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Share2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>WhatsApp Share</span>
                 </a>
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-pure-white/10 hover:bg-pure-white/20 text-pure-white font-label text-label-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-pure-white/10 hover:bg-pure-white/20 text-pure-white font-label text-label-sm whitespace-nowrap transition-colors cursor-pointer"
                 >
-                  <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Printer className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>Save / Print PDF</span>
                 </button>
               </div>

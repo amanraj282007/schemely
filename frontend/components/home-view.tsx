@@ -385,15 +385,15 @@ export function HomeView({
       <section className="py-section-sm md:py-20">
         <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl">
           <FadeIn>
-            <div className="bg-gradient-to-br from-[#D99B26] via-[#E8B75A] to-[#F2C977] text-[#0B1C14] rounded-3xl p-gutter-xl md:p-section-sm flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-xl shadow-2xl border border-[#C98F22]/40">
+            <div className="bg-gradient-to-br from-[#D99B26] via-[#E8B75A] to-[#F2C977] dark:from-[#12261E] dark:via-[#163026] dark:to-[#1F2414] text-[#0B1C14] dark:text-[#F0F6F3] rounded-3xl p-gutter-xl md:p-section-sm flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-xl shadow-2xl border border-[#C98F22]/40 dark:border-[#EAB308]/35">
               <div className="flex flex-col gap-gutter-sm max-w-2xl">
-                <span className="font-mono text-mono-sm font-semibold text-[#123C32] uppercase tracking-wider">
+                <span className="font-mono text-mono-sm font-semibold text-[#123C32] dark:text-[#FCD34D] uppercase tracking-wider">
                   {t.home.ctaBannerEyebrow}
                 </span>
-                <h2 className="font-display font-bold text-headline-lg-mobile md:text-headline-lg text-[#0B1C14] text-balance">
+                <h2 className="font-display font-bold text-headline-lg-mobile md:text-headline-lg text-[#0B1C14] dark:text-[#FFFFFF] text-balance">
                   {t.home.ctaBannerTitle}
                 </h2>
-                <p className="font-body text-body-md text-[#1E352B] text-pretty">
+                <p className="font-body text-body-md text-[#1E352B] dark:text-[#A2B8AE] text-pretty">
                   {t.home.ctaBannerBody}
                 </p>
               </div>
@@ -401,14 +401,14 @@ export function HomeView({
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md shrink-0">
                 <Link
                   href="/assistant"
-                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-xl bg-[#0B1C14] text-pure-white font-label text-label-lg hover:bg-[#123C32] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1C14] shadow-md"
+                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-xl bg-[#0B1C14] dark:bg-[#10B981] text-pure-white dark:text-[#042419] font-label text-label-lg hover:bg-[#123C32] dark:hover:bg-[#34D399] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1C14] shadow-md"
                 >
-                  <Mic className="w-4 h-4 text-[#E8B75A]" aria-hidden="true" />
+                  <Mic className="w-4 h-4 text-[#E8B75A] dark:text-[#042419]" aria-hidden="true" />
                   <span>{t.home.ctaVoice}</span>
                 </Link>
                 <Link
                   href="/profile"
-                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-xl bg-pure-white/95 border border-[#0B1C14]/15 text-[#0B1C14] dark:text-[#ECF4EF] font-label text-label-lg hover:bg-light-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1C14] shadow-sm"
+                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-xl bg-pure-white/95 dark:bg-[#182620] border border-[#0B1C14]/15 dark:border-[#6EE7B7]/30 text-[#0B1C14] dark:text-[#F0F6F3] font-label text-label-lg hover:bg-light-surface dark:hover:bg-[#1F312A] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1C14] shadow-sm"
                 >
                   <span>{t.home.ctaPrimary}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
