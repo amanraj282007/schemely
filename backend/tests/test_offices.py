@@ -46,15 +46,19 @@ def test_haversine_and_overpass_parsing():
 
 def test_nearby_offices_validation_and_pin_flow(monkeypatch):
     office_routes._CACHE.clear()
+    office_routes._PIN_CACHE.clear()
 
     async def fake_resolve(_client, lat, lon, pin, q):
         if pin == "233001":
-            return office_routes.CenterOut(
-                lat=25.5878,
-                lon=83.5783,
-                label="Ghazipur, Uttar Pradesh (233001)",
+            return (
+                office_routes.CenterOut(
+                    lat=25.5878,
+                    lon=83.5783,
+                    label="Ghazipur, Uttar Pradesh (233001)",
+                ),
+                [{"name": "Ghazipur City", "branch_type": "Sub Post Office", "district": "Ghazipur"}],
             )
-        return office_routes.CenterOut(lat=lat, lon=lon, label="Your selected live location")
+        return office_routes.CenterOut(lat=lat, lon=lon, label="Your selected live location"), []
 
     async def fake_overpass(_client, lat, lon, office_type):
         return [
@@ -70,8 +74,12 @@ def test_nearby_offices_validation_and_pin_flow(monkeypatch):
             }
         ]
 
+    async def fake_photon_empty(_client, lat, lon, place_hint, office_type):
+        return []
+
     monkeypatch.setattr(office_routes, "_resolve_center", fake_resolve)
     monkeypatch.setattr(office_routes, "_fetch_overpass", fake_overpass)
+    monkeypatch.setattr(office_routes, "_fetch_photon", fake_photon_empty)
 
     with TestClient(app) as client:
         bad = client.get("/api/offices/nearby")
@@ -90,10 +98,16 @@ def test_nearby_offices_validation_and_pin_flow(monkeypatch):
 
 
 def test_nearby_offices_graceful_fallback_when_overpass_empty(monkeypatch):
+    office_routes._CACHE.clear()
+
     async def fake_overpass_empty(_client, lat, lon, office_type):
         return []
 
+    async def fake_photon_empty(_client, lat, lon, place_hint, office_type):
+        return []
+
     monkeypatch.setattr(office_routes, "_fetch_overpass", fake_overpass_empty)
+    monkeypatch.setattr(office_routes, "_fetch_photon", fake_photon_empty)
 
     with TestClient(app) as client:
         res = client.get("/api/offices/nearby?lat=28.6139&lon=77.2090&office_type=health")

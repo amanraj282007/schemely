@@ -39,7 +39,8 @@ async function proxy(request: Request, { params }: Context) {
       body = await request.arrayBuffer();
     }
 
-    const timeoutMs = isVoicePost ? 30000 : 10000;
+    const timeoutMs =
+      isVoicePost || path === "offices/nearby" ? 25000 : 10000;
     const response = await fetch(backend() + "/api/" + path + url.search, {
       method: request.method,
       body,

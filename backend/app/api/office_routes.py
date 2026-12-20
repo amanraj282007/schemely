@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import math
 import re
 import time
 from typing import Annotated, Any, Literal
+from urllib.parse import quote_plus
 
 import httpx
 from fastapi import APIRouter, HTTPException, Query
@@ -23,13 +25,11 @@ OfficeType = Literal[
 ]
 
 HEADERS = {"User-Agent": "Schemely/2.0 (Indian Citizen Welfare Discovery)"}
-OVERPASS_MIRRORS = (
-    "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
-)
+OVERPASS_ENDPOINT = "https://overpass-api.de/api/interpreter"
 
-# Ephemeral 5-minute in-memory cache keyed on ~1.1km rounded grid + office_type (no DB storage)
+# Ephemeral 5-minute in-memory caches (no DB storage)
 _CACHE: dict[tuple[float, float, str], tuple[float, list[dict[str, Any]]]] = {}
+_PIN_CACHE: dict[str, tuple[float, tuple[float, float, str, list[str]]]] = {}
 _CACHE_TTL_SECONDS = 300
 _MAX_CACHE_KEYS = 256
 
@@ -74,46 +74,44 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def _overpass_clauses(office_type: OfficeType, radius: int, lat: float, lon: float) -> str:
+    """Fast indexed Overpass clauses (avoids full-text regex over nwr that times out)."""
     around = f"(around:{radius},{lat:.5f},{lon:.5f})"
-    csc_name = "CSC|Common Service|Jan Seva|Janseva|e-Mitra|MeeSeva|Maha e-Seva|E-Seva|Lok Seva|Digital Seva|Citizen Service|Kendram"
     if office_type == "post_bank":
         return f"""
           nwr{around}["amenity"="post_office"];
-          nwr{around}["amenity"="bank"]["name"];
+          nwr{around}["amenity"="bank"];
         """
     if office_type == "health":
         return f"""
           nwr{around}["amenity"="hospital"];
-          nwr{around}["amenity"="clinic"]["name"~"Government|District|PHC|CHC|Primary|Jan Aushadhi|Arogya|Civil",i];
-          nwr{around}["amenity"="pharmacy"]["name"~"Jan Aushadhi|Janaushadhi",i];
+          nwr{around}["amenity"="clinic"];
         """
     if office_type == "agriculture":
         return f"""
           nwr{around}["office"="government"];
           nwr{around}["amenity"="townhall"];
-          nwr{around}["name"~"{csc_name}|Krishi|Agriculture|Kisan|Cooperative",i];
           nwr{around}["amenity"="post_office"];
+          nwr{around}["amenity"="bank"];
         """
     if office_type == "municipal_panchayat":
         return f"""
           nwr{around}["office"="government"];
           nwr{around}["amenity"="townhall"];
-          nwr{around}["name"~"Panchayat|Municipal|Nagar|Tehsil|Taluk|Block|Collectorate|Jan Seva|CSC",i];
         """
     if office_type == "csc":
         return f"""
-          nwr{around}["name"~"{csc_name}",i];
           nwr{around}["office"="government"];
           nwr{around}["amenity"="post_office"];
           nwr{around}["amenity"="townhall"];
+          nwr{around}["amenity"="community_centre"];
         """
     # "all"
     return f"""
-      nwr{around}["name"~"{csc_name}",i];
       nwr{around}["office"="government"];
       nwr{around}["amenity"="townhall"];
       nwr{around}["amenity"="post_office"];
       nwr{around}["amenity"="hospital"];
+      nwr{around}["amenity"="bank"];
     """
 
 
@@ -195,21 +193,50 @@ async def _nominatim_lookup(client: httpx.AsyncClient, params: dict[str, str]) -
             "https://nominatim.openstreetmap.org/search",
             params={**params, "countrycodes": "in", "format": "json", "limit": "1"},
             headers=HEADERS,
-            timeout=6.0,
+            timeout=5.0,
         )
         if resp.status_code == 200:
             rows = resp.json()
             if rows:
                 top = rows[0]
-                return (
-                    float(top["lat"]),
-                    float(top["lon"]),
-                    str(top.get("display_name") or "").split(",")[0:3]
-                    and ", ".join(str(top.get("display_name")).split(",")[:3]).strip(),
-                )
+                parts = [p.strip() for p in str(top.get("display_name") or "").split(",") if p.strip() and p.strip().lower() != "india"]
+                return (float(top["lat"]), float(top["lon"]), ", ".join(parts[:3]))
     except Exception:
         return None
     return None
+
+
+async def _fetch_postalpincode(client: httpx.AsyncClient, pin_clean: str) -> tuple[str | None, str | None, list[dict[str, str]]]:
+    try:
+        post_resp = await client.get(
+            f"https://api.postalpincode.in/pincode/{pin_clean}",
+            headers=HEADERS,
+            timeout=4.5,
+        )
+        if post_resp.status_code == 200:
+            payload = post_resp.json()
+            if payload and payload[0].get("Status") == "Success" and payload[0].get("PostOffice"):
+                po_list = payload[0]["PostOffice"]
+                po = po_list[0]
+                district = (po.get("District") or "").strip()
+                state = (po.get("State") or "").strip()
+                block = (po.get("Block") or po.get("Name") or "").strip()
+                parts = [p for p in (block, district, state) if p and p != "NA"]
+                pin_label = f"{', '.join(dict.fromkeys(parts))} ({pin_clean})" if parts else None
+                fallback_q = f"{district}, {state}, India" if district and state else None
+                branches: list[dict[str, str]] = []
+                for b in po_list[:3]:
+                    b_name = (b.get("Name") or "").strip()
+                    if b_name:
+                        branches.append({
+                            "name": b_name,
+                            "branch_type": (b.get("BranchType") or "Post Office").strip(),
+                            "district": district or b.get("District") or "",
+                        })
+                return pin_label, fallback_q, branches
+    except Exception:
+        pass
+    return None, None, []
 
 
 async def _resolve_center(
@@ -218,37 +245,27 @@ async def _resolve_center(
     lon: float | None,
     pin: str | None,
     q: str | None,
-) -> CenterOut:
+) -> tuple[CenterOut, list[dict[str, str]]]:
     if lat is not None and lon is not None:
-        return CenterOut(lat=lat, lon=lon, label="Your selected live location")
+        return CenterOut(lat=lat, lon=lon, label="Your selected live location"), []
 
     if pin:
         pin_clean = pin.strip()
         if not re.fullmatch(r"[1-9][0-9]{5}", pin_clean):
             raise HTTPException(422, "Enter a valid 6-digit Indian PIN code.")
-        pin_label = f"PIN {pin_clean}"
-        fallback_place = None
-        try:
-            post_resp = await client.get(
-                f"https://api.postalpincode.in/pincode/{pin_clean}",
-                headers=HEADERS,
-                timeout=5.0,
-            )
-            if post_resp.status_code == 200:
-                payload = post_resp.json()
-                if payload and payload[0].get("Status") == "Success" and payload[0].get("PostOffice"):
-                    po = payload[0]["PostOffice"][0]
-                    district = po.get("District", "")
-                    state = po.get("State", "")
-                    block = po.get("Block") or po.get("Name") or ""
-                    parts = [p for p in (block, district, state) if p and p != "NA"]
-                    if parts:
-                        pin_label = f"{', '.join(dict.fromkeys(parts))} ({pin_clean})"
-                        fallback_place = f"{district}, {state}, India" if district and state else None
-        except Exception:
-            pass
 
-        geo = await _nominatim_lookup(client, {"postalcode": pin_clean})
+        now = time.monotonic()
+        cached_pin = _PIN_CACHE.get(pin_clean)
+        if cached_pin and (now - cached_pin[0]) < _CACHE_TTL_SECONDS:
+            c_lat, c_lon, c_label, c_branches = cached_pin[1]
+            return CenterOut(lat=c_lat, lon=c_lon, label=c_label), [
+                {"name": name, "branch_type": "Post Office", "district": ""} for name in c_branches
+            ]
+
+        (pin_label, fallback_place, branches), geo = await asyncio.gather(
+            _fetch_postalpincode(client, pin_clean),
+            _nominatim_lookup(client, {"postalcode": pin_clean}),
+        )
         if geo is None and fallback_place:
             geo = await _nominatim_lookup(client, {"q": fallback_place})
         if geo is None:
@@ -256,14 +273,25 @@ async def _resolve_center(
                 404,
                 f"Could not locate PIN code {pin_clean}. Try entering your town or district name.",
             )
-        return CenterOut(lat=geo[0], lon=geo[1], label=pin_label)
+        final_label = pin_label
+        if not final_label:
+            geo_clean = (geo[2] or "").strip()
+            if geo_clean:
+                final_label = geo_clean if pin_clean in geo_clean else f"{geo_clean} ({pin_clean})"
+            else:
+                final_label = f"PIN {pin_clean}"
+
+        if len(_PIN_CACHE) >= _MAX_CACHE_KEYS:
+            _PIN_CACHE.clear()
+        _PIN_CACHE[pin_clean] = (now, (geo[0], geo[1], final_label, [b["name"] for b in branches]))
+        return CenterOut(lat=geo[0], lon=geo[1], label=final_label), branches
 
     if q and q.strip():
         clean_q = q.strip()
         geo = await _nominatim_lookup(client, {"q": clean_q})
         if geo is None:
             raise HTTPException(404, f"Could not find location '{clean_q}' in India.")
-        return CenterOut(lat=geo[0], lon=geo[1], label=geo[2] or clean_q)
+        return CenterOut(lat=geo[0], lon=geo[1], label=geo[2] or clean_q), []
 
     raise HTTPException(422, "Provide live coordinates (lat/lon) or an Indian PIN code / town name.")
 
@@ -274,13 +302,117 @@ async def _fetch_overpass(
     lon: float,
     office_type: OfficeType,
 ) -> list[dict[str, Any]]:
+    query = f"[out:json][timeout:4];(\n{_overpass_clauses(office_type, 8500, lat, lon)}\n);out center 20;"
+    try:
+        resp = await client.post(
+            OVERPASS_ENDPOINT,
+            data={"data": query},
+            headers=HEADERS,
+            timeout=4.5,
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            return parse_overpass_elements(data.get("elements") or [], lat, lon)
+    except Exception:
+        return []
+    return []
+
+
+async def _fetch_photon(
+    client: httpx.AsyncClient,
+    lat: float,
+    lon: float,
+    place_hint: str,
+    office_type: OfficeType,
+) -> list[dict[str, Any]]:
+    city_token = place_hint.split(",")[0].split("(")[0].strip()
+    if not city_token or city_token.startswith("Your selected") or city_token.startswith("PIN "):
+        city_token = ""
+
+    terms_by_type: dict[OfficeType, list[str]] = {
+        "csc": ["post office", "collectorate", "hospital", "bank"],
+        "post_bank": ["post office", "state bank", "bank"],
+        "agriculture": ["krishi", "collectorate", "bank", "post office"],
+        "health": ["hospital", "clinic"],
+        "municipal_panchayat": ["collectorate", "tehsil", "municipal", "panchayat"],
+        "all": ["hospital", "post office", "bank", "collectorate"],
+    }
+    terms = terms_by_type.get(office_type, terms_by_type["all"])
+    bbox = f"{lon - 0.14:.4f},{lat - 0.14:.4f},{lon + 0.14:.4f},{lat + 0.14:.4f}"
+
+    async def _one(term: str) -> list[dict[str, Any]]:
+        q_str = f"{city_token} {term}".strip() if city_token else term
+        try:
+            r = await client.get(
+                "https://photon.komoot.io/api/",
+                params={"q": q_str, "lat": f"{lat:.4f}", "lon": f"{lon:.4f}", "bbox": bbox, "limit": "5"},
+                headers=HEADERS,
+                timeout=3.5,
+            )
+            if r.status_code == 200:
+                return r.json().get("features") or []
+        except Exception:
+            pass
+        return []
+
+    batches = await asyncio.gather(*(_one(t) for t in terms[:3]))
+    valid_keys = {"amenity", "office", "healthcare", "shop", "building"}
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[str, int, int]] = set()
+    for feats in batches:
+        for feat in feats:
+            props = feat.get("properties") or {}
+            geom = feat.get("geometry") or {}
+            coords = geom.get("coordinates") or []
+            if len(coords) < 2:
+                continue
+            osm_key = (props.get("osm_key") or "").lower()
+            osm_val = (props.get("osm_value") or "").lower()
+            if osm_key not in valid_keys or osm_val in {"yes", "house", "residential", "apartments"}:
+                continue
+            p_lon, p_lat = float(coords[0]), float(coords[1])
+            dist = haversine_km(lat, lon, p_lat, p_lon)
+            if dist > 22.0:
+                continue
+            name = (props.get("name") or "").strip()
+            if not name:
+                continue
+            dedupe = (name.lower(), round(p_lat * 1000), round(p_lon * 1000))
+            if dedupe in seen:
+                continue
+            seen.add(dedupe)
+            tags = {
+                "name": name,
+                "amenity": osm_val if osm_key == "amenity" else "",
+                "office": osm_val if osm_key == "office" else "",
+            }
+            _, cat_label = _classify_element(tags)
+            addr_parts = [props.get("street"), props.get("district") or props.get("city"), props.get("state"), props.get("postcode")]
+            address = ", ".join(dict.fromkeys(str(x).strip() for x in addr_parts if x and str(x).strip()))
+            out.append({
+                "id": f"ph-{props.get('osm_id', len(out))}",
+                "name": name,
+                "category_label": cat_label,
+                "address": address,
+                "lat": p_lat,
+                "lon": p_lon,
+                "distance_km": dist,
+                "directions_url": f"https://www.google.com/maps/dir/?api=1&destination={p_lat:.6f},{p_lon:.6f}",
+            })
+    return out
+
+
+async def _fetch_places_cached(
+    client: httpx.AsyncClient,
+    center: CenterOut,
+    office_type: OfficeType,
+) -> list[dict[str, Any]]:
     now = time.monotonic()
-    cache_key = (round(lat, 2), round(lon, 2), office_type)
+    cache_key = (round(center.lat, 2), round(center.lon, 2), office_type)
     cached = _CACHE.get(cache_key)
     if cached and (now - cached[0]) < _CACHE_TTL_SECONDS:
         return cached[1]
 
-    # Prune expired cache keys cleanly
     if len(_CACHE) >= _MAX_CACHE_KEYS:
         stale = [k for k, (ts, _) in _CACHE.items() if (now - ts) >= _CACHE_TTL_SECONDS]
         for k in stale:
@@ -288,34 +420,33 @@ async def _fetch_overpass(
         if len(_CACHE) >= _MAX_CACHE_KEYS:
             _CACHE.clear()
 
-    places: list[dict[str, Any]] = []
-    for radius in (5000, 14000):
-        query = f"[out:json][timeout:8];(\n{_overpass_clauses(office_type, radius, lat, lon)}\n);out center 25;"
-        fetched = False
-        for endpoint in OVERPASS_MIRRORS:
-            try:
-                resp = await client.post(
-                    endpoint,
-                    data={"data": query},
-                    headers=HEADERS,
-                    timeout=9.0,
-                )
-                if resp.status_code == 200:
-                    data = resp.json()
-                    places = parse_overpass_elements(data.get("elements") or [], lat, lon)
-                    fetched = True
-                    break
-            except Exception:
-                continue
-        if fetched and len(places) >= 3:
-            break
+    overpass_places, photon_places = await asyncio.gather(
+        _fetch_overpass(client, center.lat, center.lon, office_type),
+        _fetch_photon(client, center.lat, center.lon, center.label, office_type),
+    )
 
-    if places:
-        _CACHE[cache_key] = (now, places)
-    return places
+    merged: list[dict[str, Any]] = []
+    seen: set[tuple[str, int, int]] = set()
+    for item in [*overpass_places, *photon_places]:
+        dedupe = (item["name"].lower(), round(item["lat"] * 1000), round(item["lon"] * 1000))
+        if dedupe in seen:
+            continue
+        seen.add(dedupe)
+        merged.append(item)
+
+    merged.sort(key=lambda item: (item["distance_km"], item["name"].casefold()))
+    result = merged[:12]
+    if result:
+        _CACHE[cache_key] = (now, result)
+    return result
 
 
-def _build_fallback_search_links(lat: float, lon: float, office_type: OfficeType) -> list[SearchLinkOut]:
+def _build_fallback_search_links(
+    lat: float,
+    lon: float,
+    office_type: OfficeType,
+    pin_branches: list[dict[str, str]] | None = None,
+) -> list[SearchLinkOut]:
     coord = f"{lat:.5f},{lon:.5f}"
     pairs = [
         ("Common Service Centre (CSC / Jan Seva)", f"https://www.google.com/maps/search/Common+Service+Centre+Jan+Seva+Kendra/@{coord},14z"),
@@ -332,7 +463,13 @@ def _build_fallback_search_links(lat: float, lon: float, office_type: OfficeType
         pairs = [pairs[0], pairs[2], pairs[1], pairs[4]]
     elif office_type == "municipal_panchayat":
         pairs = [pairs[2], pairs[0], pairs[1]]
-    return [SearchLinkOut(label=label, url=url) for label, url in pairs]
+
+    links = [SearchLinkOut(label=label, url=url) for label, url in pairs]
+    if pin_branches:
+        for b in pin_branches[:2]:
+            q_url = f"https://www.google.com/maps/search/?api=1&query={quote_plus(b['name'] + ' Post Office ' + b.get('district', ''))}"
+            links.append(SearchLinkOut(label=f"{b['name']} ({b['branch_type']})", url=q_url))
+    return links
 
 
 @office_router.get("/offices/nearby", response_model=NearbyOfficesOut)
@@ -349,13 +486,13 @@ async def nearby_offices(
         raise HTTPException(422, "Provide live coordinates, a 6-digit PIN code, or a town name.")
 
     async with httpx.AsyncClient() as client:
-        center = await _resolve_center(client, lat, lon, pin, q)
-        places = await _fetch_overpass(client, center.lat, center.lon, office_type)
+        center, pin_branches = await _resolve_center(client, lat, lon, pin, q)
+        places = await _fetch_places_cached(client, center, office_type)
 
     return NearbyOfficesOut(
         center=center,
         office_type=office_type,
         places=[PlaceOut(**p) for p in places],
-        fallback_search_links=_build_fallback_search_links(center.lat, center.lon, office_type),
+        fallback_search_links=_build_fallback_search_links(center.lat, center.lon, office_type, pin_branches),
         source="openstreetmap" if places else "maps-links-fallback",
     )
