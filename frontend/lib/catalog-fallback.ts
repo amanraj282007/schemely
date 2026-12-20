@@ -7019,6 +7019,7 @@ export function getFallbackListing(params: {
   q?: string;
   category?: string;
   state?: string;
+  include_central?: boolean;
   level?: string;
   featured?: boolean;
   sort?: string;
@@ -7044,7 +7045,10 @@ export function getFallbackListing(params: {
     filtered = filtered.filter((s) => s.category.id === params.category);
   }
   if (params.state) {
-    filtered = filtered.filter((s) => s.state === params.state || s.state === null);
+    const includeCentral = params.include_central !== false;
+    filtered = filtered.filter((s) =>
+      includeCentral ? s.state === params.state || s.state === null : s.state === params.state
+    );
   }
   if (params.level) {
     filtered = filtered.filter((s) => s.level === params.level);
@@ -7054,6 +7058,7 @@ export function getFallbackListing(params: {
   }
 
   const sort = params.sort || "featured";
+  const startsAlpha = (name: string) => /^[a-zA-Z]/.test(name.trim());
   filtered.sort((a, b) => {
     if (sort === "featured" && a.featured !== b.featured) {
       return a.featured ? -1 : 1;
@@ -7064,6 +7069,9 @@ export function getFallbackListing(params: {
     if (sort === "name_desc") {
       return b.name.localeCompare(a.name) || a.id.localeCompare(b.id);
     }
+    const aAlpha = startsAlpha(a.name);
+    const bAlpha = startsAlpha(b.name);
+    if (aAlpha !== bAlpha) return aAlpha ? -1 : 1;
     return a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
   });
 

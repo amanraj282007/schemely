@@ -304,7 +304,9 @@ def seed(db: Session, path: Path = DEFAULT_SEED, extra_path: Path | None = MYSCH
                     or_(
                         Scheme.description.contains("<"),
                         Scheme.description.contains("1. "),
+                        Scheme.description.contains("&amp;"),
                         Scheme.benefits.contains("<"),
+                        Scheme.benefits.contains("&amp;"),
                         Scheme.name.startswith('"'),
                     )
                 )

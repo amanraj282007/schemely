@@ -8,9 +8,24 @@ import { WorkspaceSidebar } from "@/components/workspace-shell";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FloatingAssistantButton } from "@/components/floating-assistant";
-import { api, type Stats } from "@/lib/api";
+import { backend, type Stats } from "@/lib/api";
 import { FALLBACK_STATS } from "@/lib/catalog-fallback";
 import "./globals.css";
+
+async function loadLayoutStats(): Promise<Stats> {
+  try {
+    const res = await fetch(backend() + "/api/stats", {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(2500),
+    });
+    if (res.ok) {
+      return (await res.json()) as Stats;
+    }
+  } catch {
+    // Fall back to bundled stats when backend is unreachable during build
+  }
+  return FALLBACK_STATS;
+}
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -52,8 +67,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const stats = await api<Stats>("/stats").catch(() => null);
-  const resolvedStats = stats || FALLBACK_STATS;
+  const resolvedStats = await loadLayoutStats();
 
   return (
     <html
