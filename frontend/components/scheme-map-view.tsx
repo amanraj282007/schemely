@@ -379,7 +379,8 @@ export function SchemeMapView({
                 </p>
               </div>
 
-                  <div className="flex items-center justify-between font-body text-body-sm">
+              <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-3 flex flex-col gap-2">
+                <div className="flex items-center justify-between font-body text-body-sm">
                     <span className="text-light-on-surface-variant">{t.map.totalSchemesLabel}</span>
                     <span className="font-mono font-semibold text-forest-green tabular-nums">
                       {(categoryCounts?.[activeCategory.id] ?? activeSchemes.length).toLocaleString("en-IN")}
