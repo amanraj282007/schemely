@@ -45,10 +45,14 @@ CASTE_MAP = {
 def clean_text(raw: str | None, max_len: int, strip_quotes: bool = False) -> str:
     if not raw or raw.strip().lower() in {"null", "none", "n/a", "na"}:
         return ""
-    # Unescape twice to handle double-encoded entities like &amp;amp;quot;
-    text = html.unescape(html.unescape(raw))
-    # Convert block/break HTML tags into clean punctuation before stripping remaining tags
-    text = re.sub(r"<\s*(?:br\s*/?|/p|/li|/div|/tr)\s*>", " · ", text, flags=re.I)
+    text = raw
+    for _ in range(5):
+        unescaped = html.unescape(text)
+        if unescaped == text:
+            break
+        text = unescaped
+    # Convert block/break/table HTML tags into clean punctuation before stripping remaining tags
+    text = re.sub(r"<\s*(?:br\s*/?|/(?:p|li|div|tr|td|th))\s*>", " · ", text, flags=re.I)
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"<[a-zA-Z!/][^>]*$", "", text)
     text = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1 (\2)", text)

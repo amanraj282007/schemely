@@ -35,6 +35,20 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
   return (
     <div className="py-gutter-xl">
       <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl flex flex-col gap-gutter-lg">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 font-body text-body-sm text-light-on-surface-variant">
+          <Link href="/" className="hover:text-brand-green transition-colors">
+            {t.workspace.exploreHome}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/schemes" className="hover:text-brand-green transition-colors">
+            {t.nav.exploreSchemes}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" className="text-forest-green font-label truncate max-w-md">
+            {locScheme.name}
+          </span>
+        </nav>
+
         {/* Breadcrumb Back Link */}
         <Link
           href="/schemes"
