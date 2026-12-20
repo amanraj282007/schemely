@@ -59,6 +59,9 @@ export default function PrivacyPage() {
                 <li>
                   <strong>Spoken replies (&ldquo;Speak replies aloud&rdquo;):</strong> When enabled, assistant reply text is synthesized via Microsoft Edge Neural TTS (<code>edge-tts</code>) or falls back to your browser&apos;s local <code>speechSynthesis</code>. You can turn spoken replies off anytime and use pure text input.
                 </li>
+                <li>
+                  <strong>Nearby Office &amp; CSC Locator (<code>/service/offices/nearby</code>):</strong> Live GPS coordinates run only when you explicitly click &ldquo;Use My Live Location&rdquo;. Your coordinates or PIN code are forwarded ephemerally to India Post / OpenStreetMap Nominatim &amp; Overpass APIs to list nearby offices and are never persisted to Schemely&apos;s database.
+                </li>
               </ul>
             </div>
 

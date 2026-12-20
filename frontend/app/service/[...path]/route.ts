@@ -6,7 +6,7 @@ async function proxy(request: Request, { params }: Context) {
   const path = (await params).path.map(encodeURIComponent).join("/");
   const url = new URL(request.url);
   const isCatalog =
-    /^(health|stats|categories|states|schemes(?:\/[a-z0-9-]+)?|voice\/capabilities)$/.test(
+    /^(health|stats|categories|states|offices\/nearby|schemes(?:\/[a-z0-9-]+)?|voice\/capabilities)$/.test(
       path
     );
   const isProfile =

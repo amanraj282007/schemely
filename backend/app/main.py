@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
 from app.api.routes import router
+from app.api.office_routes import office_router
 from app.api.voice_routes import voice_router
 
 DEFAULT_CORS_ORIGINS = "http://127.0.0.1:3000,http://localhost:3000"
@@ -30,13 +31,19 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 app.include_router(router)
+app.include_router(office_router)
 app.include_router(voice_router)
 
 
 @app.middleware("http")
 async def prevent_profile_caching(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path in {"/api/eligibility/check", "/api/voice/converse", "/api/voice/transcribe"}:
+    if request.url.path in {
+        "/api/eligibility/check",
+        "/api/voice/converse",
+        "/api/voice/transcribe",
+        "/api/offices/nearby",
+    }:
         response.headers["Cache-Control"] = "no-store"
     return response
 

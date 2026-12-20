@@ -9,6 +9,33 @@ export type Status = keyof typeof statuses;
 export type Match = { scheme: Scheme; status: Status; checks: { field: string; outcome: "pass" | "fail" | "missing"; explanation: string }[] };
 export type Results = { items: Match[]; counts: Record<Status, number>; categories: Record<string, number>; total_evaluated?: number; truncated?: boolean };
 
+export type OfficeType =
+  | "csc"
+  | "post_bank"
+  | "agriculture"
+  | "health"
+  | "municipal_panchayat"
+  | "all";
+
+export type NearbyPlace = {
+  id: string;
+  name: string;
+  category_label: string;
+  address: string;
+  lat: number;
+  lon: number;
+  distance_km: number;
+  directions_url: string;
+};
+
+export type NearbyOfficesResponse = {
+  center: { lat: number; lon: number; label: string };
+  office_type: OfficeType;
+  places: NearbyPlace[];
+  fallback_search_links: { label: string; url: string }[];
+  source: string;
+};
+
 export const backend = () =>
   (process.env.BACKEND_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 

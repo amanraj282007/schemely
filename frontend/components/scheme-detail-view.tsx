@@ -15,6 +15,7 @@ import type { Detail } from "@/lib/api";
 import { CategoryIcon } from "@/components/catalog";
 import { useI18n } from "@/components/i18n-provider";
 import { FadeIn } from "@/components/motion";
+import { NearbyOfficeFinder } from "@/components/nearby-office-finder";
 import { formatRuleValue, getOperatorPhrase } from "@/lib/format-rule";
 import {
   localizeDocumentName,
@@ -339,6 +340,10 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
               )}
             </div>
           </aside>
+        </div>
+
+        <div className="mt-gutter-xl">
+          <NearbyOfficeFinder scheme={scheme} />
         </div>
       </div>
     </div>
