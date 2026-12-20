@@ -350,3 +350,40 @@ def test_hindi_conversation_stays_hindi_through_education_and_confirm(client):
     assert d3["detected_language"] == "hi"
     assert "योजनाओं की जांच की गई" in d3["reply"]
     assert d3["recommendations"] is not None
+
+
+def test_hinglish_varsh_chhatra_and_bare_number_age(client):
+    r1 = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "mera naam Aman Raj hai aur Main 18 varsh ka hun aur main Uttar Pradesh Ghazipur ka hun Mere Liye scheme dhundh liya Main Ek Chhatra hun",
+            "language": "hi",
+            "profile": {},
+            "confirmed": False,
+        },
+    )
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert d1["detected_language"] == "hi"
+    assert d1["user_name"] == "Aman"
+    assert d1["extracted_profile"]["age"] == 18
+    assert d1["extracted_profile"]["state"] == "Uttar Pradesh"
+    assert d1["extracted_profile"]["occupation"] == "student"
+    assert d1["extracted_profile"]["student"] is True
+    assert "age" not in d1["missing_fields"]
+
+    # Bare number follow-up ("18") must capture age and never loop asking age again
+    r2 = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "18",
+            "language": "hi",
+            "profile": {"state": "Uttar Pradesh", "occupation": "student", "student": True, "education": "higher_secondary"},
+            "confirmed": False,
+        },
+    )
+    assert r2.status_code == 200
+    d2 = r2.json()
+    assert d2["extracted_profile"]["age"] == 18
+    assert "age" not in d2["missing_fields"]
+    assert "उम्र" not in d2["reply"]

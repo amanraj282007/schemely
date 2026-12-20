@@ -297,7 +297,7 @@ def detect_explicit_language(text: str, preferred: str = "en") -> str | None:
             "yojana",
             "jile",
         )
-    ) or re.search(r"\b(sal|hun|hai|main|ka|liye)\b", lower):
+    ) or re.search(r"\b(sal|varsh|vars|hun|hu|hai|main|ka|liye|chhatra|chatra|dhundh)\b", lower):
         return "hi"
     return None
 
@@ -368,13 +368,16 @@ def _extract_number_amount(text: str) -> int | None:
     if rev_match:
         return int(rev_match.group(1))
 
+    if re.search(r"\b(?:no|zero|nil|0)\s*(?:family\s*)?(?:income|aay|earning|aadayam|आय)\b", lower) or re.search(r"(?:income|aay|आय)\s*(?:is|hai|:|=)?\s*(?:0|zero|nil|nahi|नहीं)\b", lower):
+        return 0
+
     return None
 
 
 def _extract_age(text: str) -> int | None:
     lower = text.lower()
     patterns = (
-        r"\b(\d{1,3})\s*(?:years?\s*old|yr\s*old|yrs?\s*old|-year-old|saal|sal|साल|वर्ष|సంవత్సరాలు|ವರ್ಷ|வருடம்|বছর)\b",
+        r"\b(\d{1,3})\s*(?:years?(?:\s*old)?|yrs?(?:\s*old)?|yr\s*old|-year-old|saal|sal|varsh|vars|baras|साल|वर्ष|సంవత్సరాలు|ವರ್ಷ|வருடம்|বছর)\b",
         r"(?:age|umar|umra|vayasu|उम्र|वयः|వయసు|ವಯಸ್ಸು)\s*(?:is|hai|ki|:|=)?\s*(\d{1,3})\b",
         r"\bi\s*(?:am|'m)\s*(\d{1,3})\b",
     )
@@ -442,7 +445,7 @@ def extract_profile_from_text(text: str) -> tuple[dict[str, Any], str | None]:
         extracted["farmer"] = True
     elif re.search(r"\b(not|no)\b.{0,15}\bstudent\b", lower):
         extracted["student"] = False
-    elif any(w in lower for w in ("student", "vidyarthi", "vidyardhi", "studying in", "college", "university", "scholarship", "छात्र", "विद्यार्थी", "విద్యార్థి", "ವಿದ್ಯಾರ್ಥಿ", "மாணவர்", "ছাত্র")):
+    elif any(w in lower for w in ("student", "chhatra", "chatra", "chhatr", "chhatri", "vidyarthi", "vidyardhi", "studying in", "college", "university", "scholarship", "छात्र", "विद्यार्थी", "విద్యార్థి", "ವಿದ್ಯಾರ್ಥಿ", "மாணவர்", "ছাত্র")):
         extracted["occupation"] = "student"
         extracted["student"] = True
     elif any(w in lower for w in ("street vendor", "hawker", "thela", "svanidhi")):
@@ -638,6 +641,13 @@ async def run_conversation_turn(
 
     # 1. Extract fields deterministically first (<2ms, offline-safe, zero loop errors)
     heuristic_fields, extracted_name = extract_profile_from_text(message)
+    bare_num = re.fullmatch(r"\s*(\d{1,9})\s*[।.]?\s*", message.replace(",", ""))
+    if bare_num and not heuristic_fields:
+        num_val = int(bare_num.group(1))
+        if 1 <= num_val <= 120 and "age" not in existing_profile:
+            heuristic_fields["age"] = num_val
+        elif (num_val >= 500 or num_val == 0) and "income" not in existing_profile:
+            heuristic_fields["income"] = num_val
 
     # 2. Only fall back to LLM extraction when heuristics found nothing and not confirming
     llm_fields: dict[str, Any] = {}
@@ -738,7 +748,8 @@ async def run_conversation_turn(
         )
 
     # 6. Ask only genuinely missing fields; never repeat captured fields or loop
-    if missing_fields and len(merged_profile) < 3:
+    core_missing = [f for f in missing_fields if f in {"state", "occupation", "age"}]
+    if core_missing or len(missing_fields) >= 2:
         asks = [copy[f"ask_{field}"] for field in missing_fields[:2] if f"ask_{field}" in copy]
         reply = (greeting + " ".join(asks)).strip()
         return ConverseResponse(
