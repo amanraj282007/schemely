@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   AlertCircle,
   Building2,
@@ -683,9 +684,9 @@ export function NearbyOfficeFinder({
       </div>
 
       {/* Required Documents & Physical Office Summary Modal Popup */}
-      {showDocsPopup && (
+      {showDocsPopup && typeof document !== "undefined" && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/65 backdrop-blur-xs p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="docs-popup-title"
@@ -853,7 +854,8 @@ export function NearbyOfficeFinder({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </section>
   );
