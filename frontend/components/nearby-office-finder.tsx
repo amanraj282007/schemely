@@ -436,7 +436,12 @@ export function NearbyOfficeFinder({
 
               {/* Interactive Map Embed */}
               {osmEmbedUrl && (
-                <div className="rounded-xl overflow-hidden border border-light-outline-variant bg-pure-white">
+                <div
+                  className={cn(
+                    "rounded-xl overflow-hidden border border-light-outline-variant bg-pure-white",
+                    showDocsPopup && "invisible",
+                  )}
+                >
                   <iframe
                     src={osmEmbedUrl}
                     style={{ colorScheme: "light" }}
