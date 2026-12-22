@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import {
   ClipboardCheck,
   Compass,
+  MapPin,
   Mic,
   Network,
 } from "lucide-react";
@@ -37,7 +38,9 @@ let cachedLiveCounts: Record<string, number> | null = null;
 export function WorkspaceSidebar({ initialStats }: { initialStats?: Stats }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const nearbyOfficesLabel =
+    locale === "hi" ? "नज़दीकी सरकारी कार्यालय" : "Nearby Govt Offices";
   const activeCat = searchParams.get("category") || "";
   const [counts, setCounts] = useState<Record<string, number>>(() => {
     if (initialStats?.categories?.length) {
@@ -90,6 +93,13 @@ export function WorkspaceSidebar({ initialStats }: { initialStats?: Stats }) {
       icon: Network,
       active: pathname.startsWith("/map"),
       badge: t.workspace.badgeMap,
+    },
+    {
+      href: "/offices",
+      label: nearbyOfficesLabel,
+      icon: MapPin,
+      active: pathname.startsWith("/offices"),
+      badge: "Live",
     },
     {
       href: "/profile",

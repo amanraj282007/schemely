@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, Mic, Network, Search, X } from "lucide-react";
+import { MapPin, Menu, Mic, Network, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSelector } from "@/components/language-selector";
@@ -14,7 +14,9 @@ import { cn } from "@/lib/utils";
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const nearbyOfficesLabel =
+    locale === "hi" ? "नज़दीकी सरकारी कार्यालय" : "Nearby Govt Offices";
   const [menuOpen, setMenuOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState("");
 
@@ -27,9 +29,12 @@ export function SiteHeader() {
   const isExplorer = pathname === "/schemes" || pathname.startsWith("/schemes?");
   const isAssistant = pathname.startsWith("/assistant");
   const isMap = pathname.startsWith("/map");
+  const isOffices = pathname.startsWith("/offices");
 
-  const breadcrumb = isMap
-    ? t.workspace.visualMap
+  const breadcrumb = isOffices
+    ? nearbyOfficesLabel
+    : isMap
+      ? t.workspace.visualMap
     : isDetail
       ? t.explorer.schemeDetails
       : isExplorer
@@ -203,6 +208,17 @@ export function SiteHeader() {
                 >
                   <Network className="w-4 h-4 text-brand-green" aria-hidden="true" />
                   <span>{t.workspace.visualMap}</span>
+                </Link>
+                <Link
+                  href="/offices"
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    "inline-flex items-center gap-2 font-label text-label-lg py-gutter-xs",
+                    isOffices ? "text-brand-green" : "text-light-on-surface hover:text-brand-green"
+                  )}
+                >
+                  <MapPin className="w-4 h-4 text-brand-green" aria-hidden="true" />
+                  <span>{nearbyOfficesLabel}</span>
                 </Link>
                 <Link
                   href="/schemes"

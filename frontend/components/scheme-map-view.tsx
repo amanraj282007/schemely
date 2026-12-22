@@ -18,7 +18,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { Category, Scheme } from "@/lib/api";
 import { CategoryIcon } from "@/components/catalog";
 import { useI18n } from "@/components/i18n-provider";
-import { NearbyOfficeFinder } from "@/components/nearby-office-finder";
 import { localizeScheme, localizeState } from "@/lib/i18n/schemes-hi";
 import { FALLBACK_STATES } from "@/lib/catalog-fallback";
 import { cn } from "@/lib/utils";
@@ -456,9 +455,6 @@ export function SchemeMapView({
             ))}
           </div>
         </section>
-
-        {/* Live Location / PIN Nearby Office & CSC Locator */}
-        <NearbyOfficeFinder />
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ExternalLink,
   FileText,
+  MapPin,
   Printer,
   Share2,
   ShieldCheck,
@@ -15,7 +16,6 @@ import type { Detail } from "@/lib/api";
 import { CategoryIcon } from "@/components/catalog";
 import { useI18n } from "@/components/i18n-provider";
 import { FadeIn } from "@/components/motion";
-import { NearbyOfficeFinder } from "@/components/nearby-office-finder";
 import { formatRuleValue, getOperatorPhrase } from "@/lib/format-rule";
 import {
   localizeDocumentName,
@@ -279,6 +279,16 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
 
+              <Link
+                href={`/offices?scheme=${encodeURIComponent(scheme.id)}`}
+                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-pure-white/10 border border-pure-white/25 text-pure-white font-label text-label-sm hover:bg-pure-white/20 transition-colors duration-state-change no-print"
+              >
+                <MapPin className="w-4 h-4 text-saffron shrink-0" aria-hidden="true" />
+                <span>
+                  {locale === "hi" ? "नज़दीकी सरकारी कार्यालय खोजें" : "Find Nearest Govt Office"}
+                </span>
+              </Link>
+
               <div className="pt-2 border-t border-pure-white/15 grid grid-cols-2 gap-2 no-print">
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(`${locScheme.name} — ${locScheme.benefits}\nhttps://schemely-six.vercel.app/schemes/${scheme.id}`)}`}
@@ -340,10 +350,6 @@ export function SchemeDetailView({ scheme }: { scheme: Detail }) {
               )}
             </div>
           </aside>
-        </div>
-
-        <div className="mt-gutter-xl">
-          <NearbyOfficeFinder scheme={scheme} />
         </div>
       </div>
     </div>
