@@ -10,12 +10,10 @@ export type Match = { scheme: Scheme; status: Status; checks: { field: string; o
 export type Results = { items: Match[]; counts: Record<Status, number>; categories: Record<string, number>; total_evaluated?: number; truncated?: boolean };
 
 export type OfficeType =
+  | "apply_office"
   | "csc"
-  | "post_bank"
-  | "agriculture"
-  | "health"
-  | "municipal_panchayat"
-  | "all";
+  | "govt_office"
+  | "post_bank";
 
 export type NearbyPlace = {
   id: string;
