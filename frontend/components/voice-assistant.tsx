@@ -116,6 +116,8 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
   const playbackAudioRef = useRef<HTMLAudioElement | null>(null);
   const baseTranscriptRef = useRef("");
   const whisperWorkerRef = useRef<Worker | null>(null);
+  const speechSeqRef = useRef(0);
+  const isSendingRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -153,8 +155,12 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
   }
 
   function stopPlayback() {
+    speechSeqRef.current += 1;
     if (playbackAudioRef.current) {
+      playbackAudioRef.current.onended = null;
+      playbackAudioRef.current.onerror = null;
       playbackAudioRef.current.pause();
+      playbackAudioRef.current.src = "";
       playbackAudioRef.current = null;
     }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -167,33 +173,66 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
     async (text: string, force = false, langOverride?: string) => {
       if ((!autoSpeak && !force) || !text.trim()) return;
       stopPlayback();
+      const mySeq = speechSeqRef.current;
       setListeningState("speaking");
       const targetLocale = isValidLocale(langOverride) ? langOverride : locale;
       const targetBcp47 = getLanguageOption(targetLocale).bcp47;
 
+      let ttsAudioData: { base64: string; contentType: string } | null = null;
+      let shouldFallbackBrowser = false;
+
       try {
         const tts = await speakAssistant(text, targetLocale);
+        if (mySeq !== speechSeqRef.current) return;
         if (tts.audio_base64 && !tts.fallback_to_browser) {
-          const audio = new Audio(
-            `data:${tts.content_type};base64,${tts.audio_base64}`
-          );
-          playbackAudioRef.current = audio;
-          audio.onended = () => setListeningState("idle");
-          audio.onerror = () => setListeningState("idle");
-          await audio.play();
-          return;
+          ttsAudioData = {
+            base64: tts.audio_base64,
+            contentType: tts.content_type || "audio/mpeg",
+          };
+        } else {
+          shouldFallbackBrowser = true;
         }
       } catch {
-        // Fallback cleanly to browser speechSynthesis
+        if (mySeq !== speechSeqRef.current) return;
+        shouldFallbackBrowser = true;
       }
 
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      if (ttsAudioData) {
+        try {
+          const audio = new Audio(
+            `data:${ttsAudioData.contentType};base64,${ttsAudioData.base64}`
+          );
+          playbackAudioRef.current = audio;
+          audio.onended = () => {
+            if (mySeq === speechSeqRef.current) setListeningState("idle");
+          };
+          audio.onerror = () => {
+            if (mySeq === speechSeqRef.current) setListeningState("idle");
+          };
+          await audio.play();
+        } catch {
+          if (mySeq === speechSeqRef.current) setListeningState("idle");
+        }
+        return;
+      }
+
+      if (
+        shouldFallbackBrowser &&
+        mySeq === speechSeqRef.current &&
+        typeof window !== "undefined" &&
+        "speechSynthesis" in window
+      ) {
+        window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = targetBcp47;
-        utterance.onend = () => setListeningState("idle");
-        utterance.onerror = () => setListeningState("idle");
+        utterance.onend = () => {
+          if (mySeq === speechSeqRef.current) setListeningState("idle");
+        };
+        utterance.onerror = () => {
+          if (mySeq === speechSeqRef.current) setListeningState("idle");
+        };
         window.speechSynthesis.speak(utterance);
-      } else {
+      } else if (mySeq === speechSeqRef.current) {
         setListeningState("idle");
       }
     },
@@ -493,9 +532,12 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
   }
 
   async function sendTurn(textToSend: string, confirmed = false) {
+    if (isSendingRef.current) return;
     const trimmed = textToSend.trim();
     if (!trimmed && !confirmed) return;
 
+    isSendingRef.current = true;
+    stopPlayback();
     const outgoingText = trimmed || t.assistant.confirmAndCheck;
     setErrorMsg("");
     setStatusNotice("");
@@ -557,6 +599,8 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : t.states.errorDesc);
       setListeningState("idle");
+    } finally {
+      isSendingRef.current = false;
     }
   }
 
@@ -965,8 +1009,9 @@ export function VoiceAssistant({ compact = false }: { compact?: boolean }) {
                 <button
                   key={sample}
                   type="button"
+                  disabled={listeningState === "processing"}
                   onClick={() => sendTurn(sample, false)}
-                  className="text-left px-3 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant hover:border-brand-green font-body text-body-sm text-forest-green transition-colors duration-state-change cursor-pointer"
+                  className="text-left px-3 py-1.5 rounded-md bg-light-surface-container-low border border-light-outline-variant hover:border-brand-green font-body text-body-sm text-forest-green transition-colors duration-state-change cursor-pointer disabled:opacity-50"
                 >
                   {sample}
                 </button>
