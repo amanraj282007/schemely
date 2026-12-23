@@ -387,3 +387,19 @@ def test_hinglish_varsh_chhatra_and_bare_number_age(client):
     assert d2["extracted_profile"]["age"] == 18
     assert "age" not in d2["missing_fields"]
     assert "उम्र" not in d2["reply"]
+
+    # Hindi postposition "ka" in "UP Ghazipur ka student hu" must resolve Uttar Pradesh, not Karnataka
+    r3 = client.post(
+        "/api/voice/converse",
+        json={
+            "message": "Mera naam Aman hai, meri umar 18 varsh hai, main UP Ghazipur ka student hu",
+            "language": "hi",
+            "profile": {},
+            "confirmed": False,
+        },
+    )
+    assert r3.status_code == 200
+    d3 = r3.json()
+    assert d3["extracted_profile"]["state"] == "Uttar Pradesh"
+    assert d3["extracted_profile"]["age"] == 18
+    assert d3["extracted_profile"]["student"] is True

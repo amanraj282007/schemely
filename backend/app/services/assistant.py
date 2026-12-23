@@ -18,23 +18,10 @@ from app.services.voice_providers import VoiceProvider
 
 STATE_ALIASES: dict[str, str] = {
     **{s.lower(): s for s in STATES},
-    "ap": "Andhra Pradesh",
-    "andhra": "Andhra Pradesh",
-    "ts": "Telangana",
-    "mh": "Maharashtra",
-    "ka": "Karnataka",
-    "tn": "Tamil Nadu",
-    "wb": "West Bengal",
-    "up": "Uttar Pradesh",
-    "uk": "Uttarakhand",
-    "mp": "Madhya Pradesh",
-    "hp": "Himachal Pradesh",
-    "jk": "Jammu and Kashmir",
-    "j&k": "Jammu and Kashmir",
-    "orissa": "Odisha",
     "new delhi": "Delhi",
     "nct of delhi": "Delhi",
     "pondicherry": "Puducherry",
+    "j&k": "Jammu and Kashmir",
     # Major cities -> state hints
     "hyderabad": "Telangana",
     "warangal": "Telangana",
@@ -65,6 +52,12 @@ STATE_ALIASES: dict[str, str] = {
     "lucknow": "Uttar Pradesh",
     "kanpur": "Uttar Pradesh",
     "varanasi": "Uttar Pradesh",
+    "ghazipur": "Uttar Pradesh",
+    "prayagraj": "Uttar Pradesh",
+    "allahabad": "Uttar Pradesh",
+    "gorakhpur": "Uttar Pradesh",
+    "agra": "Uttar Pradesh",
+    "noida": "Uttar Pradesh",
     "patna": "Bihar",
     "bhubaneswar": "Odisha",
     "cuttack": "Odisha",
@@ -96,6 +89,22 @@ STATE_ALIASES: dict[str, str] = {
     "ଓଡ଼ିଶା": "Odisha",
     "केरल": "Kerala",
     "കേരളം": "Kerala",
+    "andhra": "Andhra Pradesh",
+    "orissa": "Odisha",
+}
+
+UPPERCASE_STATE_CODES: dict[str, str] = {
+    "AP": "Andhra Pradesh",
+    "TS": "Telangana",
+    "MH": "Maharashtra",
+    "KA": "Karnataka",
+    "TN": "Tamil Nadu",
+    "WB": "West Bengal",
+    "UP": "Uttar Pradesh",
+    "UK": "Uttarakhand",
+    "MP": "Madhya Pradesh",
+    "HP": "Himachal Pradesh",
+    "JK": "Jammu and Kashmir",
 }
 
 CATEGORY_KEYWORDS: dict[str, tuple[str, ...]] = {
@@ -397,6 +406,10 @@ def _extract_state(text: str) -> str | None:
             if re.search(rf"\b{re.escape(alias)}\b", lower):
                 return canonical
         elif alias in lower:
+            return canonical
+    # Only match 2-letter codes case-sensitively so Hindi postposition 'ka' never maps to Karnataka
+    for code, canonical in UPPERCASE_STATE_CODES.items():
+        if re.search(rf"\b{re.escape(code)}\b", text):
             return canonical
     return None
 
